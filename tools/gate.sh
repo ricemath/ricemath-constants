@@ -80,5 +80,15 @@ nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --exa
 (cd wasm/js && tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts)
 node wasm/js/test/replay.mjs "$WASM_DIR/rust_results.tsv"
 rm -rf "$WASM_DIR"
+echo "== Python package: ruff, mypy, fixtures, 4 threads"
+PY_LIB="$PWD/target/debug/libricemath_constants_capi.so"
+PY_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PY_DIR/rust_results.tsv"
+if command -v ruff >/dev/null 2>&1; then (cd python && ruff check .); fi
+if command -v mypy >/dev/null 2>&1; then (cd python && mypy --strict pyrmathconstants tests); fi
+PYRMATHCONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PY_DIR/rust_results.tsv" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
+    python3 -m unittest discover -s python/tests
+PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m doctest python/pyrmathconstants/__init__.py
+rm -rf "$PY_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'

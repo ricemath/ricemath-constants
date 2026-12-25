@@ -17,20 +17,40 @@ import builtins
 import ctypes
 import os
 import sys
-from typing import NamedTuple, Union
+from typing import Any, NamedTuple
 
 __version__ = "0.1.0"
 
 __all__ = [
-    "ConstantsError", "ConstantsOverflowError", "Measured", "ConstantRef",
-    "value", "uncertainty", "relative_uncertainty", "unit", "is_exact", "measured",
-    "name", "key", "find", "from_key", "search", "list", "codata_year", "years",
-    "value_in", "measured_in", "is_exact_in", "change_in_sigma",
+    "ConstantRef",
+    "ConstantsError",
+    "ConstantsOverflowError",
+    "Measured",
+    "change_in_sigma",
+    "codata_year",
+    "find",
+    "from_key",
+    "is_exact",
+    "is_exact_in",
+    "key",
+    "list",
+    "measured",
+    "measured_in",
+    "name",
+    "relative_uncertainty",
+    "search",
+    "uncertainty",
+    "unit",
+    "value",
+    "value_in",
+    "years",
 ]
 
-ConstantRef = Union[int, str]
+ConstantRef = int | str
 """A constant: its index (int) or its key or name as text (str)."""
 
+_Ints = builtins.list[int]
+_Args = builtins.list[object]
 _KINDS = {1: "invalid_input", 2: "length", 3: "overflow", 4: "null_pointer", 5: "internal"}
 
 
@@ -66,8 +86,11 @@ class Measured(NamedTuple):
 
 
 class _Detail(ctypes.Structure):
-    _fields_ = [("kind", ctypes.c_int32), ("argument", ctypes.c_char * 32),
-                ("reason", ctypes.c_char * 96)]
+    _fields_ = [
+        ("kind", ctypes.c_int32),
+        ("argument", ctypes.c_char * 32),
+        ("reason", ctypes.c_char * 96),
+    ]
 
 
 def _load() -> ctypes.CDLL:
@@ -83,7 +106,7 @@ _u32, _u16, _sz = ctypes.c_uint32, ctypes.c_uint16, ctypes.c_size_t
 _dp = ctypes.POINTER(_Detail)
 
 
-def _bind(fn: str, args: "builtins.list[object]") -> "ctypes._NamedFuncPointer":
+def _bind(fn: str, args: _Args) -> Any:
     f = getattr(_lib, fn)
     f.restype = ctypes.c_int32
     f.argtypes = args + [_dp]
@@ -93,11 +116,14 @@ def _bind(fn: str, args: "builtins.list[object]") -> "ctypes._NamedFuncPointer":
 def _check(status: int, detail: _Detail) -> None:
     if status != 0:
         kind = _KINDS.get(status, "internal")
-        raise _error(kind, detail.argument.decode("utf-8", "replace"),
-                     detail.reason.decode("utf-8", "replace"))
+        raise _error(
+            kind,
+            detail.argument.decode("utf-8", "replace"),
+            detail.reason.decode("utf-8", "replace"),
+        )
 
 
-def _call(fn: str, args: "builtins.list[object]", *values: object) -> None:
+def _call(fn: str, args: _Args, *values: object) -> None:
     detail = _Detail()
     f = _bind(fn, args)
     _check(f(*values, ctypes.byref(detail)), detail)
@@ -161,7 +187,7 @@ def _get_text(fn: str, c: ConstantRef) -> str:
         return buf.value.decode("utf-8")
 
 
-def _get_uints(fn: str, args: "builtins.list[object]", *values: object) -> "builtins.list[int]":
+def _get_uints(fn: str, args: _Args, *values: object) -> _Ints:
     ctype = _u16 if fn.endswith("years") else _u32
     size = 512
     while True:
@@ -225,8 +251,12 @@ def is_exact(c: ConstantRef) -> bool:
         True
     """
     out = ctypes.c_int32()
-    _call("rm_constants_is_exact", [_u32, ctypes.POINTER(ctypes.c_int32)], _index(c),
-          ctypes.byref(out))
+    _call(
+        "rm_constants_is_exact",
+        [_u32, ctypes.POINTER(ctypes.c_int32)],
+        _index(c),
+        ctypes.byref(out),
+    )
     return out.value != 0
 
 
@@ -290,7 +320,7 @@ def from_key(key_text: str) -> int:
     return _find("rm_constants_from_key", "text", key_text)
 
 
-def search(text: str) -> "builtins.list[int]":
+def search(text: str) -> _Ints:
     """The indexes of the constants that match ``text``. An empty text matches all.
 
     Example:
@@ -301,13 +331,19 @@ def search(text: str) -> "builtins.list[int]":
     total = len(list())
     out = (_u32 * max(total, 1))()
     count = _sz()
-    _call("rm_constants_search", [ctypes.c_char_p, _sz, ctypes.POINTER(_u32), _sz,
-                                  ctypes.POINTER(_sz)],
-          raw, len(raw), out, total, ctypes.byref(count))
+    _call(
+        "rm_constants_search",
+        [ctypes.c_char_p, _sz, ctypes.POINTER(_u32), _sz, ctypes.POINTER(_sz)],
+        raw,
+        len(raw),
+        out,
+        total,
+        ctypes.byref(count),
+    )
     return [out[i] for i in range(min(count.value, total))]
 
 
-def list() -> "builtins.list[int]":  # noqa: A001 - the Rust name
+def list() -> _Ints:
     """The indexes of all constants, in the order of the table.
 
     Example:
@@ -329,7 +365,7 @@ def codata_year() -> int:
     return out.value
 
 
-def years() -> "builtins.list[int]":
+def years() -> _Ints:
     """The years of the adjustments that the library has, from the oldest.
 
     Example:
@@ -347,8 +383,13 @@ def value_in(c: ConstantRef, year: int) -> float:
         299792458.0
     """
     out = ctypes.c_double()
-    _call("rm_constants_value_in", [_u32, _u16, ctypes.POINTER(ctypes.c_double)],
-          _index(c), _int("year", year, 0xFFFF), ctypes.byref(out))
+    _call(
+        "rm_constants_value_in",
+        [_u32, _u16, ctypes.POINTER(ctypes.c_double)],
+        _index(c),
+        _int("year", year, 0xFFFF),
+        ctypes.byref(out),
+    )
     return out.value
 
 
@@ -361,8 +402,14 @@ def measured_in(c: ConstantRef, year: int) -> Measured:
     """
     a, b = ctypes.c_double(), ctypes.c_double()
     d = ctypes.POINTER(ctypes.c_double)
-    _call("rm_constants_measured_in", [_u32, _u16, d, d], _index(c),
-          _int("year", year, 0xFFFF), ctypes.byref(a), ctypes.byref(b))
+    _call(
+        "rm_constants_measured_in",
+        [_u32, _u16, d, d],
+        _index(c),
+        _int("year", year, 0xFFFF),
+        ctypes.byref(a),
+        ctypes.byref(b),
+    )
     return Measured(a.value, b.value)
 
 
@@ -374,8 +421,13 @@ def is_exact_in(c: ConstantRef, year: int) -> bool:
         True
     """
     out = ctypes.c_int32()
-    _call("rm_constants_is_exact_in", [_u32, _u16, ctypes.POINTER(ctypes.c_int32)],
-          _index(c), _int("year", year, 0xFFFF), ctypes.byref(out))
+    _call(
+        "rm_constants_is_exact_in",
+        [_u32, _u16, ctypes.POINTER(ctypes.c_int32)],
+        _index(c),
+        _int("year", year, 0xFFFF),
+        ctypes.byref(out),
+    )
     return out.value != 0
 
 
@@ -387,10 +439,16 @@ def change_in_sigma(c: ConstantRef, from_year: int, to_year: int) -> float:
         True
     """
     out = ctypes.c_double()
-    _call("rm_constants_change_in_sigma", [_u32, _u16, _u16, ctypes.POINTER(ctypes.c_double)],
-          _index(c), _int("from_year", from_year, 0xFFFF), _int("to_year", to_year, 0xFFFF),
-          ctypes.byref(out))
+    _call(
+        "rm_constants_change_in_sigma",
+        [_u32, _u16, _u16, ctypes.POINTER(ctypes.c_double)],
+        _index(c),
+        _int("from_year", from_year, 0xFFFF),
+        _int("to_year", to_year, 0xFFFF),
+        ctypes.byref(out),
+    )
     return out.value
+
 
 def speed_of_light() -> float:
     """The value of the speed of light in vacuum, in m s-1.
@@ -411,6 +469,7 @@ def speed_of_light_u() -> Measured:
     """
     return _get_pair0("rm_constants_speed_of_light_u")
 
+
 def planck() -> float:
     """The value of the Planck constant, in J Hz-1.
 
@@ -429,6 +488,7 @@ def planck_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_planck_u")
+
 
 def reduced_planck() -> float:
     """The value of the reduced Planck constant, in Js.
@@ -449,6 +509,7 @@ def reduced_planck_u() -> Measured:
     """
     return _get_pair0("rm_constants_reduced_planck_u")
 
+
 def elementary_charge() -> float:
     """The value of the elementary charge, in C.
 
@@ -467,6 +528,7 @@ def elementary_charge_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_elementary_charge_u")
+
 
 def boltzmann() -> float:
     """The value of the Boltzmann constant, in J K-1.
@@ -487,6 +549,7 @@ def boltzmann_u() -> Measured:
     """
     return _get_pair0("rm_constants_boltzmann_u")
 
+
 def avogadro() -> float:
     """The value of the Avogadro constant, in mol-1.
 
@@ -505,6 +568,7 @@ def avogadro_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_avogadro_u")
+
 
 def gas_constant() -> float:
     """The value of the molar gas constant, in J mol-1 K-1.
@@ -525,6 +589,7 @@ def gas_constant_u() -> Measured:
     """
     return _get_pair0("rm_constants_gas_constant_u")
 
+
 def gravitation() -> float:
     """The value of the Newtonian constant of gravitation, in m3 kg-1 s-2.
 
@@ -543,6 +608,7 @@ def gravitation_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_gravitation_u")
+
 
 def electron_mass() -> float:
     """The value of the electron mass, in kg.
@@ -563,6 +629,7 @@ def electron_mass_u() -> Measured:
     """
     return _get_pair0("rm_constants_electron_mass_u")
 
+
 def proton_mass() -> float:
     """The value of the proton mass, in kg.
 
@@ -581,6 +648,7 @@ def proton_mass_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_proton_mass_u")
+
 
 def neutron_mass() -> float:
     """The value of the neutron mass, in kg.
@@ -601,6 +669,7 @@ def neutron_mass_u() -> Measured:
     """
     return _get_pair0("rm_constants_neutron_mass_u")
 
+
 def atomic_mass_constant() -> float:
     """The value of the atomic mass constant, in kg.
 
@@ -619,6 +688,7 @@ def atomic_mass_constant_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_atomic_mass_constant_u")
+
 
 def fine_structure() -> float:
     """The value of the fine-structure constant, in 1.
@@ -639,6 +709,7 @@ def fine_structure_u() -> Measured:
     """
     return _get_pair0("rm_constants_fine_structure_u")
 
+
 def vacuum_permittivity() -> float:
     """The value of the vacuum electric permittivity, in F m-1.
 
@@ -657,6 +728,7 @@ def vacuum_permittivity_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_vacuum_permittivity_u")
+
 
 def vacuum_permeability() -> float:
     """The value of the vacuum magnetic permeability, in N A-2.
@@ -677,6 +749,7 @@ def vacuum_permeability_u() -> Measured:
     """
     return _get_pair0("rm_constants_vacuum_permeability_u")
 
+
 def stefan_boltzmann() -> float:
     """The value of the Stefan-Boltzmann constant, in W m-2 K-4.
 
@@ -695,6 +768,7 @@ def stefan_boltzmann_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_stefan_boltzmann_u")
+
 
 def rydberg() -> float:
     """The value of the Rydberg constant, in m-1.
@@ -715,6 +789,7 @@ def rydberg_u() -> Measured:
     """
     return _get_pair0("rm_constants_rydberg_u")
 
+
 def bohr_radius() -> float:
     """The value of the Bohr radius, in m.
 
@@ -734,6 +809,7 @@ def bohr_radius_u() -> Measured:
     """
     return _get_pair0("rm_constants_bohr_radius_u")
 
+
 def bohr_magneton() -> float:
     """The value of the Bohr magneton, in J T-1.
 
@@ -752,6 +828,7 @@ def bohr_magneton_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_bohr_magneton_u")
+
 
 def faraday() -> float:
     """The value of the Faraday constant, in C mol-1.

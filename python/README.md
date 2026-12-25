@@ -1,0 +1,113 @@
+# pyrmathconstants
+
+The recommended values of the fundamental physical constants (CODATA), each with its standard
+uncertainty, its unit and a flag that says if it is exact. No dependency. Python 3.10 or later.
+Licence: MIT OR Apache-2.0.
+
+## What it does
+
+You get a constant by its index, its key (`"planck"`) or a search. The functions return plain
+Python values (`int`, `float`, `str`, `bool`, `list`) and `Measured`, a named tuple
+`(value, std_dev)`. The values of the CODATA 2022 table are the main ones. The adjustments of 2014
+and 2010 are there too (`value_in`, `measured_in`, `is_exact_in`, `change_in_sigma`).
+The functions are thread safe.
+
+## Install
+
+Build the wheel from this folder. It holds the compiled C library of this repository.
+
+```
+pip install ./python
+```
+
+Use `PYRMATHCONSTANTS_LIB=/path/to/libricemath_constants_capi.so` to load another build of the library.
+
+## Example
+
+```python
+import pyrmathconstants as rm
+
+print(rm.speed_of_light())            # 299792458.0 (m s-1)
+print(rm.measured("electron_mass"))   # Measured(value=9.1093837139e-31, std_dev=2.8e-40)
+print(rm.unit("electron_mass"))       # kg
+```
+
+## Errors
+
+An input that the library rejects raises `ConstantsError`, a subclass of `ValueError`. A number
+too large for its type raises `ConstantsOverflowError`, which is also an `OverflowError`.
+The error has three fields: `kind` (`invalid_input`, `length`, `overflow`, `null_pointer` or
+`internal`), `name` (the argument) and `reason` (the rule that failed).
+
+```python
+try:
+    rm.value_in("planck", 2018)
+except rm.ConstantsError as e:
+    print(e.kind, e.name, e.reason)   # invalid_input year <the reason>
+```
+
+## Functions
+
+A constant `c` is an `int` (index) or a `str` (key, symbol or name). Each function has a docstring
+with its unit and an example. The 20 named functions have a `_u` form that returns `Measured`.
+
+| Call | Returns | What it does |
+|---|---|---|
+| `value(c: ConstantRef)` | `float` | The value of constant ``c``, in its unit (see ``unit``). |
+| `uncertainty(c: ConstantRef)` | `float` | The standard uncertainty of ``c``, in its unit. It is 0.0 for an exact constant. |
+| `relative_uncertainty(c: ConstantRef)` | `float` | The relative standard uncertainty of ``c``. It has no unit. |
+| `unit(c: ConstantRef)` | `str` | The unit of ``c`` as text, for example ``m s-1``. A number with no unit gives ``1``. |
+| `is_exact(c: ConstantRef)` | `bool` | True when ``c`` is exact (no uncertainty). |
+| `measured(c: ConstantRef)` | `Measured` | The value and the standard uncertainty of ``c``, in its unit. |
+| `name(c: ConstantRef)` | `str` | The name of ``c`` in plain words. |
+| `key(c: ConstantRef)` | `str` | The key of ``c`` in snake case. |
+| `find(text: str)` | `int` | The index of the constant that matches ``text`` (key, symbol or name). |
+| `from_key(key_text: str)` | `int` | The index of the constant with this exact key (case-sensitive). |
+| `search(text: str)` | `list[int]` | The indexes of the constants that match ``text``. An empty text matches all. |
+| `list()` | `list[int]` | The indexes of all constants, in the order of the table. |
+| `codata_year()` | `int` | The year of the CODATA adjustment of the main table. |
+| `years()` | `list[int]` | The years of the adjustments that the library has, from the oldest. |
+| `value_in(c: ConstantRef, year: int)` | `float` | The value of ``c`` in the adjustment of ``year``, in its unit. |
+| `measured_in(c: ConstantRef, year: int)` | `Measured` | The value and standard uncertainty of ``c`` in the adjustment of ``year``. |
+| `is_exact_in(c: ConstantRef, year: int)` | `bool` | True when ``c`` is exact in the adjustment of ``year``. |
+| `change_in_sigma(c: ConstantRef, from_year: int, to_year: int)` | `float` | The change of ``c`` between two adjustments, in units of the earlier standard uncertainty. |
+| `speed_of_light()` | `float` | The value of the speed of light in vacuum, in m s-1. |
+| `speed_of_light_u()` | `Measured` | The value and standard uncertainty of the speed of light in vacuum, both in m s-1. |
+| `planck()` | `float` | The value of the Planck constant, in J Hz-1. |
+| `planck_u()` | `Measured` | The value and standard uncertainty of the Planck constant, both in J Hz-1. |
+| `reduced_planck()` | `float` | The value of the reduced Planck constant, in Js. |
+| `reduced_planck_u()` | `Measured` | The value and standard uncertainty of the reduced Planck constant, both in Js. |
+| `elementary_charge()` | `float` | The value of the elementary charge, in C. |
+| `elementary_charge_u()` | `Measured` | The value and standard uncertainty of the elementary charge, both in C. |
+| `boltzmann()` | `float` | The value of the Boltzmann constant, in J K-1. |
+| `boltzmann_u()` | `Measured` | The value and standard uncertainty of the Boltzmann constant, both in J K-1. |
+| `avogadro()` | `float` | The value of the Avogadro constant, in mol-1. |
+| `avogadro_u()` | `Measured` | The value and standard uncertainty of the Avogadro constant, both in mol-1. |
+| `gas_constant()` | `float` | The value of the molar gas constant, in J mol-1 K-1. |
+| `gas_constant_u()` | `Measured` | The value and standard uncertainty of the molar gas constant, both in J mol-1 K-1. |
+| `gravitation()` | `float` | The value of the Newtonian constant of gravitation, in m3 kg-1 s-2. |
+| `gravitation_u()` | `Measured` | The value and standard uncertainty of the Newtonian constant of gravitation, both in m3 kg-1 s-2. |
+| `electron_mass()` | `float` | The value of the electron mass, in kg. |
+| `electron_mass_u()` | `Measured` | The value and standard uncertainty of the electron mass, both in kg. |
+| `proton_mass()` | `float` | The value of the proton mass, in kg. |
+| `proton_mass_u()` | `Measured` | The value and standard uncertainty of the proton mass, both in kg. |
+| `neutron_mass()` | `float` | The value of the neutron mass, in kg. |
+| `neutron_mass_u()` | `Measured` | The value and standard uncertainty of the neutron mass, both in kg. |
+| `atomic_mass_constant()` | `float` | The value of the atomic mass constant, in kg. |
+| `atomic_mass_constant_u()` | `Measured` | The value and standard uncertainty of the atomic mass constant, both in kg. |
+| `fine_structure()` | `float` | The value of the fine-structure constant, in 1. |
+| `fine_structure_u()` | `Measured` | The value and standard uncertainty of the fine-structure constant, both in 1. |
+| `vacuum_permittivity()` | `float` | The value of the vacuum electric permittivity, in F m-1. |
+| `vacuum_permittivity_u()` | `Measured` | The value and standard uncertainty of the vacuum electric permittivity, both in F m-1. |
+| `vacuum_permeability()` | `float` | The value of the vacuum magnetic permeability, in N A-2. |
+| `vacuum_permeability_u()` | `Measured` | The value and standard uncertainty of the vacuum magnetic permeability, both in N A-2. |
+| `stefan_boltzmann()` | `float` | The value of the Stefan-Boltzmann constant, in W m-2 K-4. |
+| `stefan_boltzmann_u()` | `Measured` | The value and standard uncertainty of the Stefan-Boltzmann constant, both in W m-2 K-4. |
+| `rydberg()` | `float` | The value of the Rydberg constant, in m-1. |
+| `rydberg_u()` | `Measured` | The value and standard uncertainty of the Rydberg constant, both in m-1. |
+| `bohr_radius()` | `float` | The value of the Bohr radius, in m. |
+| `bohr_radius_u()` | `Measured` | The value and standard uncertainty of the Bohr radius, both in m. |
+| `bohr_magneton()` | `float` | The value of the Bohr magneton, in J T-1. |
+| `bohr_magneton_u()` | `Measured` | The value and standard uncertainty of the Bohr magneton, both in J T-1. |
+| `faraday()` | `float` | The value of the Faraday constant, in C mol-1. |
+| `faraday_u()` | `Measured` | The value and standard uncertainty of the Faraday constant, both in C mol-1. |
