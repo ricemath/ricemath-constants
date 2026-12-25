@@ -213,7 +213,7 @@ helion magnetic moment|helion_magnetic_moment|helion magnetic moment
 helion g-factor|helion_g_factor|helion g-factor
 bound helion magnetic moment|bound_helion_magnetic_moment|bound helion magnetic moment
 µh (3 He)/µB|bound_helion_magnetic_moment_to_bohr_magneton|bound helion magnetic moment to Bohr magneton ratio
-µh (3 He)/µN|bound_helion_magnetic_moment_to_nuclear_magneton|bound helion magnetic moment to nuclear magneton ratio
+µh ( He)/µN|bound_helion_magnetic_moment_to_nuclear_magneton|bound helion magnetic moment to nuclear magneton ratio
 µh (3 He)/µp|bound_helion_proton_magnetic_moment_ratio|bound helion to proton magnetic-moment ratio
 µh (3 He)/µ′p|bound_helion_shielded_proton_magnetic_moment_ratio|bound helion to shielded proton magnetic-moment ratio
 alpha particle mass|alpha_particle_mass|alpha particle mass
@@ -238,23 +238,30 @@ molar gas constant|molar_gas_constant|molar gas constant
 Faraday constant|faraday_constant|Faraday constant
 standard-state pressure|standard_state_pressure|standard-state pressure
 standard atmosphere|standard_atmosphere|standard atmosphere
-Stefan-Boltzmann constant|__skip|
+σ  |stefan_boltzmann_constant|Stefan-Boltzmann constant
+c1L  |first_radiation_constant_spectral_radiance|first radiation constant for spectral radiance
+c1  |first_radiation_constant|first radiation constant
+c2  |second_radiation_constant|second radiation constant
+b = λmax T|wien_wavelength_displacement_constant|Wien wavelength displacement law constant
+b′ = νmax /T|wien_frequency_displacement_constant|Wien frequency displacement law constant
 """.strip().splitlines()
 
 SYMBOL_MARKS = ("µ", "σ", "γ", "ae  ", "mu      ", "sin2")
 
 
 def norm_unit(text):
+    text = re.sub(r"\]\w$", "", text.strip())
     text = text.replace(MINUS, "-").replace("[", "").replace("]", "")
-    text = re.sub(r"\s+", " ", text).strip()
-    return re.sub(r" ?[ag]$", "", text) if text.endswith((" a", " g", "a", "g")) and "[" in text.__repr__() else text
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def parse_row(line):
     """Return (mantissa digits, paren, truncated, exponent, unit, ur) or None."""
     cells = [c.strip() for c in re.split(r" {2,}", line.strip()) if c.strip()]
+    if cells and cells[-1].endswith(" exact") and len(cells[-1]) > 6:
+        cells[-1:] = [cells[-1][:-6], "exact"]
     for i, cell in enumerate(cells):
-        m = CELL.match(cell) if i >= 1 else None
+        m = CELL.match(cell) if len(cells) >= 2 else None
         if not m:
             continue
         rest = cells[i + 1:]
