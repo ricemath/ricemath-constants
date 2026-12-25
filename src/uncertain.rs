@@ -18,6 +18,11 @@ impl Measured<f64> {
     /// # Errors
     /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
     ///
+    /// # References
+    ///
+    /// Defined by this library (definition); see the method section.
+    /// Method: docs/methods/uncertain.md#measurednew.
+    ///
     /// # Examples
     /// ```
     /// use ricemath_constants::{Measured, UncertainError};
@@ -33,6 +38,11 @@ impl Measured<f64> {
     }
 
     /// Makes an exact number: its standard deviation is 0.
+    ///
+    /// # References
+    ///
+    /// Defined by this library (definition); see the method section.
+    /// Method: docs/methods/uncertain.md#measuredexact.
     #[must_use]
     pub const fn exact(value: f64) -> Self {
         Self {
@@ -42,12 +52,22 @@ impl Measured<f64> {
     }
 
     /// The value.
+    ///
+    /// # References
+    ///
+    /// Defined by this library (definition); see the method section.
+    /// Method: docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev.
     #[must_use]
     pub const fn value(&self) -> f64 {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # References
+    ///
+    /// Defined by this library (definition); see the method section.
+    /// Method: docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev.
     #[must_use]
     pub const fn std_dev(&self) -> f64 {
         self.std_dev

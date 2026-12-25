@@ -1,0 +1,26 @@
+[mohr2024]
+kind = "paper"
+authors = ["Mohr, Peter J.", "Newell, David B.", "Taylor, Barry N.", "Tiesinga, Eite"]
+title = "CODATA Recommended Values of the Fundamental Physical Constants: 2022"
+year = 2024
+container = "arXiv:2409.03787v1"
+url = "https://arxiv.org/pdf/2409.03787"
+checked = "docs/sources/arxiv-2409.03787.pdf, 2026-12-25 (PROVENANCE.md)"
+
+[mohr2015]
+kind = "paper"
+authors = ["Mohr, Peter J.", "Newell, David B.", "Taylor, Barry N."]
+title = "CODATA Recommended Values of the Fundamental Physical Constants: 2014"
+year = 2015
+container = "arXiv:1507.07956"
+url = "https://arxiv.org/pdf/1507.07956"
+checked = "docs/sources/arxiv-1507.07956.pdf, 2026-12-25 (PROVENANCE.md)"
+
+[mohr2012]
+kind = "paper"
+authors = ["Mohr, Peter J.", "Taylor, Barry N.", "Newell, David B."]
+title = "CODATA Recommended Values of the Fundamental Physical Constants: 2010"
+year = 2012
+container = "arXiv:1203.5425"
+url = "https://arxiv.org/pdf/1203.5425"
+checked = "docs/sources/arxiv-1203.5425.pdf, 2026-12-25 (PROVENANCE.md)"

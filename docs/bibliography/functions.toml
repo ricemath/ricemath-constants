@@ -35,9 +35,9 @@ refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "c
 note = "Builds a Measured number from the table row; Measured::exact when the row is exact."
 
 ["relative_uncertainty"]
-kind = "derived"
+kind = "definition"
 method = "docs/methods/lib.md#relative_uncertainty"
-note = "The ratio of two table fields; the section states the equation."
+note = "The ratio of two table fields; the section states the equation and the definition."
 
 ["key"]
 kind = "definition"
@@ -93,9 +93,9 @@ refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "c
 note = "Values of 2010 and 2014 come from the stored tables; 2022 from the table row."
 
 ["change_in_sigma"]
-kind = "derived"
+kind = "definition"
 method = "docs/methods/years.md#change_in_sigma"
-note = "Difference of two stored values divided by an uncertainty; the section states the equation."
+note = "Difference of two stored values divided by an uncertainty; the section states the equation and the definition."
 
 ["Measured::new"]
 kind = "definition"

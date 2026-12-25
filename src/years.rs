@@ -15,6 +15,11 @@ const YEARS: [u16; 3] = [2010, 2014, 2022];
 ///
 /// Valid range: none. Errors: none.
 ///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: docs/methods/years.md#years.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_constants::years(), &[2010, 2014, 2022]);
@@ -61,6 +66,13 @@ fn row(c: Constant, year: u16, input: &'static str) -> Result<(f64, f64), Error>
 /// [`Error::OutOfRange`] names `year` when the library has no such adjustment, and names `c` when the
 /// adjustment has no such constant. No input makes it panic.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Mohr et al. (2015), CODATA Recommended Values of the Fundamental Physical Constants: 2014, Table II (constants; read directly).
+/// Mohr et al. (2012), CODATA Recommended Values of the Fundamental Physical Constants: 2010, Table XLI (constants; read directly).
+/// Method: docs/methods/years.md#value_in.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value_in, Constant};
@@ -77,6 +89,13 @@ pub fn value_in(c: Constant, year: u16) -> Result<f64, Error> {
 ///
 /// # Errors
 /// As for [`value_in`]. No input makes it panic.
+///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Mohr et al. (2015), CODATA Recommended Values of the Fundamental Physical Constants: 2014, Table II (constants; read directly).
+/// Mohr et al. (2012), CODATA Recommended Values of the Fundamental Physical Constants: 2010, Table XLI (constants; read directly).
+/// Method: docs/methods/years.md#measured_in.
 ///
 /// # Examples
 /// ```
@@ -100,6 +119,13 @@ pub fn measured_in(c: Constant, year: u16) -> Result<Measured<f64>, Error> {
 /// # Errors
 /// As for [`value_in`]. No input makes it panic.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Mohr et al. (2015), CODATA Recommended Values of the Fundamental Physical Constants: 2014, Table II (constants; read directly).
+/// Mohr et al. (2012), CODATA Recommended Values of the Fundamental Physical Constants: 2010, Table XLI (constants; read directly).
+/// Method: docs/methods/years.md#is_exact_in.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{is_exact_in, Constant};
@@ -119,6 +145,11 @@ pub fn is_exact_in(c: Constant, year: u16) -> Result<bool, Error> {
 /// # Errors
 /// [`Error::OutOfRange`] names `from_year`, `to_year` or `c`. It names `from_year` also when the constant is
 /// exact in that year, because the division would have no meaning. No input makes it panic.
+///
+/// # References
+///
+/// Defined by this library (derived); see the method section.
+/// Method: docs/methods/years.md#change_in_sigma.
 ///
 /// # Examples
 /// ```

@@ -32,7 +32,10 @@ def public_functions(root: Path) -> list[str]:
     names = []
     for mod in MODULES:
         owner = None
-        for line in (root / "src" / f"{mod}.rs").read_text().splitlines():
+        path = root / "src" / f"{mod}.rs"
+        if not path.is_file():
+            continue
+        for line in path.read_text().splitlines():
             m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{", line)
             if m:
                 owner = m[1]
@@ -235,7 +238,8 @@ def outputs(root, works, funcs, gaps, public) -> dict:
     out["docs/pages/bibliography.md"] = "\n".join(md)
     # rustdoc
     for mod in MODULES:
-        out[f"src/{mod}.rs"] = rustdoc(root, mod, works, funcs)
+        if (root / "src" / f"{mod}.rs").is_file():
+            out[f"src/{mod}.rs"] = rustdoc(root, mod, works, funcs)
     # functions page
     page = root / "docs/pages/functions.md"
     if page.is_file():
@@ -328,17 +332,17 @@ def functions_page(text: str, works: dict, funcs: dict) -> str:
             srcs = []
             for n in names:
                 e = entry_for(funcs, n)
+                if e is not None and e["kind"] == "same-as":
+                    e = entry_for(funcs, e["of"])
                 if e is None:
                     continue
-                if e["kind"] == "same-as":
-                    e2 = entry_for(funcs, e["of"])
-                    srcs.append(f"`{n}` as `{e['of']}`")
-                    e = e2
-                    n = e["method"] if e else n
                 ws = sorted({works[r["work"]]["title"] + f" ({r['locator']})" for r in e.get("refs", [])})
-                srcs.append(f"{'; '.join(ws) or 'defined by this library'}, method [{e['method'].split('#')[0].split('/')[-1]}](../methods/{e['method'].split('/', 2)[2]})")
+                page = e["method"].split("/", 2)[2]
+                text_ = f"{'; '.join(ws) or 'defined by this library'}; method: [{page}](../methods/{page})"
+                if text_ not in srcs:
+                    srcs.append(text_)
             if srcs:
-                p += "\n- Sources: " + " | ".join(srcs[-1:]) + "\n\n"
+                p += "\n- Sources: " + " | ".join(srcs) + "\n\n"
             else:
                 p += "\n\n"
         out.append(p)
