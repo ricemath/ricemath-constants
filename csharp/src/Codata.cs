@@ -10,6 +10,8 @@ public readonly record struct Measurement(double Value, double StdDev);
 /// All methods are thread safe and throw <see cref="ConstantsException"/> when the library rejects an input.</summary>
 public static class Codata
 {
+    static Codata() => Loader.Init();
+
     private static ConstantsException Fail(in Detail d)
     {
         Span<byte> a = stackalloc byte[32];
