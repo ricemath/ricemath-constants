@@ -104,7 +104,8 @@ for tool in perl perlcritic podchecker prove; do
     command -v "$tool" >/dev/null 2>&1 || { echo "$tool is not installed"; exit 1; }
 done
 if ! perl -MFFI::Platypus -MFFI::CheckLib -e1 >/dev/null 2>&1 && [ -d "$HOME/perl5/lib/perl5" ]; then
-    eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib 2>/dev/null)" || true
+    PERL5LIB="$HOME/perl5/lib/perl5:$(ls -d "$HOME"/perl5/lib/perl5/*-linux*/ 2>/dev/null | tr '\n' ':')${PERL5LIB:-}"
+    export PERL5LIB
 fi
 perl -MFFI::Platypus -MFFI::CheckLib -e1 || { echo "FFI::Platypus or FFI::CheckLib is not installed"; exit 1; }
 PERL_DIR=$(mktemp -d)
