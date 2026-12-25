@@ -15,6 +15,7 @@ python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go.py --check
+python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_cobol.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
@@ -95,9 +96,20 @@ PYRMATHCONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PY_DIR/rust_results.tsv" PYTHONPAT
     python3 -m unittest discover -s python/tests
 PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m doctest python/pyrmathconstants/__init__.py
 rm -rf "$PY_DIR"
+echo "== Ada library: gprbuild with warnings as errors, tests, fixture replay"
+sh tools/ada_gate.sh
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== MATLAB and Octave package: MEX build, tests under Octave"
+command -v octave >/dev/null 2>&1 || { echo "octave is not installed"; exit 1; }
+command -v mkoctfile >/dev/null 2>&1 || { echo "mkoctfile is not installed"; exit 1; }
+MAT_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$MAT_DIR/rust_results.tsv"
+octave --no-gui --norc --eval "addpath('$PWD/matlab'); build('$PWD/$CAPI_LIB', '$MAT_DIR')" >/dev/null
+RICEMATH_ROOT="$PWD" RUST_RESULTS="$MAT_DIR/rust_results.tsv" \
+    octave --no-gui --norc --eval "addpath('$MAT_DIR'); addpath('$PWD/matlab'); run('$PWD/matlab/tests/test_constants.m')"
+rm -rf "$MAT_DIR"
 echo "== COBOL binding: GnuCOBOL 3 or later, fixtures replayed through the C library"
 command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
 COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
@@ -122,5 +134,17 @@ dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-rest
 RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
     dotnet run --no-build --project csharp/tests
 rm -rf "$CS_DIR"
+echo "== Java package: javac, tests with 4 threads, javadoc"
+command -v javac >/dev/null 2>&1 || { echo "javac is not installed"; exit 1; }
+JAVA_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$JAVA_DIR/rust_results.tsv"
+javac --release 22 -Xlint:all -Werror -d "$JAVA_DIR/classes" $(find java/src/main/java -name '*.java')
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_DIR/classes" -d "$JAVA_DIR/tests" $(find java/src/test/java -name '*.java')
+RUST_RESULTS="$JAVA_DIR/rust_results.tsv" java --enable-native-access=ALL-UNNAMED \
+    -Dricemath.constants.lib="$PWD/target/debug/libricemath_constants_capi.so" \
+    -cp "$JAVA_DIR/classes:$JAVA_DIR/tests" com.ricemath.constants.tests.Main
+JAVADOC_OUT=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_DIR/doc" $(find java/src/main/java -name '*.java') 2>&1) || { echo "$JAVADOC_OUT"; exit 1; }
+test -z "$JAVADOC_OUT" || { echo "$JAVADOC_OUT"; echo "javadoc: warning"; exit 1; }
+rm -rf "$JAVA_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
