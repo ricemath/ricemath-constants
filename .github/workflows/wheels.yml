@@ -1,0 +1,22 @@
+name: wheels
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-wheels:
+    uses: ./.github/workflows/platform-wheels.yml
+    with:
+      package-kind: ctypes
+      python-package: pyrmathconstants
+      library-stem: ricemath_constants_capi
+      c-library-package: ricemath-constants-capi
+      c-library-dir: capi
+      replay-package: ricemath-constants
+      replay-results-variable: RICEMATH_CONSTANTS_RESULTS
+      test-command: cargo run --release --locked -p ricemath-constants-wasm --example rust_results > rust_results.tsv && RUST_RESULTS="$PWD/rust_results.tsv" python -m unittest discover -s python/tests -v

@@ -112,3 +112,22 @@ planck 2022: 6.62607015e-34 (exact)
 change: 1.36 sigma
 error 1: year: the library has no adjustment of this year, see `years()`
 ```
+
+## Use a release archive
+
+A version tag (`v*` or `c-v*`) makes the workflow `.github/workflows/c-release.yml` build one archive for each of five
+targets: `ricemath-constants-capi-<version>-<target>.tar.gz` (Linux and macOS) or `.zip` (Windows). A start by hand
+builds the archives but publishes nothing. Download an archive and `SHA256SUMS.txt` from the release, then check them
+with `sha256sum -c SHA256SUMS.txt`.
+
+Each archive has `include/ricemath_constants.h`, `lib/` (the shared and static library; on Windows also the import
+library `ricemath_constants_capi.dll.lib`) and the licence files. Unpack it and link:
+
+```sh
+tar -xzf ricemath-constants-capi-<version>-x86_64-unknown-linux-gnu.tar.gz
+cc -std=c99 -I ricemath-constants-capi-<version>-<target>/include example.c \
+   ricemath-constants-capi-<version>-<target>/lib/libricemath_constants_capi.a -lm -ldl -lpthread -o example
+```
+
+For the shared library, use `-L .../lib -lricemath_constants_capi` and put `lib/` on `LD_LIBRARY_PATH`
+(`DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows).

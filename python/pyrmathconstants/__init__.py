@@ -17,6 +17,7 @@ import builtins
 import ctypes
 import os
 import sys
+from pathlib import Path
 from typing import Any, NamedTuple
 
 __version__ = "0.1.0"
@@ -94,11 +95,14 @@ class _Detail(ctypes.Structure):
 
 
 def _load() -> ctypes.CDLL:
-    here = os.path.dirname(os.path.abspath(__file__))
+    here = Path(__file__).resolve().parent
     names = {"win32": "ricemath_constants_capi.dll", "darwin": "libricemath_constants_capi.dylib"}
     file = names.get(sys.platform, "libricemath_constants_capi.so")
-    path = os.environ.get("PYRMATHCONSTANTS_LIB") or os.path.join(here, file)
-    return ctypes.CDLL(path)
+    path = os.environ.get("PYRMATHCONSTANTS_LIB") or here / file
+    packaged = here / "_lib" / file
+    if not os.environ.get("PYRMATHCONSTANTS_LIB") and packaged.exists():
+        path = packaged
+    return ctypes.CDLL(str(path))
 
 
 _lib = _load()
