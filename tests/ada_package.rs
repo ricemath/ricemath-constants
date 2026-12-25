@@ -86,7 +86,7 @@ fn generator_output_is_stable() {
         .map(|e| e.expect("entry").file_name())
         .collect();
     names.sort();
-    assert!(!names.is_empty());
+    assert_eq!(names.len(), 4);
     for n in names {
         let first = fs::read(a.join(&n)).expect("a");
         assert_eq!(
