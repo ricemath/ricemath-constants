@@ -14,3 +14,5 @@
 - npm package: the workspace member `wasm/` (`ricemath-constants-wasm`) builds for `wasm32-unknown-unknown`; `wasm/js/` has the ES module `@ricemath/constants`, its types and its user page.
 
 - Python package: `python/` holds `pyrmathconstants` (ctypes over the C library, type hints, `ConstantsError`), its tests and its user page.
+
+- Ada library: `ada/` has the Alire crate `ricemath_constants` (Ada 2022, `Long_Float`, one exception `Constants_Error`); its tables are written by `tools/gen_ada.py`.
