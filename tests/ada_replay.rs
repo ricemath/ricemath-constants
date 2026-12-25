@@ -82,7 +82,7 @@ fn missing_function_fails_the_test_and_names_it() {
     let page = "- absent: `no_such_function` the reason\n";
     let left = uncovered(&functions, &ada_sources(), page);
     assert!(left.is_empty(), "{left:?}");
-    assert!(gate.trim_end().ends_with("GATE GREEN\\n'"));
+}
 
 #[test]
 fn gate_runs_the_ada_step_before_the_last_line() {
@@ -91,7 +91,7 @@ fn gate_runs_the_ada_step_before_the_last_line() {
         .find("sh tools/ada_gate.sh")
         .expect("ada step in the gate");
     assert!(step < gate.rfind("GATE GREEN").expect("last line"));
-    assert!(gate.trim_end().ends_with("GATE GREEN\n'") || gate.trim_end().ends_with("GATE GREEN"));
+    assert!(gate.trim_end().ends_with("GATE GREEN\\n'"));
     let script = read("tools/ada_gate.sh");
     assert!(script.contains("gprbuild -P ada/ricemath_constants.gpr"));
     assert!(script.contains("target/ada/tests/replay"));
