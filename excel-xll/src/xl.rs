@@ -254,7 +254,7 @@ pub extern "system" fn xlAutoFree12(p: *mut Xloper12) {
 #[unsafe(no_mangle)]
 pub extern "system" fn xlAddInManagerInfo12(action: *const Xloper12) -> *mut Xloper12 {
     match read_arg(action) {
-        Arg::Num(x) if x == 1.0 => reply(Ok(Out::Text("RM Constants (CODATA)".to_string()))),
+        Arg::Num(1.0) => reply(Ok(Out::Text("RM Constants (CODATA)".to_string()))),
         _ => error(ErrorKind::Value),
     }
 }

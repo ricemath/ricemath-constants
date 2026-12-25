@@ -167,7 +167,7 @@ fn every_constant_equals_the_rust_result_bit_for_bit() {
         // The text form of the argument gives the same constant.
         let key = Arg::Text(rm::key(c).to_string());
         assert_eq!(
-            num(&f("VALUE"), &[key.clone()]).to_bits(),
+            num(&f("VALUE"), std::slice::from_ref(&key)).to_bits(),
             m.value().to_bits()
         );
         assert_eq!(
