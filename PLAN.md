@@ -29,6 +29,8 @@ The Excel XLL add-in (`excel-xll/`) registers one worksheet function `RM.CONSTAN
 After the chain: the C library, the npm package and the Python package, then the other languages, each in its own
 folder of this repository, the user pages and the release files.
 
+The Ada library is in `ada/` with its user page `ada/README.md`; `tests/ada_page.rs` compiles and runs the example of the page.
+
 ## Not in this library
 
 Unit conversion (ricemath-units-glue). Astronomical constants (ricemath-astro-obs). Atomic weights of the elements.

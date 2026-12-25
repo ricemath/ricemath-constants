@@ -17,6 +17,7 @@
 
 - Ada gate step: `tools/ada_gate.sh` builds `ada/` with warnings as errors, runs its tests and replays `tests/data` against the Rust results.
 - Ada library: `ada/` has the Alire crate `ricemath_constants` (Ada 2022, `Long_Float`, one exception `Constants_Error`); its tables are written by `tools/gen_ada.py`.
+- Ada user page: `ada/README.md` has the install steps, one example that `tests/ada_page.rs` compiles and runs, how to read an error, every function and the release notes.
 - Go package in go/ (pure Go, errors.Is and errors.As); tools/gen_go.py writes its tables.
 - Excel add-in in excel/: custom functions in the namespace RICEMATH.CONSTANTS over wasm/js; tools/gen_excel.py writes its functions.json, manifest.xml, registry and page.
 - Excel XLL add-in: `excel-xll/` (`ricemath-constants-xll`, a cdylib) registers `RM.CONSTANTS.<NAME>` worksheet functions with argument help; an error gives `#VALUE!` or `#NUM!`; its user page is `excel-xll/README.md`.
