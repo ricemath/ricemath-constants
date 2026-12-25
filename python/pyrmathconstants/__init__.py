@@ -50,7 +50,7 @@ ConstantRef = int | str
 """A constant: its index (int) or its key or name as text (str)."""
 
 _Ints = builtins.list[int]
-_Args = builtins.list[object]
+_Args = builtins.list[Any]
 _KINDS = {1: "invalid_input", 2: "length", 3: "overflow", 4: "null_pointer", 5: "internal"}
 
 
