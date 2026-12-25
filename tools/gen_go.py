@@ -55,11 +55,11 @@ def table_file(rows, vals):
     for i, r in enumerate(rows):
         out.append(f"\tConst{pascal(r['key'])}" + (" Constant = iota" if i == 0 else ""))
     out += [")", "", f"const count = {len(rows)}", "",
-            "type entry struct {", "\tkey, name, unit string", "\tvalue, uncertainty float64", "}", "",
+            "type entry struct {", "\tkey, name, unit    string", "\tvalue, uncertainty float64", "}", "",
             "var table = [count]entry{"]
     for r, v in zip(rows, vals):
         out.append(f"\t{{{quote(r['key'])}, {quote(r['name'])}, {quote(r['unit'])}, {num(v)}, {num(float(r['uncertainty']))}}},")
-    out += ["}", "", "type oldRow struct {", "\tc Constant", "\tvalue, uncertainty float64", "}", ""]
+    out += ["}", "", "type oldRow struct {", "\tc                  Constant", "\tvalue, uncertainty float64", "}", ""]
     ids = {r["key"]: f"Const{pascal(r['key'])}" for r in rows}
     for year in (2014, 2010):
         out.append(f"var old{year} = []oldRow{{")

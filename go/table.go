@@ -238,7 +238,7 @@ const (
 const count = 226
 
 type entry struct {
-	key, name, unit string
+	key, name, unit    string
 	value, uncertainty float64
 }
 
@@ -472,7 +472,7 @@ var table = [count]entry{
 }
 
 type oldRow struct {
-	c Constant
+	c                  Constant
 	value, uncertainty float64
 }
 
