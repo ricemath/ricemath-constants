@@ -18,7 +18,7 @@ def build():
     run = subprocess.run(
         ["nice", "-n", "10", "cargo", "run", "--offline", "--locked", "-q", "-j", "2",
          "--example", "validation_data"],
-        cwd=ROOT, capture_output=True, text=True)
+        cwd=ROOT, capture_output=True, text=True, check=False)
     if run.returncode != 0:
         raise SystemExit("validation report: the example failed:\n" + run.stderr)
     functions = {}
