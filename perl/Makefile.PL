@@ -1,0 +1,15 @@
+use strict;
+use warnings;
+use ExtUtils::MakeMaker;
+
+WriteMakefile(
+    NAME         => 'Math::RiceMath::Constants',
+    VERSION_FROM => 'lib/Math/RiceMath/Constants.pm',
+    ABSTRACT     => 'CODATA physical constants with their standard uncertainty',
+    AUTHOR       => 'Kevin J. Rice',
+    LICENSE      => 'open_source',
+    MIN_PERL_VERSION => '5.020',
+    PREREQ_PM    => { 'FFI::Platypus' => '2.00', 'FFI::CheckLib' => '0.28' },
+    TEST_REQUIRES => { 'Test::More' => '0.98' },
+    test         => { TESTS => 't/*.t' },
+);

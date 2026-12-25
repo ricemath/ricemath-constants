@@ -15,6 +15,7 @@ python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go.py --check
+python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_cobol.py --check
 echo "== exact numbers"
@@ -106,6 +107,21 @@ command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 
 command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
 FORTRAN_LIB_DIR="$PWD/target/debug"
 (cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
+echo "== Perl package: perl -c, perlcritic, podchecker, prove"
+for tool in perl perlcritic podchecker prove; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "$tool is not installed"; exit 1; }
+done
+if ! perl -MFFI::Platypus -MFFI::CheckLib -e1 >/dev/null 2>&1 && [ -d "$HOME/perl5/lib/perl5" ]; then
+    PERL5LIB="$HOME/perl5/lib/perl5:$(ls -d "$HOME"/perl5/lib/perl5/*-linux*/ 2>/dev/null | tr '\n' ':')${PERL5LIB:-}"
+    export PERL5LIB
+fi
+perl -MFFI::Platypus -MFFI::CheckLib -e1 || { echo "FFI::Platypus or FFI::CheckLib is not installed"; exit 1; }
+PERL_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PERL_DIR/rust_results.tsv"
+for file in $(find perl/lib -name '*.pm'); do perl -Iperl/lib -c "$file"; podchecker "$file"; done
+perlcritic --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL
+(cd perl && RICEMATH_CONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PERL_DIR/rust_results.tsv" prove -l t)
+rm -rf "$PERL_DIR"
 echo "== Excel XLL add-in: Windows build, exports, registration data, fixtures replay"
 command -v x86_64-w64-mingw32-objdump >/dev/null 2>&1 || { echo "x86_64-w64-mingw32-objdump is not installed"; exit 1; }
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu --release
