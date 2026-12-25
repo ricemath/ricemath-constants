@@ -16,6 +16,7 @@ python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go.py --check
+python3 -I tools/gen_cobol.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
@@ -103,6 +104,19 @@ command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 
 command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
 FORTRAN_LIB_DIR="$PWD/target/debug"
 (cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
+echo "== COBOL binding: GnuCOBOL 3 or later, fixtures replayed through the C library"
+command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
+COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
+test "${COBC_MAJOR:-0}" -ge 3 || { echo "cobc is older than GnuCOBOL 3"; exit 1; }
+COBOL_DIR=$(mktemp -d)
+cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/replay" cobol/tests/replay.cob \
+    target/debug/libricemath_constants_capi.a -lpthread -ldl -lm
+"$COBOL_DIR/replay" tests/data
+cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/example" cobol/example/example.cob \
+    target/debug/libricemath_constants_capi.a -lpthread -ldl -lm
+"$COBOL_DIR/example" > "$COBOL_DIR/example.actual"
+diff cobol/example/example.expected "$COBOL_DIR/example.actual"
+rm -rf "$COBOL_DIR"
 echo "== C# package: build, format, tests with 4 threads"
 command -v dotnet >/dev/null 2>&1 || { echo "dotnet is not installed"; exit 1; }
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
