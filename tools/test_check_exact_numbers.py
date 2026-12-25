@@ -1,7 +1,7 @@
 """Tests of tools/check_exact_numbers.py. Run: python3 -I tools/test_check_exact_numbers.py"""
 import importlib.util
-import tempfile
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 

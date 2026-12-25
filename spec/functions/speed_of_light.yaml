@@ -1,0 +1,9 @@
+name: speed_of_light
+signature: pub const fn speed_of_light() -> f64
+summary: The SI value of the speed of light.
+units: m s-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `speed_of_light_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: speed_of_light() == value(Constant::SpeedOfLight)
+test: tests/named_constants.rs and the doc test of the function

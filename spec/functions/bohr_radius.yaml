@@ -1,0 +1,9 @@
+name: bohr_radius
+signature: pub const fn bohr_radius() -> f64
+summary: The SI value of the bohr radius.
+units: m
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `bohr_radius_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: bohr_radius() == value(Constant::BohrRadius)
+test: tests/named_constants.rs and the doc test of the function

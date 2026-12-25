@@ -1,0 +1,9 @@
+name: stefan_boltzmann
+signature: pub const fn stefan_boltzmann() -> f64
+summary: The SI value of the stefan boltzmann constant.
+units: W m-2 K-4
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `stefan_boltzmann_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: stefan_boltzmann() == value(Constant::StefanBoltzmannConstant)
+test: tests/named_constants.rs and the doc test of the function

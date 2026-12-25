@@ -1,0 +1,9 @@
+name: vacuum_permittivity
+signature: pub const fn vacuum_permittivity() -> f64
+summary: The SI value of the epsilon 0.
+units: F m-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `vacuum_permittivity_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: vacuum_permittivity() == value(Constant::Epsilon0)
+test: tests/named_constants.rs and the doc test of the function

@@ -1,0 +1,9 @@
+name: neutron_mass
+signature: pub const fn neutron_mass() -> f64
+summary: The SI value of the neutron mass.
+units: kg
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `neutron_mass_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: neutron_mass() == value(Constant::NeutronMass)
+test: tests/named_constants.rs and the doc test of the function

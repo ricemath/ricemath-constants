@@ -1,0 +1,9 @@
+name: proton_mass
+signature: pub const fn proton_mass() -> f64
+summary: The SI value of the proton mass.
+units: kg
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `proton_mass_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: proton_mass() == value(Constant::ProtonMass)
+test: tests/named_constants.rs and the doc test of the function
