@@ -43,7 +43,7 @@ The error has three fields: `kind` (`invalid_input`, `length`, `overflow`, `null
 try:
     rm.value_in("planck", 2018)
 except rm.ConstantsError as e:
-    print(e.kind, e.name, e.reason)   # invalid_input year <the reason>
+    print(e.kind, e.name, e.reason)   # invalid_input year the library has no adjustment of this year, see `years()`
 ```
 
 ## Functions
