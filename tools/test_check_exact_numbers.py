@@ -1,6 +1,7 @@
 """Tests of tools/check_exact_numbers.py. Run: python3 -I tools/test_check_exact_numbers.py"""
 import importlib.util
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -54,4 +55,5 @@ class CheckExactNumbers(unittest.TestCase):
         self.assertEqual(CHECK.check(Path(__file__).resolve().parent.parent), [])
 
 
-unittest.main()
+result = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(CheckExactNumbers))
+sys.exit(0 if result.wasSuccessful() else 1)

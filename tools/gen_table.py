@@ -9,12 +9,12 @@ three dots. The generator computes it from the defining exact constants
 digits of the document are the leading digits of the computed value.
 """
 import sys
-from decimal import Decimal, getcontext
+from decimal import Context, Decimal, setcontext
 from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-getcontext().prec = 70
+setcontext(Context(prec=70))
 
 
 def pi_decimal():

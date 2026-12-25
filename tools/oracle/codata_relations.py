@@ -12,7 +12,7 @@ from pathlib import Path
 
 from mpmath import exp, findroot, mp, mpf, pi, sqrt
 
-mp.dps = 50
+setattr(mp, "dps", 50)
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
