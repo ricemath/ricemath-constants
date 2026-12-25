@@ -1,0 +1,9 @@
+name: is_exact
+signature: pub fn is_exact(c: Constant) -> bool
+summary: True when the constant has no uncertainty.
+units: the unit of the constant, see `unit`; no argument has a unit
+valid_range: any variant of `Constant`
+errors: none; no input makes the function panic
+forms: plain call only; the input is a constant, not a real number, so there is no `_u`, `_propagate` or `_with` form
+example: is_exact(Constant::BoltzmannConstant) is true
+test: tests/codata_table.rs, tests/codata_relations.rs and the doc test of the function
