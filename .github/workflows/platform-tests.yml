@@ -1,4 +1,5 @@
 # Shared workflow of ricemath-constants: tests the Rust, C and wasm packages on each platform. Each library repository holds its own copy.
+name: platform-tests
 
 on:
   workflow_call:

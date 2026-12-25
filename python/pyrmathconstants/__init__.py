@@ -98,6 +98,9 @@ def _load() -> ctypes.CDLL:
     names = {"win32": "ricemath_constants_capi.dll", "darwin": "libricemath_constants_capi.dylib"}
     file = names.get(sys.platform, "libricemath_constants_capi.so")
     path = os.environ.get("PYRMATHCONSTANTS_LIB") or os.path.join(here, file)
+    packaged = os.path.join(here, "_lib", file)
+    if not os.environ.get("PYRMATHCONSTANTS_LIB") and os.path.exists(packaged):
+        path = packaged
     return ctypes.CDLL(path)
 
 

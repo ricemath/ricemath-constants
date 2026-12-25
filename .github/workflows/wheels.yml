@@ -19,4 +19,4 @@ jobs:
       c-library-dir: capi
       replay-package: ricemath-constants
       replay-results-variable: RICEMATH_CONSTANTS_RESULTS
-      test-command: python -m unittest discover -s python/tests -v
+      test-command: cargo run --release --locked -p ricemath-constants-wasm --example rust_results > rust_results.tsv && RUST_RESULTS="$PWD/rust_results.tsv" python -m unittest discover -s python/tests -v

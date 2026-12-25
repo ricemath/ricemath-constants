@@ -16,7 +16,7 @@ dependencies = []
 packages = ["pyrmathconstants"]
 
 [tool.setuptools.package-data]
-pyrmathconstants = ["py.typed", "*.so", "*.dylib", "*.dll"]
+pyrmathconstants = ["py.typed", "*.so", "*.dylib", "*.dll", "_lib/*"]
 
 [tool.mypy]
 strict = true
