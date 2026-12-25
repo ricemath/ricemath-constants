@@ -19,7 +19,7 @@ mod uncertain;
 pub use error::Error;
 pub use table_2022::Constant;
 pub use uncertain::{
-    Budget, Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning,
+    Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind,
 };
 

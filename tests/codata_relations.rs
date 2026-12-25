@@ -1,6 +1,6 @@
 //! Relations between the constants. The reference values come from `tools/oracle/codata_relations.py`.
 
-use ricemath_constants::{is_exact, key, uncertainty, value, Constant};
+use ricemath_constants::{Constant, is_exact, key, uncertainty, value};
 
 const FIXTURE: &str = include_str!("data/codata_relations.tsv");
 
@@ -37,7 +37,11 @@ fn exact_constants_that_a_formula_gives_agree_with_the_oracle() {
     for (c, expected, formula) in rows("exact") {
         assert!(is_exact(c), "{} must be exact", key(c));
         let rel = ((value(c) - expected) / expected).abs();
-        assert!(rel < 1e-15, "{} ({formula}): relative difference {rel}", key(c));
+        assert!(
+            rel < 1e-15,
+            "{} ({formula}): relative difference {rel}",
+            key(c)
+        );
         n += 1;
     }
     assert!(n >= 20);
@@ -57,7 +61,12 @@ fn constants_that_a_formula_gives_differ_by_less_than_the_standard_uncertainty()
     let mut n = 0;
     for (c, expected, formula) in rows("derived") {
         let diff = (value(c) - expected).abs();
-        assert!(diff < uncertainty(c), "{} ({formula}): difference {diff} is not below {}", key(c), uncertainty(c));
+        assert!(
+            diff < uncertainty(c),
+            "{} ({formula}): difference {diff} is not below {}",
+            key(c),
+            uncertainty(c)
+        );
         n += 1;
     }
     assert!(n >= 20);

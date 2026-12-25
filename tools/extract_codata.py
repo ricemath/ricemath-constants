@@ -252,6 +252,7 @@ SYMBOL_MARKS = ("c1L  ", "c1  ", "c2  ", "µ", "σ", "γ", "ae  ", "mu      ", "
 def norm_unit(text):
     text = re.sub(r"\]\w$", "", text.strip())
     text = text.replace(MINUS, "-").replace("[", "").replace("]", "")
+    text = text.replace("\u2126", "ohm").replace("\u03a9", "ohm")
     return re.sub(r"\s+", " ", text).strip()
 
 

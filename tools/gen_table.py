@@ -103,11 +103,13 @@ def build():
            "/// A recommended value of the CODATA 2022 adjustment.",
            "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]",
            "#[non_exhaustive]",
+           "#[rustfmt::skip]",
+           "#[allow(clippy::doc_markdown)]",
            "pub enum Constant {"]
     for r in rows:
         out.append(f"    /// {r['name']}.")
         out.append(f"    {camel(r['key'])},")
-    out += ["}", "", "impl Constant {",
+    out += ["}", "", "#[rustfmt::skip]", "impl Constant {",
             "    /// Every constant, in the order of the table.",
             f"    pub const ALL: [Constant; {len(rows)}] = ["]
     out += [f"        Constant::{camel(r['key'])}," for r in rows]
@@ -117,6 +119,8 @@ def build():
             "    pub(crate) unit: &'static str,", "    pub(crate) value: f64,",
             "    pub(crate) uncertainty: f64,", "    pub(crate) exact: bool,", "}", "",
             f"/// All constants, in the order of the variants of `Constant`.",
+            "#[rustfmt::skip]",
+            "#[allow(clippy::unreadable_literal)]",
             f"pub(crate) static TABLE: [Entry; {len(rows)}] = [",
             "    // exact-ok-begin: values written by tools/gen_table.py from spec/constants.tsv"]
     for r in rows:

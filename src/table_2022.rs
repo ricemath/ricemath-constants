@@ -3,6 +3,8 @@
 /// A recommended value of the CODATA 2022 adjustment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
+#[rustfmt::skip]
+#[allow(clippy::doc_markdown)]
 pub enum Constant {
     /// speed of light in vacuum.
     SpeedOfLight,
@@ -458,6 +460,7 @@ pub enum Constant {
     WienFrequencyDisplacementConstant,
 }
 
+#[rustfmt::skip]
 impl Constant {
     /// Every constant, in the order of the table.
     pub const ALL: [Constant; 226] = [
@@ -701,13 +704,15 @@ pub(crate) struct Entry {
 }
 
 /// All constants, in the order of the variants of `Constant`.
+#[rustfmt::skip]
+#[allow(clippy::unreadable_literal)]
 pub(crate) static TABLE: [Entry; 226] = [
     // exact-ok-begin: values written by tools/gen_table.py from spec/constants.tsv
     Entry { key: "speed_of_light", name: "speed of light in vacuum", unit: "m s-1", value: 299792458.0, uncertainty: 0.0, exact: true },
     Entry { key: "mu_0", name: "vacuum magnetic permeability", unit: "N A-2", value: 1.25663706127e-06, uncertainty: 2e-16, exact: false },
     Entry { key: "mu_0_over_4pi_1e7", name: "mu_0 / (4 pi x 10^-7)", unit: "N A-2", value: 0.99999999987, uncertainty: 1.6e-10, exact: false },
     Entry { key: "epsilon_0", name: "vacuum electric permittivity", unit: "F m-1", value: 8.8541878188e-12, uncertainty: 1.4e-21, exact: false },
-    Entry { key: "z_0", name: "characteristic impedance of vacuum", unit: "Ω", value: 376.730313412, uncertainty: 5.9e-08, exact: false },
+    Entry { key: "z_0", name: "characteristic impedance of vacuum", unit: "ohm", value: 376.730313412, uncertainty: 5.9e-08, exact: false },
     Entry { key: "newtonian_gravitation", name: "Newtonian constant of gravitation", unit: "m3 kg-1 s-2", value: 6.6743e-11, uncertainty: 1.5e-15, exact: false },
     Entry { key: "newtonian_gravitation_over_hbar_c", name: "G / (hbar c)", unit: "(GeV/c2)-2", value: 6.70883e-39, uncertainty: 1.5e-43, exact: false },
     Entry { key: "planck", name: "Planck constant", unit: "J Hz-1", value: 6.62607015e-34, uncertainty: 0.0, exact: true },
@@ -724,9 +729,9 @@ pub(crate) static TABLE: [Entry; 226] = [
     Entry { key: "e_over_hbar", name: "e / hbar", unit: "A J-1", value: 1519267447878626.2, uncertainty: 0.0, exact: true },
     Entry { key: "magnetic_flux_quantum", name: "magnetic flux quantum", unit: "Wb", value: 2.0678338484619295e-15, uncertainty: 0.0, exact: true },
     Entry { key: "conductance_quantum", name: "conductance quantum", unit: "S", value: 7.74809172986365e-05, uncertainty: 0.0, exact: true },
-    Entry { key: "inverse_conductance_quantum", name: "inverse of conductance quantum", unit: "Ω", value: 12906.403729652253, uncertainty: 0.0, exact: true },
+    Entry { key: "inverse_conductance_quantum", name: "inverse of conductance quantum", unit: "ohm", value: 12906.403729652253, uncertainty: 0.0, exact: true },
     Entry { key: "josephson_constant", name: "Josephson constant", unit: "Hz V-1", value: 483597848416983.6, uncertainty: 0.0, exact: true },
-    Entry { key: "von_klitzing_constant", name: "von Klitzing constant", unit: "Ω", value: 25812.807459304506, uncertainty: 0.0, exact: true },
+    Entry { key: "von_klitzing_constant", name: "von Klitzing constant", unit: "ohm", value: 25812.807459304506, uncertainty: 0.0, exact: true },
     Entry { key: "bohr_magneton", name: "Bohr magneton", unit: "J T-1", value: 9.2740100657e-24, uncertainty: 2.9e-33, exact: false },
     Entry { key: "bohr_magneton_ev_per_t", name: "Bohr magneton in eV T-1", unit: "eV T-1", value: 5.7883817982e-05, uncertainty: 1.8e-14, exact: false },
     Entry { key: "bohr_magneton_over_h", name: "Bohr magneton / h", unit: "Hz T-1", value: 13996244917.1, uncertainty: 4.4, exact: false },

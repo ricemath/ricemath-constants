@@ -35,7 +35,10 @@ impl Measured<f64> {
     /// Makes an exact number: its standard deviation is 0.
     #[must_use]
     pub const fn exact(value: f64) -> Self {
-        Self { value, std_dev: 0.0 }
+        Self {
+            value,
+            std_dev: 0.0,
+        }
     }
 
     /// The value.
@@ -146,7 +149,7 @@ impl From<Error> for UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            UncertainError::BadStdDev { input } if input.is_empty() => {
+            UncertainError::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             UncertainError::BadStdDev { input } => {

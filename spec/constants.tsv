@@ -3,7 +3,7 @@ speed_of_light	speed of light in vacuum	299792458e0	0	m s-1	XXXIII	digits
 mu_0	vacuum magnetic permeability	1.25663706127e-6	2.0e-16	N A-2	XXXIII	digits
 mu_0_over_4pi_1e7	mu_0 / (4 pi x 10^-7)	0.99999999987e0	1.6e-10	N A-2	XXXIII	digits
 epsilon_0	vacuum electric permittivity	8.8541878188e-12	1.4e-21	F m-1	XXXIII	digits
-z_0	characteristic impedance of vacuum	376.730313412e0	5.9e-8	Ω	XXXIII	digits
+z_0	characteristic impedance of vacuum	376.730313412e0	5.9e-8	ohm	XXXIII	digits
 newtonian_gravitation	Newtonian constant of gravitation	6.67430e-11	1.5e-15	m3 kg-1 s-2	XXXIII	digits
 newtonian_gravitation_over_hbar_c	G / (hbar c)	6.70883e-39	1.5e-43	(GeV/c2)-2	XXXIII	digits
 planck	Planck constant	6.62607015e-34	0	J Hz-1	XXXIII	digits
@@ -20,9 +20,9 @@ elementary_charge	elementary charge	1.602176634e-19	0	C	XXXIII	digits
 e_over_hbar	e / hbar	1.519267447e15	0	A J-1	XXXIII	truncated
 magnetic_flux_quantum	magnetic flux quantum	2.067833848e-15	0	Wb	XXXIII	truncated
 conductance_quantum	conductance quantum	7.748091729e-5	0	S	XXXIII	truncated
-inverse_conductance_quantum	inverse of conductance quantum	12906.40372e0	0	Ω	XXXIII	truncated
+inverse_conductance_quantum	inverse of conductance quantum	12906.40372e0	0	ohm	XXXIII	truncated
 josephson_constant	Josephson constant	483597.8484e9	0	Hz V-1	XXXIII	truncated
-von_klitzing_constant	von Klitzing constant	25812.80745e0	0	Ω	XXXIII	truncated
+von_klitzing_constant	von Klitzing constant	25812.80745e0	0	ohm	XXXIII	truncated
 bohr_magneton	Bohr magneton	9.2740100657e-24	2.9e-33	J T-1	XXXIII	digits
 bohr_magneton_ev_per_t	Bohr magneton in eV T-1	5.7883817982e-5	1.8e-14	eV T-1	XXXIII	digits
 bohr_magneton_over_h	Bohr magneton / h	1.39962449171e10	4.4e0	Hz T-1	XXXIII	digits
