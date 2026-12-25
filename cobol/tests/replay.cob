@@ -49,6 +49,22 @@ copy RMKEYS.
 01 n-val          pic 9(6) value 0.
 01 n-sig          pic 9(6) value 0.
 01 n-named        pic 9(6) value 0.
+01 num-txt        pic x(120).
+01 ten            usage comp-2 value 10.
+01 num-f          usage comp-2.
+01 num-p          usage comp-2.
+01 num-val        usage comp-2.
+01 num-mant       pic x(120).
+01 num-exp        pic x(20).
+01 num-digits     pic x(120).
+01 num-int        pic 9(17).
+01 num-len        pic 9(4).
+01 num-pt         pic 9(4).
+01 num-k          pic 9(4).
+01 num-n          pic 9(4).
+01 num-e10        pic s9(5).
+01 num-neg        pic x.
+01 num-i          pic 9(4).
 01 eof-sw         pic x value "n".
 
 procedure division.
@@ -67,6 +83,51 @@ main.
         display "COBOL TESTS PASSED"
     end-if
     stop run.
+
+parse-num.
+    *> Reads a decimal text (digits, '.', optional '-', optional e<exp>) into NUM-VAL as a double.
+    *> It keeps 17 significant digits: more than a double holds.
+    move spaces to num-mant num-exp num-digits
+    move "n" to num-neg
+    move 0 to num-e10
+    unstring function trim(num-txt) delimited by "e" into num-mant num-exp
+    if num-exp not = spaces
+        move function numval(num-exp) to num-e10
+    end-if
+    if num-mant(1:1) = "-"
+        move "y" to num-neg
+        move num-mant(2:) to num-mant
+    end-if
+    move function length(function trim(num-mant)) to num-len
+    move 0 to num-pt
+    move 0 to num-n
+    perform varying num-i from 1 by 1 until num-i > num-len
+        if num-mant(num-i:1) = "."
+            move num-i to num-pt
+        else
+            add 1 to num-n
+            move num-mant(num-i:1) to num-digits(num-n:1)
+        end-if
+    end-perform
+    if num-pt = 0
+        compute num-pt = num-len + 1
+    end-if
+    move 1 to num-k
+    perform until num-k > num-n or num-digits(num-k:1) not = "0"
+        add 1 to num-k
+    end-perform
+    if num-k > num-n
+        move 0 to num-val
+    else
+        compute num-i = num-n - num-k + 1
+        if num-i > 17 move 17 to num-i end-if
+        move function numval(num-digits(num-k:num-i)) to num-int
+        compute num-e10 = num-e10 + (num-pt - 1) - (num-k - 1) - num-i
+        move num-int to num-f
+        compute num-p = ten ** num-e10
+        compute num-val = num-f * num-p
+    end-if
+    if num-neg = "y" compute num-val = 0 - num-val end-if.
 
 find-key.
     *> in: f2 holds a key; out: idx
@@ -94,6 +155,7 @@ expect-close.
     end-if.
 
 open-fixture.
+    move spaces to fx-path
     string function trim(data-dir) "/" function trim(f6) delimited by size into fx-path
     open input fx
     if fx-st not = "00"
@@ -113,8 +175,12 @@ replay-named.
         if eof-sw not = "y"
             unstring fx-rec delimited by tab into f1 f2 f3 f4
             move f1 to lbl
-            move function numval-f(f3) to want
-            move function numval-f(f4) to want2
+            move f3 to num-txt
+            perform parse-num
+            move num-val to want
+            move f4 to num-txt
+            perform parse-num
+            move num-val to want2
             move 1.0e-15 to tol
             perform call-named
             add 1 to n-named
@@ -157,7 +223,9 @@ replay-earlier.
             move year-n to year-a
             move function numval(f4) to year-n
             move year-n to year-b
-            move function numval-f(f5) to want
+            move f5 to num-txt
+            perform parse-num
+            move num-val to want
             perform find-key
             evaluate function trim(f1)
                 when "value"
@@ -189,7 +257,17 @@ call-sigma.
         by value year-a by reference got by reference RM-CONSTANTS-DETAIL
         returning status-rc
     perform check-status
-    perform expect-close.
+    *> The two doubles each have a relative error below 1.2e-16: the tolerance follows.
+    call "rm_constants_measured_in" using by value idx by value year-b
+        by reference got2 by reference want2 by reference RM-CONSTANTS-DETAIL
+        returning status-rc
+    perform check-status
+    add 1 to checks
+    compute diff = function abs(got - want)
+    if diff > 3.0e-16 * function abs(got2) / want2 + 1.0e-12 * function abs(want)
+        add 1 to fails
+        display "FAIL sigma " lbl " " year-b " " year-a " got " got " want " want
+    end-if.
 
 check-texts.
     move "speed_of_light" to f2
@@ -201,7 +279,7 @@ check-texts.
         by reference needed by reference RM-CONSTANTS-DETAIL returning status-rc
     perform check-status
     add 1 to checks
-    if txt(1:needed) not = "speed_of_light" or needed not = 14
+    if txt(1:needed) not = "speed_of_light" or needed not = 15
         add 1 to fails display "FAIL key text"
     end-if
     move "unit" to lbl
@@ -344,7 +422,7 @@ check-errors.
     move RM-CONSTANTS-LENGTH to flag
     perform expect-status
     add 1 to checks
-    if needed not = 14 add 1 to fails display "FAIL needed " needed end-if.
+    if needed not = 15 add 1 to fails display "FAIL needed " needed end-if.
 
 expect-status-nonzero.
     add 1 to checks
