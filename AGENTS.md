@@ -31,3 +31,4 @@ Each language is a folder of this repository. A language task may change its fol
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
 The folder python/ is the Python package; its tests are `unittest` files that tools/gate.sh runs with the library from the C build.
 The folder go/ is the Go package; tools/gen_go.py writes go/table.go and go/named.go, and tools/gate.sh runs go test -race.
+The folder csharp/ is the C# package `RiceMath.Constants` (`LibraryImport` over the C library); its tests are a console program that tools/gate.sh runs with `dotnet`.
