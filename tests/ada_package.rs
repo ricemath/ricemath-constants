@@ -155,7 +155,7 @@ fn each_rust_function_has_an_ada_function() {
 fn size_limits_hold() {
     // The new files: those of ada/, tools/gen_ada.py and this test.
     let new_files = ada_files().len() + 2;
-    assert!(new_files <= 22, "{new_files} new files");
+    assert!(new_files <= 15, "{new_files} new files");
     // The hand-written functions are those of the package specification.
     let spec = fs::read_to_string(root().join("ada/src/ricemath_constants.ads")).expect("spec");
     let functions = spec
