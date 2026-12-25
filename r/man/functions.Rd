@@ -1,0 +1,136 @@
+\name{value}
+\alias{value}
+\alias{uncertainty}
+\alias{relative_uncertainty}
+\alias{is_exact}
+\alias{measured}
+\alias{unit}
+\alias{name}
+\alias{key}
+\alias{find}
+\alias{from_key}
+\alias{search}
+\alias{list_constants}
+\alias{codata_year}
+\alias{years}
+\alias{value_in}
+\alias{measured_in}
+\alias{is_exact_in}
+\alias{change_in_sigma}
+\alias{speed_of_light}
+\alias{speed_of_light_u}
+\alias{planck}
+\alias{planck_u}
+\alias{reduced_planck}
+\alias{reduced_planck_u}
+\alias{elementary_charge}
+\alias{elementary_charge_u}
+\alias{boltzmann}
+\alias{boltzmann_u}
+\alias{avogadro}
+\alias{avogadro_u}
+\alias{gas_constant}
+\alias{gas_constant_u}
+\alias{gravitation}
+\alias{gravitation_u}
+\alias{electron_mass}
+\alias{electron_mass_u}
+\alias{proton_mass}
+\alias{proton_mass_u}
+\alias{neutron_mass}
+\alias{neutron_mass_u}
+\alias{atomic_mass_constant}
+\alias{atomic_mass_constant_u}
+\alias{fine_structure}
+\alias{fine_structure_u}
+\alias{vacuum_permittivity}
+\alias{vacuum_permittivity_u}
+\alias{vacuum_permeability}
+\alias{vacuum_permeability_u}
+\alias{stefan_boltzmann}
+\alias{stefan_boltzmann_u}
+\alias{rydberg}
+\alias{rydberg_u}
+\alias{bohr_radius}
+\alias{bohr_radius_u}
+\alias{bohr_magneton}
+\alias{bohr_magneton_u}
+\alias{faraday}
+\alias{faraday_u}
+\title{Constants and their values}
+\usage{
+value(c)
+uncertainty(c)
+relative_uncertainty(c)
+is_exact(c)
+measured(c)
+unit(c)
+name(c)
+key(c)
+find(text)
+from_key(key_text)
+search(text)
+list_constants()
+codata_year()
+years()
+value_in(c, year)
+measured_in(c, year)
+is_exact_in(c, year)
+change_in_sigma(c, from_year, to_year)
+speed_of_light()
+speed_of_light_u()
+planck()
+planck_u()
+reduced_planck()
+reduced_planck_u()
+elementary_charge()
+elementary_charge_u()
+boltzmann()
+boltzmann_u()
+avogadro()
+avogadro_u()
+gas_constant()
+gas_constant_u()
+gravitation()
+gravitation_u()
+electron_mass()
+electron_mass_u()
+proton_mass()
+proton_mass_u()
+neutron_mass()
+neutron_mass_u()
+atomic_mass_constant()
+atomic_mass_constant_u()
+fine_structure()
+fine_structure_u()
+vacuum_permittivity()
+vacuum_permittivity_u()
+vacuum_permeability()
+vacuum_permeability_u()
+stefan_boltzmann()
+stefan_boltzmann_u()
+rydberg()
+rydberg_u()
+bohr_radius()
+bohr_radius_u()
+bohr_magneton()
+bohr_magneton_u()
+faraday()
+faraday_u()
+}
+\arguments{
+\item{c}{A constant: an index (number) or a text (key, symbol or name).}
+\item{text, key_text}{One text.}
+\item{year, from_year, to_year}{The year of a CODATA adjustment (see \code{years()}).}
+}
+\value{
+A number, a text, a logical, a vector of indexes, or for \code{measured} and the
+\code{_u} functions a named vector \code{c(value, std_dev)}.
+}
+\description{
+Each function calls the C library. An input that the library rejects raises an error
+of class \code{ricemath_error}; R does not stop.
+}
+\examples{
+value("planck")
+}

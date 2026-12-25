@@ -107,6 +107,16 @@ command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 
 command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
 FORTRAN_LIB_DIR="$PWD/target/debug"
 (cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
+echo "== Excel XLL add-in: Windows build, exports, registration data, fixtures replay"
+command -v x86_64-w64-mingw32-objdump >/dev/null 2>&1 || { echo "x86_64-w64-mingw32-objdump is not installed"; exit 1; }
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu --release
+nice -n 10 cargo clippy --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu -- -D warnings
+XLL_DLL=target/x86_64-pc-windows-gnu/release/ricemath_constants_xll.dll
+XLL_EXPORTS=$(x86_64-w64-mingw32-objdump -p "$XLL_DLL")
+for sym in xlAutoOpen xlAutoClose xlAutoFree12 xlAddInManagerInfo12 rm_xll_value rm_xll_change_in_sigma rm_xll_faraday; do
+    printf '%s\n' "$XLL_EXPORTS" | grep -q "[[:space:]]$sym\$" || { echo "XLL export missing: $sym"; exit 1; }
+done
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-constants-xll
 echo "== MATLAB and Octave package: MEX build, tests under Octave"
 command -v octave >/dev/null 2>&1 || { echo "octave is not installed"; exit 1; }
 command -v mkoctfile >/dev/null 2>&1 || { echo "mkoctfile is not installed"; exit 1; }
@@ -142,6 +152,19 @@ dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-rest
 RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
     dotnet run --no-build --project csharp/tests
 rm -rf "$CS_DIR"
+echo "== R package: install over the C library, testthat, fixtures replayed"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+command -v Rscript >/dev/null 2>&1 || { echo "Rscript (R) is not installed"; exit 1; }
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || { echo "the R package testthat is not installed"; exit 1; }
+R_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$R_DIR/rust_results.tsv"
+cp -R r "$R_DIR/pkg"
+mkdir "$R_DIR/lib"
+RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIB="$PWD/target/debug/libricemath_constants_capi.a" \
+    R CMD INSTALL --no-docs --library="$R_DIR/lib" "$R_DIR/pkg" > "$R_DIR/install.log" 2>&1 || { cat "$R_DIR/install.log"; exit 1; }
+RUST_RESULTS="$R_DIR/rust_results.tsv" RICEMATH_ROOT="$PWD" R_LIBS="$R_DIR/lib" \
+    Rscript -e 'library(testthat); library(ricemathconstants); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+rm -rf "$R_DIR"
 echo "== Java package: javac, tests with 4 threads, javadoc"
 command -v javac >/dev/null 2>&1 || { echo "javac is not installed"; exit 1; }
 JAVA_DIR=$(mktemp -d)
