@@ -9,7 +9,11 @@ fn workflows() -> Vec<(String, String)> {
     for entry in fs::read_dir(dir).expect("workflow folder") {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
-            let name = path.file_name().expect("name").to_string_lossy().into_owned();
+            let name = path
+                .file_name()
+                .expect("name")
+                .to_string_lossy()
+                .into_owned();
             out.push((name, fs::read_to_string(&path).expect("read")));
         }
     }
@@ -23,7 +27,13 @@ fn root_file(name: &str) -> String {
 #[test]
 fn files_exist() {
     let names: Vec<String> = workflows().into_iter().map(|w| w.0).collect();
-    for want in ["platform-tests.yml", "platform-wheels.yml", "release-ci.yml", "wheels.yml", "c-release.yml"] {
+    for want in [
+        "platform-tests.yml",
+        "platform-wheels.yml",
+        "release-ci.yml",
+        "wheels.yml",
+        "c-release.yml",
+    ] {
         assert!(names.iter().any(|n| n == want), "missing {want}");
     }
 }
@@ -33,13 +43,20 @@ fn every_action_has_a_full_commit_id() {
     for (name, text) in workflows() {
         for line in text.lines() {
             let t = line.trim_start().trim_start_matches("- ");
-            let Some(rest) = t.strip_prefix("uses:") else { continue };
+            let Some(rest) = t.strip_prefix("uses:") else {
+                continue;
+            };
             let target = rest.split('#').next().expect("part").trim();
             if target.starts_with("./") {
                 continue;
             }
-            let (_, sha) = target.split_once('@').unwrap_or_else(|| panic!("{name}: no @ in {target}"));
-            assert!(sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit()), "{name}: {target}");
+            let (_, sha) = target
+                .split_once('@')
+                .unwrap_or_else(|| panic!("{name}: no @ in {target}"));
+            assert!(
+                sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{name}: {target}"
+            );
         }
     }
 }
@@ -61,7 +78,10 @@ fn names_are_those_of_this_repository() {
     let wasm = root_file("wasm/Cargo.toml");
     let py = root_file("python/pyproject.toml");
     assert!(root.contains("name = \"ricemath-constants\""));
-    assert!(capi.contains("name = \"ricemath-constants-capi\"") && capi.contains("name = \"ricemath_constants_capi\""));
+    assert!(
+        capi.contains("name = \"ricemath-constants-capi\"")
+            && capi.contains("name = \"ricemath_constants_capi\"")
+    );
     assert!(wasm.contains("name = \"ricemath-constants-wasm\""));
     assert!(py.contains("name = \"pyrmathconstants\""));
     let all = workflows();
@@ -91,7 +111,10 @@ fn names_are_those_of_this_repository() {
         assert!(cr.contains(want), "c-release.yml: {want}");
     }
     for (name, text) in &all {
-        assert!(!text.contains("ricemath-roots") && !text.contains("ricemath-beams"), "{name}");
+        assert!(
+            !text.contains("ricemath-roots") && !text.contains("ricemath-beams"),
+            "{name}"
+        );
     }
 }
 
@@ -100,9 +123,17 @@ fn only_a_tag_publishes_and_callers_do_not_publish() {
     let all = workflows();
     for n in ["release-ci.yml", "wheels.yml"] {
         let t = &all.iter().find(|w| w.0 == n).expect("file").1;
-        assert!(t.contains("tags: ['v*']") && t.contains("workflow_dispatch"), "{n}");
-        assert!(!t.contains("publish") && !t.contains("contents: write"), "{n}");
+        assert!(
+            t.contains("tags: ['v*']") && t.contains("workflow_dispatch"),
+            "{n}"
+        );
+        assert!(
+            !t.contains("publish") && !t.contains("contents: write"),
+            "{n}"
+        );
     }
     let cr = &all.iter().find(|w| w.0 == "c-release.yml").expect("file").1;
-    assert!(cr.contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        cr.contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')")
+    );
 }
