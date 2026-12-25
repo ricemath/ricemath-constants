@@ -22,7 +22,10 @@ fn run(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 /// A written copy of the sample; the name makes the folder unique.
@@ -62,52 +65,112 @@ fn sample_passes() {
 
 #[test]
 fn new_public_function_without_entry_fails_and_names_it() {
-    fails_with("new", "src/lib.rs", "pub fn beta", "pub fn gamma", "gamma: no entry");
+    fails_with(
+        "new",
+        "src/lib.rs",
+        "pub fn beta",
+        "pub fn gamma",
+        "gamma: no entry",
+    );
 }
 
 #[test]
 fn gap_not_in_first_gaps_fails() {
-    fails_with("first", "docs/bibliography/first-gaps.txt", "beta", "", "beta: not in docs/bibliography/first-gaps.txt");
+    fails_with(
+        "first",
+        "docs/bibliography/first-gaps.txt",
+        "beta",
+        "",
+        "beta: not in docs/bibliography/first-gaps.txt",
+    );
 }
 
 #[test]
 fn incomplete_function_must_be_in_gap_list() {
-    fails_with("gap", "docs/missing-citations.txt", "beta", "other", "beta: not complete");
+    fails_with(
+        "gap",
+        "docs/missing-citations.txt",
+        "beta",
+        "other",
+        "beta: not complete",
+    );
 }
 
 #[test]
 fn complete_function_in_gap_list_fails() {
-    fails_with("done", "docs/bibliography/functions.toml", "locator = \"missing\", read = \"none\"", "locator = \"p. 1\", read = \"direct\"", "beta: complete, but in docs/missing-citations.txt");
+    fails_with(
+        "done",
+        "docs/bibliography/functions.toml",
+        "locator = \"missing\", read = \"none\"",
+        "locator = \"p. 1\", read = \"direct\"",
+        "beta: complete, but in docs/missing-citations.txt",
+    );
 }
 
 #[test]
 fn name_missing_from_src_fails() {
-    fails_with("src", "src/lib.rs", "pub fn alpha", "fn alpha", "alpha: no such function in src/");
+    fails_with(
+        "src",
+        "src/lib.rs",
+        "pub fn alpha",
+        "fn alpha",
+        "alpha: no such function in src/",
+    );
 }
 
 #[test]
 fn ref_to_unknown_work_fails() {
-    fails_with("work", "docs/bibliography/functions.toml", "work = \"smith2000\", locator = \"eq. 1\"", "work = \"jones1999\", locator = \"eq. 1\"", "not in works.toml");
+    fails_with(
+        "work",
+        "docs/bibliography/functions.toml",
+        "work = \"smith2000\", locator = \"eq. 1\"",
+        "work = \"jones1999\", locator = \"eq. 1\"",
+        "not in works.toml",
+    );
 }
 
 #[test]
 fn missing_via_fails() {
-    fails_with("via", "docs/bibliography/functions.toml", "read = \"direct\"", "read = \"via\"", "needs `via`");
+    fails_with(
+        "via",
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"via\"",
+        "needs `via`",
+    );
 }
 
 #[test]
 fn missing_heading_fails() {
-    fails_with("head", "docs/methods/lib.md", "## alpha", "## other", "heading missing");
+    fails_with(
+        "head",
+        "docs/methods/lib.md",
+        "## alpha",
+        "## other",
+        "heading missing",
+    );
 }
 
 #[test]
 fn direct_ref_without_locator_fails() {
-    fails_with("loc", "docs/bibliography/functions.toml", "locator = \"eq. 1\"", "locator = \"missing\"", "needs a locator");
+    fails_with(
+        "loc",
+        "docs/bibliography/functions.toml",
+        "locator = \"eq. 1\"",
+        "locator = \"missing\"",
+        "needs a locator",
+    );
 }
 
 #[test]
 fn stale_written_file_fails() {
-    fails_with("stale", "docs/pages/bibliography.md", "A sample paper", "Changed", "differs from what --write gives");
+    fails_with(
+        "stale",
+        "docs/pages/bibliography.md",
+        "A sample paper",
+        "Changed",
+        "differs from what --write gives",
+    );
 }
 
 #[test]
@@ -115,9 +178,17 @@ fn spec_read_above_register_fails() {
     let root = sample("spec");
     fs::create_dir_all(root.join("spec")).unwrap();
     // beta has read none for smith2000 only in its own ref; alpha reads it directly, so `direct` is allowed.
-    fs::write(root.join("spec/a.yaml"), "name: x\nwork: smith2000\nread: direct\n").unwrap();
+    fs::write(
+        root.join("spec/a.yaml"),
+        "name: x\nwork: smith2000\nread: direct\n",
+    )
+    .unwrap();
     assert!(run(&root, "--check").0);
-    fs::write(root.join("spec/a.yaml"), "name: x\nwork: nobody\nread: direct\n").unwrap();
+    fs::write(
+        root.join("spec/a.yaml"),
+        "name: x\nwork: nobody\nread: direct\n",
+    )
+    .unwrap();
     let (ok, out) = run(&root, "--check");
     let _ = fs::remove_dir_all(&root);
     assert!(!ok && out.contains("not in works.toml"), "{out}");
