@@ -2,6 +2,7 @@ package Math::RiceMath::Constants;
 use strict;
 use warnings;
 use Carp ();
+use Scalar::Util ();
 use Exporter 'import';
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -51,7 +52,6 @@ sub _call {
     my ( $pointer ) = scalar_to_buffer($detail);
     my $status = _function( $c_name, @{$types} )->call( @values, $pointer );
     return if $status == 0;
-    my ( $kind ) = unpack 'l<', $detail;
     my ( $argument, $reason ) = unpack 'Z32 Z96', substr( $detail, 4 );
     _fail( $KIND{$status} // 'internal', $argument, $reason );
 }
@@ -73,7 +73,7 @@ sub _text {
 
 sub _index {
     my ($c) = @_;
-    return find($c) if defined $c && !ref $c && $c !~ /\A[0-9]+\z/;
+    return find($c) if defined $c && !ref $c && !Scalar::Util::looks_like_number($c);
     return _integer( 'c', $c, 0xFFFFFFFF );
 }
 
@@ -227,7 +227,7 @@ sub _named {
         _call( "${c_name}_u", [ 'double*', 'double*' ], \$value, \$std_dev );
         return { value => $value, std_dev => $std_dev };
     };
-    no strict 'refs';
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict)
     *{$function}       = $plain;
     *{"${function}_u"} = $pair;
     return;
