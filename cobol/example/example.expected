@@ -1,0 +1,3 @@
+speed of light: 299792458 m s-1 (status +0000000000)
+planck: 6.62607015E-34 J s (status +0000000000)
+error +0000000001: the constant index is not below the count of `rm_constants_list`
