@@ -337,7 +337,7 @@ def rustdoc(root: Path, mod: str, works: dict, funcs: dict) -> str:
     for idx, indent, name in fn_names(lines):
         e = entry_for(funcs, name)
         pt = insert_point(lines, idx) if e is not None else None
-        if pt is None:
+        if e is None or pt is None:
             continue
         _, j, at = pt
         text = [f"{indent}///", f"{indent}/// # References", f"{indent}///"] + [f"{indent}/// {t}" for t in ref_text(works, funcs, name, e)]
