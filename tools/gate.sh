@@ -14,6 +14,7 @@ echo "== release files and validation report"
 python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_go.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
@@ -95,5 +96,8 @@ PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 pytho
 rm -rf "$PY_DIR"
 echo "== Ada library: gprbuild with warnings as errors, tests, fixture replay"
 sh tools/ada_gate.sh
+echo "== Go package: vet, build, tests with the race detector"
+command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
+(cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
