@@ -75,5 +75,13 @@ $CAPI_CC capi/tests/smoke.c "$CAPI_LIB" -lpthread -ldl -lm -o "$CAPI_DIR/smoke"
 $CAPI_CC "$CAPI_DIR/example.c" "$CAPI_LIB" -lpthread -ldl -lm -o "$CAPI_DIR/example"
 "$CAPI_DIR/example" > "$CAPI_DIR/example.actual"
 diff "$CAPI_DIR/example.expected" "$CAPI_DIR/example.actual"
+echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-wasm --target wasm32-unknown-unknown --release
+WASM_DIR=$(mktemp -d)
+cp target/wasm32-unknown-unknown/release/ricemath_constants_wasm.wasm wasm/js/constants.wasm
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$WASM_DIR/rust_results.tsv"
+(cd wasm/js && tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts)
+node wasm/js/test/replay.mjs "$WASM_DIR/rust_results.tsv"
+rm -rf "$WASM_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'

@@ -21,3 +21,10 @@ version = "0.1.0"
 dependencies = [
  "ricemath-constants",
 ]
+
+[[package]]
+name = "ricemath-constants-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-constants",
+]
