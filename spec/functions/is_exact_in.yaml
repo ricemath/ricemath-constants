@@ -1,0 +1,9 @@
+name: is_exact_in
+signature: pub fn is_exact_in(c: Constant, year: u16) -> Result<bool, Error>
+summary: True when the constant is exact in the adjustment of a year.
+units: the unit of the constant, see `unit`; `year` is a calendar year
+valid_range: `year` is one of `years()`; `c` is a constant that the adjustment of that year has
+errors: Error::OutOfRange names `year` or `c`; no input makes the function panic
+forms: plain call only; the inputs are a constant and a year, not a real number, so there is no `_u`, `_propagate` or `_with` form
+example: is_exact_in(Constant::Planck, 2014) == Ok(false)
+test: tests/earlier_years.rs and the doc test of the function

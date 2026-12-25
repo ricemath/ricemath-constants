@@ -1,0 +1,9 @@
+name: measured_in
+signature: pub fn measured_in(c: Constant, year: u16) -> Result<Measured<f64>, Error>
+summary: The value and standard uncertainty of a constant in the adjustment of a year.
+units: the unit of the constant, see `unit`; `year` is a calendar year
+valid_range: `year` is one of `years()`; `c` is a constant that the adjustment of that year has
+errors: Error::OutOfRange names `year` or `c`; no input makes the function panic
+forms: plain call only; the inputs are a constant and a year, not a real number, so there is no `_u`, `_propagate` or `_with` form
+example: measured_in(Constant::Planck, 2014) has std_dev 8.1e-42
+test: tests/earlier_years.rs and the doc test of the function

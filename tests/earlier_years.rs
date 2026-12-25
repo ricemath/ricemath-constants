@@ -1,5 +1,7 @@
 //! The adjustments of 2014 and 2010. Reference values come from `tools/oracle/earlier_years.py`.
 
+#![allow(clippy::many_single_char_names)] // the fixture columns are f[0]..f[5]
+
 use ricemath_constants::*;
 
 const FIXTURE: &str = include_str!("data/earlier_years.tsv");
@@ -21,7 +23,11 @@ fn values_and_uncertainties_agree_with_the_oracle() {
         assert!(close(v, want, 1e-15), "{} {year}", f[1]);
         let m = measured_in(c, year).unwrap();
         assert_eq!(m.value(), v);
-        assert!(close(m.std_dev(), sigma, 1e-15) || sigma == 0.0, "{} {year}", f[1]);
+        assert!(
+            close(m.std_dev(), sigma, 1e-15) || sigma == 0.0,
+            "{} {year}",
+            f[1]
+        );
         assert_eq!(is_exact_in(c, year), Ok(sigma == 0.0), "{} {year}", f[1]);
         n += 1;
     }
@@ -39,7 +45,10 @@ fn change_in_sigma_agrees_with_the_oracle() {
         let got = change_in_sigma(c, from, to).unwrap();
         // The two f64 values each have a relative error below 1.2e-16; their difference, divided by
         // the uncertainty, has an absolute error below 3e-16 * |value| / uncertainty.
-        let (v0, u0) = (value_in(c, from).unwrap(), measured_in(c, from).unwrap().std_dev());
+        let (v0, u0) = (
+            value_in(c, from).unwrap(),
+            measured_in(c, from).unwrap().std_dev(),
+        );
         let tolerance = 3e-16 * v0.abs() / u0 + 1e-12 * want.abs();
         assert!((got - want).abs() <= tolerance, "{} {from} {to}", f[1]);
         n += 1;
@@ -51,7 +60,10 @@ fn change_in_sigma_agrees_with_the_oracle() {
 fn the_years_are_listed_and_2018_is_not() {
     assert_eq!(years(), &[2010, 2014, 2022]);
     assert!(!years().contains(&2018));
-    assert_eq!(value_in(Constant::Planck, 2022), Ok(value(Constant::Planck)));
+    assert_eq!(
+        value_in(Constant::Planck, 2022),
+        Ok(value(Constant::Planck))
+    );
 }
 
 #[test]
@@ -78,11 +90,17 @@ fn a_year_that_the_library_does_not_have_names_the_argument() {
     }
     assert!(matches!(
         change_in_sigma(Constant::Planck, 2018, 2014),
-        Err(Error::OutOfRange { input: "from_year", .. })
+        Err(Error::OutOfRange {
+            input: "from_year",
+            ..
+        })
     ));
     assert!(matches!(
         change_in_sigma(Constant::Planck, 2014, 2018),
-        Err(Error::OutOfRange { input: "to_year", .. })
+        Err(Error::OutOfRange {
+            input: "to_year",
+            ..
+        })
     ));
 }
 
@@ -92,17 +110,35 @@ fn a_constant_that_a_year_does_not_have_names_the_argument() {
     let c = Constant::Mu0Over4pi1e7;
     assert!(value_in(c, 2022).is_ok());
     for year in [2014, 2010] {
-        assert!(matches!(value_in(c, year), Err(Error::OutOfRange { input: "c", .. })));
-        assert!(matches!(measured_in(c, year), Err(Error::OutOfRange { input: "c", .. })));
-        assert!(matches!(is_exact_in(c, year), Err(Error::OutOfRange { input: "c", .. })));
+        assert!(matches!(
+            value_in(c, year),
+            Err(Error::OutOfRange { input: "c", .. })
+        ));
+        assert!(matches!(
+            measured_in(c, year),
+            Err(Error::OutOfRange { input: "c", .. })
+        ));
+        assert!(matches!(
+            is_exact_in(c, year),
+            Err(Error::OutOfRange { input: "c", .. })
+        ));
     }
-    assert!(matches!(change_in_sigma(c, 2014, 2022), Err(Error::OutOfRange { input: "c", .. })));
+    assert!(matches!(
+        change_in_sigma(c, 2014, 2022),
+        Err(Error::OutOfRange { input: "c", .. })
+    ));
 }
 
 #[test]
 fn change_in_sigma_of_an_exact_earlier_value_names_from_year() {
     let e = change_in_sigma(Constant::SpeedOfLight, 2014, 2022).unwrap_err();
-    assert!(matches!(e, Error::OutOfRange { input: "from_year", .. }));
+    assert!(matches!(
+        e,
+        Error::OutOfRange {
+            input: "from_year",
+            ..
+        }
+    ));
     assert!(e.to_string().contains("from_year"));
     // No change in the same year.
     assert_eq!(change_in_sigma(Constant::Planck, 2014, 2014), Ok(0.0));

@@ -1,0 +1,9 @@
+name: years
+signature: pub fn years() -> &'static [u16]
+summary: The years of the CODATA adjustments that the library has (2010, 2014, 2022); 2018 is not in the library.
+units: none
+valid_range: none
+errors: none; no input makes the function panic
+forms: plain call only; no input, so no `_u`, `_propagate` or `_with` form
+example: years() == [2010, 2014, 2022]
+test: tests/earlier_years.rs and the doc test of the function

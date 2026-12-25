@@ -302,3 +302,56 @@ The CODATA year.
 
 - Units: none. Valid range: any text. Errors: `LookupError` names the text.
 - Example (tested): `codata_year() == 2022`
+
+## Earlier adjustments
+
+The library has the CODATA adjustments of 2010, 2014 and 2022. The 2018 adjustment is not in the library.
+The inputs are a constant and a year, not a measured real number, so these functions have no `_u`, `_propagate` or `_with` form;
+`measured_in` gives the value with its standard uncertainty. A year that the library does not have, and a constant that a
+year does not have, give `Error::OutOfRange` that names `year` (or `from_year`, `to_year`) or `c`.
+
+## `value_in`
+
+`pub fn value_in(c: Constant, year: u16) -> Result<f64, Error>`
+
+The value of a constant in the adjustment of `year`.
+
+- Units: see `unit`. Valid range: `year` in `years()`; `c` in that adjustment. Errors: `OutOfRange` names `year` or `c`.
+- Example (tested): `value_in(Constant::Planck, 2014) == Ok(6.62607004e-34)`
+
+## `measured_in`
+
+`pub fn measured_in(c: Constant, year: u16) -> Result<Measured<f64>, Error>`
+
+The value and standard uncertainty of a constant in the adjustment of `year`.
+
+- Units: see `unit`. Valid range and errors: as `value_in`.
+- Example (tested): `measured_in(Constant::Planck, 2014)?.std_dev() == 8.1e-42`
+
+## `is_exact_in`
+
+`pub fn is_exact_in(c: Constant, year: u16) -> Result<bool, Error>`
+
+True when the constant is exact in that adjustment (the Planck constant is not exact in 2014 and exact in 2022).
+
+- Units: none. Valid range and errors: as `value_in`.
+- Example (tested): `is_exact_in(Constant::Planck, 2014) == Ok(false)`
+
+## `years`
+
+`pub fn years() -> &'static [u16]`
+
+The years of the adjustments that the library has.
+
+- Units: none. Valid range: none. Errors: none.
+- Example (tested): `years() == [2010, 2014, 2022]`
+
+## `change_in_sigma`
+
+`pub fn change_in_sigma(c: Constant, from_year: u16, to_year: u16) -> Result<f64, Error>`
+
+(value in `to_year` - value in `from_year`) / uncertainty in `from_year`.
+
+- Units: none (a count of standard uncertainties). Valid range: both years in `years()`; `c` in both; `c` not exact in `from_year`.
+  Errors: `OutOfRange` names `from_year`, `to_year` or `c`; an exact `from_year` value names `from_year`.
+- Example (tested): `change_in_sigma(Constant::Planck, 2010, 2014)` is finite

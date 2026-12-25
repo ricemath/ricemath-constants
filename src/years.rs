@@ -73,7 +73,10 @@ pub fn value_in(c: Constant, year: u16) -> Result<f64, Error> {
 
 /// The constant as a [`Measured`] number in the adjustment of `year`: its value and standard uncertainty.
 ///
-/// Valid range and errors: as for [`value_in`]. No input makes it panic.
+/// Valid range: as for [`value_in`].
+///
+/// # Errors
+/// As for [`value_in`]. No input makes it panic.
 ///
 /// # Examples
 /// ```
@@ -92,7 +95,10 @@ pub fn measured_in(c: Constant, year: u16) -> Result<Measured<f64>, Error> {
 
 /// True when the constant is exact in the adjustment of `year`.
 ///
-/// Valid range and errors: as for [`value_in`]. No input makes it panic.
+/// Valid range: as for [`value_in`].
+///
+/// # Errors
+/// As for [`value_in`]. No input makes it panic.
 ///
 /// # Examples
 /// ```

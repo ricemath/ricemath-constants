@@ -21,7 +21,7 @@ Why a new library: units-glue converts units and dimensional holds dimensionless
 |---|---|
 | `CONSTANTS-CODATA-2022-TABLE-AND-TYPES-RS` | the types and the table of the CODATA 2022 constants (done; rows not read with certainty are in docs/expansion/codata-2022.md) |
 | `CONSTANTS-LOOKUP-SEARCH-AND-NAMED-GETTERS-RS` | search, list and named functions for the common constants (done) |
-| `CONSTANTS-EARLIER-ADJUSTMENTS-2014-AND-2010-RS` | the values of the CODATA 2014 and 2010 adjustments |
+| `CONSTANTS-EARLIER-ADJUSTMENTS-2014-AND-2010-RS` | the values of the CODATA 2014 and 2010 adjustments (done; the 2018 adjustment is not in the library) |
 
 After the chain: the C library, the npm package and the Python package, then the other languages, each in its own
 folder of this repository, the user pages and the release files.
