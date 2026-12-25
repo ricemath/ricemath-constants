@@ -35,6 +35,10 @@ The `wasm/` folder builds the npm package `@ricemath/constants` (WebAssembly). S
 
 The `excel/` folder has the Excel functions `RICEMATH.CONSTANTS.*` (Office.js). See excel/README.md.
 
+## Perl
+
+The `perl/` folder holds the distribution `Math-RiceMath-Constants` over the C library. See perl/README.md.
+
 ## Ada
 
 The `ada/` folder is the Alire crate `ricemath_constants` (`Long_Float`). See ada/README.md.
