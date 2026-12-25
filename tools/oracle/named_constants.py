@@ -9,7 +9,7 @@ from pathlib import Path
 
 from mpmath import mp, mpf, pi
 
-setattr(mp, "dps", 50)
+mp.dps = 50
 ROOT = Path(__file__).resolve().parent.parent.parent
 NAMED = {
     "speed_of_light": "speed_of_light", "planck": "planck", "reduced_planck": "hbar",
