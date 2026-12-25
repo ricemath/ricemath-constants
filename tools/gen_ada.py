@@ -56,15 +56,18 @@ def quote(text):
 
 
 def wrap(items, indent, width=96, sep=", "):
+    """Lines of the items. An indent that ends in "(" is the opener: later lines get blanks."""
+    pad = " " * len(indent)
     lines, cur = [], ""
-    for item in items:
-        piece = item + sep.rstrip() if item is not items[-1] else item
-        if cur and len(indent) + len(cur) + 1 + len(piece) > width:
-            lines.append(indent + cur)
+    for i, item in enumerate(items):
+        piece = item + (sep.rstrip() if i < len(items) - 1 else "")
+        lead = indent if not lines else pad
+        if cur and len(lead) + len(cur) + 1 + len(piece) > width:
+            lines.append(lead + cur)
             cur = piece
         else:
             cur = (cur + " " + piece) if cur else piece
-    lines.append(indent + cur)
+    lines.append((indent if not lines else pad) + cur)
     return lines
 
 
@@ -139,18 +142,18 @@ def table_spec(rows, vals):
         out += body + [""]
         for tag, arr in (("First", first), ("Last", last)):
             out.append(f"   {label}_{tag} : constant Position_Array :=")
-            body = wrap([str(x) for x in arr], "     (", width=90)
-            body[-1] += ");"
+            body = wrap([str(x) for x in arr], "     [", width=90)
+            body[-1] += "];"
             out += body + [""]
     out.append("   Values : constant Number_Array :=")
-    body = wrap([real(v) for v in vals], "     (", width=90)
-    body[-1] += ");"
+    body = wrap([real(v) for v in vals], "     [", width=90)
+    body[-1] += "];"
     out += body + ["", "   Uncertainties : constant Number_Array :="]
-    body = wrap([real(float(r["uncertainty"])) for r in rows], "     (", width=90)
-    body[-1] += ");"
+    body = wrap([real(float(r["uncertainty"])) for r in rows], "     [", width=90)
+    body[-1] += "];"
     out += body + ["", "   Exact : constant Boolean_Array :="]
-    body = wrap([("True" if r["uncertainty"] == "0" else "False") for r in rows], "     (", width=90)
-    body[-1] += ");"
+    body = wrap([("True" if r["uncertainty"] == "0" else "False") for r in rows], "     [", width=90)
+    body[-1] += "];"
     out += body + ["", "end Ricemath_Constants_Table;", ""]
     return "\n".join(out)
 
@@ -167,8 +170,8 @@ def old_spec(ids):
         rows = old_rows(year, ids)
         out.append(f"   Table_{year} : constant Old_Table :=")
         items = [f"(Id => {n}, Value => {real(v)}, Uncertainty => {real(u)})" for n, v, u in rows]
-        body = wrap(items, "     (", width=96)
-        body[-1] += ");"
+        body = wrap(items, "     [", width=96)
+        body[-1] += "];"
         out += body + [""]
     out += ["end Ricemath_Constants_Old;", ""]
     return "\n".join(out)
@@ -195,8 +198,8 @@ def alias_spec(ids):
     for (alias, key, kind), f, l in zip(rows, first, last):
         k = {"symbol": "Symbol", "name": "Name_Alias"}[kind]
         items.append(f"(First => {f}, Last => {l}, Id => {ids[key]}, Kind => {k})")
-    body = wrap(items, "     (", width=96)
-    body[-1] += ");"
+    body = wrap(items, "     [", width=96)
+    body[-1] += "];"
     out += body + ["", "end Ricemath_Constants_Aliases;", ""]
     return "\n".join(out)
 
@@ -205,7 +208,8 @@ def named_spec(ids):
     src = (ROOT / "src" / "named.rs").read_text()
     pairs = re.findall(r"pub const fn (\w+)\(\) -> f64 \{\s*TABLE\[Constant::(\w+) as usize\]", src)
     by_camel = {GT.camel(k): v for k, v in ids.items()}
-    out = [HEADER.format("src/named.rs"), "", "package Ricemath_Constants.Named is", ""]
+    out = [HEADER.format("src/named.rs"), "", "with Ricemath_Constants_Table; use Ricemath_Constants_Table;", "",
+           "package Ricemath_Constants.Named is", ""]
     for fn, camel in pairs:
         if camel not in by_camel:
             raise SystemExit(f"gen_ada: no constant {camel} for {fn}")

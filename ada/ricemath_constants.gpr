@@ -1,0 +1,13 @@
+project Ricemath_Constants is
+   for Languages use ("Ada");
+   for Source_Dirs use ("src");
+   for Object_Dir use "../target/ada/lib";
+   for Library_Name use "ricemath_constants";
+   for Library_Dir use "../target/ada/libdir";
+   for Library_Kind use "static";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatVa", "-gnata", "-gnaty-s", "-O2");
+   end Compiler;
+end Ricemath_Constants;
