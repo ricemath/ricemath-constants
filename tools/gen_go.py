@@ -119,7 +119,7 @@ def main():
         path = target / name
         if "--check" in args:
             if not path.exists() or path.read_text() != text:
-                raise SystemExit(f"go/{name} differs from tools/gen_go.py output")
+                raise SystemExit(f"gen_go: table go/{name} differs from the generated table; run tools/gen_go.py")
             print(f"gen_go: {name} is current")
         else:
             path.write_text(text)

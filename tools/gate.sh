@@ -15,6 +15,7 @@ python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go.py --check
+python3 -I tools/gen_cobol.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
@@ -105,5 +106,29 @@ rm -rf "$PY_DIR"
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== COBOL binding: GnuCOBOL 3 or later, fixtures replayed through the C library"
+command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
+COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
+test "${COBC_MAJOR:-0}" -ge 3 || { echo "cobc is older than GnuCOBOL 3"; exit 1; }
+COBOL_DIR=$(mktemp -d)
+cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/replay" cobol/tests/replay.cob \
+    target/debug/libricemath_constants_capi.a -lpthread -ldl -lm
+"$COBOL_DIR/replay" tests/data
+cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/example" cobol/example/example.cob \
+    target/debug/libricemath_constants_capi.a -lpthread -ldl -lm
+"$COBOL_DIR/example" > "$COBOL_DIR/example.actual"
+diff cobol/example/example.expected "$COBOL_DIR/example.actual"
+rm -rf "$COBOL_DIR"
+echo "== C# package: build, format, tests with 4 threads"
+command -v dotnet >/dev/null 2>&1 || { echo "dotnet is not installed"; exit 1; }
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+CS_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$CS_DIR/rust_results.tsv"
+dotnet build csharp/tests -p:RestoreSources= -nologo -v q
+dotnet format csharp/tests/RiceMath.Constants.Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-restore
+RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
+    dotnet run --no-build --project csharp/tests
+rm -rf "$CS_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
