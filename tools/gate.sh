@@ -10,6 +10,9 @@ python3 -I tools/gen_table.py --check
 python3 -I tools/oracle/codata_relations.py --check
 python3 -I tools/oracle/named_constants.py --check
 python3 -I tools/oracle/earlier_years.py --check
+echo "== release files and validation report"
+python3 -I tools/check_release_files.py
+python3 -I tools/validation_report.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
