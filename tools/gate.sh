@@ -15,6 +15,7 @@ python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go.py --check
+python3 -I tools/gen_matlab.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
@@ -97,5 +98,14 @@ rm -rf "$PY_DIR"
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== MATLAB and Octave package: MEX build, tests under Octave"
+command -v octave >/dev/null 2>&1 || { echo "octave is not installed"; exit 1; }
+command -v mkoctfile >/dev/null 2>&1 || { echo "mkoctfile is not installed"; exit 1; }
+MAT_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$MAT_DIR/rust_results.tsv"
+octave --no-gui --norc --eval "addpath('matlab'); build('$PWD/$CAPI_LIB', '$MAT_DIR')" >/dev/null
+RICEMATH_ROOT="$PWD" RUST_RESULTS="$MAT_DIR/rust_results.tsv" \
+    octave --no-gui --norc --eval "addpath('$MAT_DIR'); addpath('matlab'); run('matlab/tests/test_constants.m')"
+rm -rf "$MAT_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
