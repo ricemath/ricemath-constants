@@ -338,7 +338,7 @@ The value of a constant in the adjustment of `year`.
 
 The value and standard uncertainty of a constant in the adjustment of `year`.
 
-- Units: see `unit`. Valid range and errors: as `value_in`.
+- Units: see `unit`. Valid range: as `value_in`. Errors: as `value_in`.
 - Example (tested): `measured_in(Constant::Planck, 2014)?.std_dev() == 8.1e-42`
 
 ## `is_exact_in`
@@ -347,7 +347,7 @@ The value and standard uncertainty of a constant in the adjustment of `year`.
 
 True when the constant is exact in that adjustment (the Planck constant is not exact in 2014 and exact in 2022).
 
-- Units: none. Valid range and errors: as `value_in`.
+- Units: none. Valid range: as `value_in`. Errors: as `value_in`.
 - Example (tested): `is_exact_in(Constant::Planck, 2014) == Ok(false)`
 
 ## `years`
