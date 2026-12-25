@@ -10,3 +10,8 @@ Feature: Gate step for Ada
     Given a tool of the gate that is not installed
     When tools/gate.sh runs
     Then it stops, names the missing tool and does not skip the step
+
+  Scenario: Gate is green at the end
+    Given the head
+    When tools/gate.sh runs
+    Then it exits 0 and its last line is GATE GREEN
