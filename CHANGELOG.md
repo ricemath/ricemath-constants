@@ -17,3 +17,4 @@
 
 - Ada library: `ada/` has the Alire crate `ricemath_constants` (Ada 2022, `Long_Float`, one exception `Constants_Error`); its tables are written by `tools/gen_ada.py`.
 - Go package in go/ (pure Go, errors.Is and errors.As); tools/gen_go.py writes its tables.
+- Excel XLL add-in: `excel-xll/` (`ricemath-constants-xll`, a cdylib) registers `RM.CONSTANTS.<NAME>` worksheet functions with argument help; an error gives `#VALUE!` or `#NUM!`; its user page is `excel-xll/README.md`.

@@ -5,7 +5,7 @@
 //! here is `unsafe`; each block has a `// SAFETY:` comment. No panic leaves an export.
 #![allow(non_snake_case, clippy::not_unsafe_ptr_arg_deref)]
 
-use crate::core::{Arg, ErrorKind, Failure, FUNCTIONS, Out, Spec};
+use crate::core::{Arg, ErrorKind, FUNCTIONS, Failure, Out, Spec};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 /// Type code: number.
@@ -196,10 +196,18 @@ macro_rules! export_fn {
 }
 
 macro_rules! export_entry {
-    ($s:ident, 0) => { Export::A0($s) };
-    ($s:ident, 1) => { Export::A1($s) };
-    ($s:ident, 2) => { Export::A2($s) };
-    ($s:ident, 3) => { Export::A3($s) };
+    ($s:ident, 0) => {
+        Export::A0($s)
+    };
+    ($s:ident, 1) => {
+        Export::A1($s)
+    };
+    ($s:ident, 2) => {
+        Export::A2($s)
+    };
+    ($s:ident, 3) => {
+        Export::A3($s)
+    };
 }
 
 macro_rules! exports {
@@ -311,8 +319,8 @@ fn register_all() -> i32 {
 
 #[cfg(windows)]
 mod host {
-    use super::{Xloper12, XLBIT_XL_FREE, XLTYPE_MISSING, XLTYPE_NUM, XLTYPE_STR, XlValue};
     use super::{FUNCTIONS, register_call, text_units};
+    use super::{XLBIT_XL_FREE, XLTYPE_MISSING, XLTYPE_NUM, XLTYPE_STR, XlValue, Xloper12};
     use core::ffi::c_void;
 
     type Excel12 = unsafe extern "system" fn(i32, i32, *mut *mut Xloper12, *mut Xloper12) -> i32;
