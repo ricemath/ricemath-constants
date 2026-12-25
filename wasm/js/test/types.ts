@@ -1,0 +1,68 @@
+// Type check of index.d.ts: `tsc --noEmit` compiles this file; it is not run.
+import * as c from '../index.js';
+
+const v: number = c.value('planck');
+const u: number = c.uncertainty(3);
+const r: number = c.relativeUncertainty('planck');
+const e: boolean = c.isExact(0);
+const m: c.Measured = c.measured('planck');
+const s: string[] = [c.unit(0), c.name(0), c.key(0)];
+const i: number[] = [c.find('planck'), c.fromKey('planck'), c.codataYear()];
+const l: number[][] = [c.search('mass'), c.list(), c.years()];
+const vi: number = c.valueIn('planck', 2018);
+const mi: c.Measured = c.measuredIn('planck', 2018);
+const ei: boolean = c.isExactIn('planck', 2018);
+const sg: number = c.changeInSigma('planck', 2014, 2022);
+try { c.value(-1); } catch (err) {
+  if (err instanceof c.ConstantsError) {
+    const k: c.ErrorKind = err.kind;
+    const a: string = err.argument;
+    const why: string = err.reason;
+    void [k, a, why];
+  }
+}
+// @ts-expect-error a constant is a number or a key, not an object
+c.value({});
+// @ts-expect-error a year is a number
+c.valueIn('planck', '2018');
+const speedOfLightValue: number = c.speedOfLight();
+const speedOfLightMeasured: c.Measured = c.speedOfLightU();
+const planckValue: number = c.planck();
+const planckMeasured: c.Measured = c.planckU();
+const reducedPlanckValue: number = c.reducedPlanck();
+const reducedPlanckMeasured: c.Measured = c.reducedPlanckU();
+const elementaryChargeValue: number = c.elementaryCharge();
+const elementaryChargeMeasured: c.Measured = c.elementaryChargeU();
+const boltzmannValue: number = c.boltzmann();
+const boltzmannMeasured: c.Measured = c.boltzmannU();
+const avogadroValue: number = c.avogadro();
+const avogadroMeasured: c.Measured = c.avogadroU();
+const gasConstantValue: number = c.gasConstant();
+const gasConstantMeasured: c.Measured = c.gasConstantU();
+const gravitationValue: number = c.gravitation();
+const gravitationMeasured: c.Measured = c.gravitationU();
+const electronMassValue: number = c.electronMass();
+const electronMassMeasured: c.Measured = c.electronMassU();
+const protonMassValue: number = c.protonMass();
+const protonMassMeasured: c.Measured = c.protonMassU();
+const neutronMassValue: number = c.neutronMass();
+const neutronMassMeasured: c.Measured = c.neutronMassU();
+const atomicMassConstantValue: number = c.atomicMassConstant();
+const atomicMassConstantMeasured: c.Measured = c.atomicMassConstantU();
+const fineStructureValue: number = c.fineStructure();
+const fineStructureMeasured: c.Measured = c.fineStructureU();
+const vacuumPermittivityValue: number = c.vacuumPermittivity();
+const vacuumPermittivityMeasured: c.Measured = c.vacuumPermittivityU();
+const vacuumPermeabilityValue: number = c.vacuumPermeability();
+const vacuumPermeabilityMeasured: c.Measured = c.vacuumPermeabilityU();
+const stefanBoltzmannValue: number = c.stefanBoltzmann();
+const stefanBoltzmannMeasured: c.Measured = c.stefanBoltzmannU();
+const rydbergValue: number = c.rydberg();
+const rydbergMeasured: c.Measured = c.rydbergU();
+const bohrRadiusValue: number = c.bohrRadius();
+const bohrRadiusMeasured: c.Measured = c.bohrRadiusU();
+const bohrMagnetonValue: number = c.bohrMagneton();
+const bohrMagnetonMeasured: c.Measured = c.bohrMagnetonU();
+const faradayValue: number = c.faraday();
+const faradayMeasured: c.Measured = c.faradayU();
+void [v, u, r, e, m, s, i, l, vi, mi, ei, sg];

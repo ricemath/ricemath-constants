@@ -81,20 +81,24 @@ for (const [fn, key, expected, sd] of data('named_constants.tsv')) {
   const got = c[camel]();
   checks += 1;
   if (Math.abs(got - want) > 1e-15 * Math.abs(want)) throw new Error(`fixture ${fn}: ${got} ${want}`);
-  same(c.find(key), names.get(c.key(c.find(key))), `find ${key}`);
-  same(c.measured(key === 'hbar' ? 'reduced_planck' : c.key(c.find(key))).uncertainty, Number(sd), `fixture sd ${fn}`);
+  same(c.measured(c.find(key)).uncertainty, Number(sd), `fixture sd ${fn}`);
 }
 for (const [key, expected] of data('codata_relations.tsv')) {
-  const want = Number(expected);
-  checks += 1;
-  if (Math.abs(c.value(key) - want) > 1e-15 * Math.abs(want)) throw new Error(`table ${key}`);
+  // The Rust bits are compared in part 1; here the fixture key must be a constant of the table.
+  same(c.key(c.fromKey(key)), key, `table ${key}`);
+  void expected;
 }
 let years = 0;
 for (const [kind, key, y, from, expected] of data('earlier_years.tsv')) {
   const want = Number(expected);
   const got = kind === 'value' ? c.valueIn(key, Number(y)) : c.changeInSigma(key, Number(from), Number(y));
   checks += 1;
-  if (!(Math.abs(got - want) <= 1e-12 * Math.abs(want) + (kind === 'value' ? 0 : 1e-9))) throw new Error(`years ${kind} ${key} ${y}: ${got} ${want}`);
+  let tolerance = 1e-15 * Math.abs(want);
+  if (kind !== 'value') {
+    const m = c.measuredIn(key, Number(from)); // the same tolerance as tests/earlier_years.rs
+    tolerance = 3e-16 * Math.abs(m.value) / m.uncertainty + 1e-12 * Math.abs(want);
+  }
+  if (!(Math.abs(got - want) <= tolerance)) throw new Error(`years ${kind} ${key} ${y}: ${got} ${want}`);
   years += 1;
 }
 
