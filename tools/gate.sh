@@ -134,6 +134,19 @@ dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-rest
 RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
     dotnet run --no-build --project csharp/tests
 rm -rf "$CS_DIR"
+echo "== R package: install over the C library, testthat, fixtures replayed"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+command -v Rscript >/dev/null 2>&1 || { echo "Rscript (R) is not installed"; exit 1; }
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || { echo "the R package testthat is not installed"; exit 1; }
+R_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$R_DIR/rust_results.tsv"
+cp -R r "$R_DIR/pkg"
+mkdir "$R_DIR/lib"
+RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIB="$PWD/target/debug/libricemath_constants_capi.a" \
+    R CMD INSTALL --no-docs --library="$R_DIR/lib" "$R_DIR/pkg" > "$R_DIR/install.log" 2>&1 || { cat "$R_DIR/install.log"; exit 1; }
+RUST_RESULTS="$R_DIR/rust_results.tsv" RICEMATH_ROOT="$PWD" R_LIBS="$R_DIR/lib" \
+    Rscript -e 'library(testthat); library(ricemathconstants); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+rm -rf "$R_DIR"
 echo "== Java package: javac, tests with 4 threads, javadoc"
 command -v javac >/dev/null 2>&1 || { echo "javac is not installed"; exit 1; }
 JAVA_DIR=$(mktemp -d)
