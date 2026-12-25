@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write excel/functions.json, excel/manifest.xml, excel/src/registry.ts and excel/README.md.
 
 Source: wasm/js/index.d.ts (the public functions) and docs/pages/functions.md (plain words).
@@ -17,11 +16,6 @@ BASE_URL = "https://localhost:3000"
 
 # Public functions that Excel cannot call, with the reason that the page prints. (none today)
 NOT_CALLABLE: dict[str, str] = {}
-
-EXAMPLES = {
-    "value": ("1", "c"),
-}
-
 
 def snake(camel: str) -> str:
     return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), camel)
