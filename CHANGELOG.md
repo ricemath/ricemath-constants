@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The repository no longer commits `excel/node_modules`, a link to a folder of one computer. The gate links the JS tools folder for its Excel step and removes the link after it.
+
 - The gate builds the library for `thumbv7em-none-eabihf` (without the standard library) and runs its tests as `aarch64-unknown-linux-gnu` code under `qemu-aarch64`. README.md names the built target.
 
 - A guide page, docs/guide/numbers-with-an-uncertainty.md, on the value with its standard deviation and on exact constants.
