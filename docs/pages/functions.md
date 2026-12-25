@@ -1,6 +1,6 @@
 # Functions
 
-Each function takes a `Constant`. No input makes a function panic. Doc tests run the examples.
+Each function takes a `Constant`. No input makes a function panic. Doc tests run the examples. For the value with its standard deviation, see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ## `value`
 

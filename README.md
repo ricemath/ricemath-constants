@@ -24,6 +24,10 @@ assert!(alpha.std_dev() > 0.0);
 assert_eq!(c, 299_792_458.0);
 ```
 
+## Numbers with an uncertainty
+
+See docs/guide/numbers-with-an-uncertainty.md: the value with its standard deviation, and which constants are exact.
+
 ## C
 
 The `capi/` folder builds a C library with one `rm_constants_` function for each function above. See docs/c-api.md.
