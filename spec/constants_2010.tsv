@@ -1,0 +1,163 @@
+key	name	value	uncertainty	unit	table	form
+speed_of_light	speed of light in vacuum	299792458e0	0	m s-1	XLI	digits
+mu_0	vacuum magnetic permeability	12.566370614e-7	0	N A-2	XLI	truncated
+epsilon_0	vacuum electric permittivity	8.854187817e-12	0	F m-1	XLI	truncated
+z_0	characteristic impedance of vacuum	376.730313461e0	0	ohm	XLI	truncated
+newtonian_gravitation	Newtonian constant of gravitation	6.67384e-11	8.0e-15	m3 kg-1 s-2	XLI	digits
+newtonian_gravitation_over_hbar_c	G / (hbar c)	6.70837e-39	8.0e-43	(GeV/c2)-2	XLI	digits
+planck	Planck constant	6.62606957e-34	2.9e-41	J Hz-1	XLI	digits
+planck_ev	Planck constant in eV Hz-1	4.135667516e-15	9.1e-23	eV Hz-1	XLI	digits
+hbar	reduced Planck constant	1.054571726e-34	4.7e-42	Js	XLI	digits
+hbar_ev	reduced Planck constant in eV s	6.58211928e-16	1.5e-23	eV s	XLI	digits
+hbar_c_mev_fm	hbar c in MeV fm	197.3269718e0	4.4e-6	MeV fm	XLI	digits
+planck_mass	Planck mass	2.17651e-8	1.3e-12	kg	XLI	digits
+planck_mass_energy_gev	Planck mass energy equivalent in GeV	1.220932e19	7.3e14	GeV	XLI	digits
+planck_temperature	Planck temperature	1.416833e32	8.5e27	K	XLI	digits
+planck_length	Planck length	1.616199e-35	9.7e-40	m	XLI	digits
+planck_time	Planck time	5.39106e-44	3.2e-48	s	XLI	digits
+elementary_charge	elementary charge	1.602176565e-19	3.5e-27	C	XLI	digits
+magnetic_flux_quantum	magnetic flux quantum	2.067833758e-15	4.6e-23	Wb	XLI	digits
+conductance_quantum	conductance quantum	7.7480917346e-5	2.5e-14	S	XLI	digits
+inverse_conductance_quantum	inverse of conductance quantum	12906.4037217e0	4.2e-6	ohm	XLI	digits
+josephson_constant	Josephson constant	483597.870e9	1.1e7	Hz V-1	XLI	digits
+von_klitzing_constant	von Klitzing constant	25812.8074434e0	8.4e-6	ohm	XLI	digits
+bohr_magneton	Bohr magneton	927.400968e-26	2.0e-31	J T-1	XLI	digits
+bohr_magneton_ev_per_t	Bohr magneton in eV T-1	5.7883818066e-5	3.8e-14	eV T-1	XLI	digits
+bohr_magneton_over_h	Bohr magneton / h	13.99624555e9	3.1e2	Hz T-1	XLI	digits
+bohr_magneton_over_hc	Bohr magneton / hc	46.6864498e0	1.0e-6	m-1 T-1	XLI	digits
+bohr_magneton_over_k	Bohr magneton / k	0.67171388e0	6.1e-7	K T-1	XLI	digits
+nuclear_magneton	nuclear magneton	5.05078353e-27	1.1e-34	J T-1	XLI	digits
+nuclear_magneton_ev_per_t	nuclear magneton in eV T-1	3.1524512605e-8	2.2e-17	eV T-1	XLI	digits
+nuclear_magneton_over_h	nuclear magneton / h	7.62259357e0	1.7e-7	MHz T-1	XLI	digits
+nuclear_magneton_over_hc	nuclear magneton / hc	2.542623527e-2	5.6e-10	m-1 T-1	XLI	digits
+nuclear_magneton_over_k	nuclear magneton / k	3.6582682e-4	3.3e-10	K T-1	XLI	digits
+fine_structure_constant	fine-structure constant	7.2973525698e-3	2.4e-12	1	XLI	digits
+inverse_fine_structure_constant	inverse fine-structure constant	137.035999074e0	4.4e-8	1	XLI	digits
+rydberg_constant	Rydberg constant	10973731.568539e0	5.5e-5	m-1	XLI	digits
+rydberg_frequency	Rydberg frequency c R_inf	3.289841960364e15	1.7e4	Hz	XLI	digits
+rydberg_energy_j	Rydberg energy h c R_inf in J	2.179872171e-18	9.6e-26	J	XLI	digits
+rydberg_energy_ev	Rydberg energy h c R_inf in eV	13.60569253e0	3.0e-7	eV	XLI	digits
+bohr_radius	Bohr radius	0.52917721092e-10	1.7e-20	m	XLI	digits
+hartree_energy	Hartree energy	4.35974434e-18	1.9e-25	J	XLI	digits
+hartree_energy_ev	Hartree energy in eV	27.21138505e0	6.0e-7	eV	XLI	digits
+quantum_of_circulation	quantum of circulation pi hbar / me	3.6369475520e-4	2.4e-13	m2 s-1	XLI	digits
+quantum_of_circulation_2	quantum of circulation 2 pi hbar / me	7.2738951040e-4	4.7e-13	m2 s-1	XLI	digits
+fermi_coupling_constant	Fermi coupling constant G_F / (hbar c)^3	1.166364e-5	5e-11	GeV-2	XLI	digits
+weak_mixing_angle	weak mixing angle sin^2 theta_W	0.2223e0	2.1e-3	1	XLI	digits
+electron_mass	electron mass	9.10938291e-31	4.0e-38	kg	XLI	digits
+electron_mass_u	electron mass in u	5.4857990946e-4	2.2e-13	u	XLI	digits
+electron_mass_energy_j	electron mass energy equivalent in J	8.18710506e-14	3.6e-21	J	XLI	digits
+electron_mass_energy_mev	electron mass energy equivalent in MeV	0.510998928e0	1.1e-8	MeV	XLI	digits
+electron_muon_mass_ratio	electron-muon mass ratio	4.83633166e-3	1.2e-10	1	XLI	digits
+electron_tau_mass_ratio	electron-tau mass ratio	2.87592e-4	2.6e-8	1	XLI	digits
+electron_proton_mass_ratio	electron-proton mass ratio	5.4461702178e-4	2.2e-13	1	XLI	digits
+electron_neutron_mass_ratio	electron-neutron mass ratio	5.4386734461e-4	3.2e-13	1	XLI	digits
+electron_deuteron_mass_ratio	electron-deuteron mass ratio	2.7244371095e-4	1.1e-13	1	XLI	digits
+electron_triton_mass_ratio	electron-triton mass ratio	1.8192000653e-4	1.7e-13	1	XLI	digits
+electron_helion_mass_ratio	electron-helion mass ratio	1.8195430761e-4	1.7e-13	1	XLI	digits
+electron_alpha_mass_ratio	electron to alpha particle mass ratio	1.37093355578e-4	5.5e-14	1	XLI	digits
+electron_charge_to_mass_quotient	electron charge to mass quotient	-1.758820088e11	3.9e3	C kg-1	XLI	digits
+electron_molar_mass	electron molar mass	5.4857990946e-7	2.2e-16	kg mol-1	XLI	digits
+electron_compton_wavelength	electron Compton wavelength	2.4263102389e-12	1.6e-21	m	XLI	digits
+electron_reduced_compton_wavelength	electron reduced Compton wavelength	386.15926800e-15	2.5e-22	m	XLI	digits
+classical_electron_radius	classical electron radius	2.8179403267e-15	2.7e-24	m	XLI	digits
+thomson_cross_section	Thomson cross section	0.6652458734e-28	1.3e-37	m2	XLI	digits
+electron_magnetic_moment	electron magnetic moment	-928.476430e-26	2.1e-31	J T-1	XLI	digits
+electron_magnetic_moment_to_bohr_magneton	electron magnetic moment to Bohr magneton ratio	-1.00115965218076e0	2.7e-13	1	XLI	digits
+electron_magnetic_moment_to_nuclear_magneton	electron magnetic moment to nuclear magneton ratio	-1838.28197090e0	7.5e-7	1	XLI	digits
+electron_magnetic_moment_anomaly	electron magnetic-moment anomaly	1.15965218076e-3	2.7e-13	1	XLI	digits
+electron_g_factor	electron g-factor	-2.00231930436153e0	5.3e-13	1	XLI	digits
+muon_mass	muon mass	1.883531475e-28	9.6e-36	kg	XLI	digits
+muon_mass_u	muon mass in u	0.1134289267e0	2.9e-9	u	XLI	digits
+muon_mass_energy_j	muon mass energy equivalent in J	1.692833667e-11	8.6e-19	J	XLI	digits
+muon_mass_energy_mev	muon mass energy equivalent in MeV	105.6583715e0	3.5e-6	MeV	XLI	digits
+muon_electron_mass_ratio	muon-electron mass ratio	206.7682843e0	5.2e-6	1	XLI	digits
+muon_tau_mass_ratio	muon-tau mass ratio	5.94649e-2	5.4e-6	1	XLI	digits
+muon_proton_mass_ratio	muon-proton mass ratio	0.1126095272e0	2.8e-9	1	XLI	digits
+muon_neutron_mass_ratio	muon-neutron mass ratio	0.1124545177e0	2.8e-9	1	XLI	digits
+muon_molar_mass	muon molar mass	0.1134289267e-3	2.9e-12	kg mol-1	XLI	digits
+tau_mass	tau mass	3.16747e-27	2.9e-31	kg	XLI	digits
+tau_mass_u	tau mass in u	1.90749e0	1.7e-4	u	XLI	digits
+tau_mass_energy_j	tau mass energy equivalent in J	2.84678e-10	2.6e-14	J	XLI	digits
+tau_mass_energy_mev	tau mass energy equivalent in MeV	1776.82e0	1.6e-1	MeV	XLI	digits
+tau_electron_mass_ratio	tau-electron mass ratio	3477.15e0	3.1e-1	1	XLI	digits
+tau_muon_mass_ratio	tau-muon mass ratio	16.8167e0	1.5e-3	1	XLI	digits
+tau_proton_mass_ratio	tau-proton mass ratio	1.89372e0	1.7e-4	1	XLI	digits
+tau_neutron_mass_ratio	tau-neutron mass ratio	1.89111e0	1.7e-4	1	XLI	digits
+proton_mass	proton mass	1.672621777e-27	7.4e-35	kg	XLI	digits
+proton_mass_u	proton mass in u	1.007276466812e0	9.0e-11	u	XLI	digits
+proton_mass_energy_j	proton mass energy equivalent in J	1.503277484e-10	6.6e-18	J	XLI	digits
+proton_mass_energy_mev	proton mass energy equivalent in MeV	938.272046e0	2.1e-5	MeV	XLI	digits
+proton_electron_mass_ratio	proton-electron mass ratio	1836.15267245e0	7.5e-7	1	XLI	digits
+proton_muon_mass_ratio	proton-muon mass ratio	8.88024331e0	2.2e-7	1	XLI	digits
+proton_tau_mass_ratio	proton-tau mass ratio	0.528063e0	4.8e-5	1	XLI	digits
+proton_neutron_mass_ratio	proton-neutron mass ratio	0.99862347826e0	4.5e-10	1	XLI	digits
+proton_charge_to_mass_quotient	proton charge to mass quotient	9.57883358e7	2.1e0	C kg-1	XLI	digits
+proton_molar_mass	proton molar mass	1.007276466812e-3	9.0e-14	kg mol-1	XLI	digits
+proton_rms_charge_radius	proton rms charge radius	0.8775e-15	5.1e-18	m	XLI	digits
+proton_magnetic_moment	proton magnetic moment	1.410606743e-26	3.3e-34	J T-1	XLI	digits
+proton_magnetic_moment_to_bohr_magneton	proton magnetic moment to Bohr magneton ratio	1.521032210e-3	1.2e-11	1	XLI	digits
+proton_magnetic_moment_to_nuclear_magneton	proton magnetic moment to nuclear magneton ratio	2.792847356e0	2.3e-8	1	XLI	digits
+proton_g_factor	proton g-factor	5.585694713e0	4.6e-8	1	XLI	digits
+neutron_mass	neutron mass	1.674927351e-27	7.4e-35	kg	XLI	digits
+neutron_mass_u	neutron mass in u	1.00866491600e0	4.3e-10	u	XLI	digits
+neutron_mass_energy_j	neutron mass energy equivalent in J	1.505349631e-10	6.6e-18	J	XLI	digits
+neutron_mass_energy_mev	neutron mass energy equivalent in MeV	939.565379e0	2.1e-5	MeV	XLI	digits
+neutron_electron_mass_ratio	neutron-electron mass ratio	1838.6836605e0	1.1e-6	1	XLI	digits
+neutron_muon_mass_ratio	neutron-muon mass ratio	8.89248400e0	2.2e-7	1	XLI	digits
+neutron_tau_mass_ratio	neutron-tau mass ratio	0.528790e0	4.8e-5	1	XLI	digits
+neutron_proton_mass_ratio	neutron-proton mass ratio	1.00137841917e0	4.5e-10	1	XLI	digits
+neutron_molar_mass	neutron molar mass	1.00866491600e-3	4.3e-13	kg mol-1	XLI	digits
+neutron_magnetic_moment	neutron magnetic moment	-0.96623647e-26	2.3e-33	J T-1	XLI	digits
+neutron_magnetic_moment_to_bohr_magneton	neutron magnetic moment to Bohr magneton ratio	-1.04187563e-3	2.5e-10	1	XLI	digits
+neutron_magnetic_moment_to_nuclear_magneton	neutron magnetic moment to nuclear magneton ratio	-1.91304272e0	4.5e-7	1	XLI	digits
+neutron_g_factor	neutron g-factor	-3.82608545e0	9.0e-7	1	XLI	digits
+deuteron_mass	deuteron mass	3.34358348e-27	1.5e-34	kg	XLI	digits
+deuteron_mass_u	deuteron mass in u	2.013553212712e0	7.7e-11	u	XLI	digits
+deuteron_mass_energy_j	deuteron mass energy equivalent in J	3.00506297e-10	1.3e-17	J	XLI	digits
+deuteron_mass_energy_mev	deuteron mass energy equivalent in MeV	1875.612859e0	4.1e-5	MeV	XLI	digits
+deuteron_electron_mass_ratio	deuteron-electron mass ratio	3670.4829652e0	1.5e-6	1	XLI	digits
+deuteron_proton_mass_ratio	deuteron-proton mass ratio	1.99900750097e0	1.8e-10	1	XLI	digits
+deuteron_molar_mass	deuteron molar mass	2.013553212712e-3	7.7e-14	kg mol-1	XLI	digits
+deuteron_rms_charge_radius	deuteron rms charge radius	2.1424e-15	2.1e-18	m	XLI	digits
+deuteron_magnetic_moment	deuteron magnetic moment	0.433073489e-26	1.0e-34	J T-1	XLI	digits
+deuteron_magnetic_moment_to_bohr_magneton	deuteron magnetic moment to Bohr magneton ratio	0.4669754556e-3	3.9e-12	1	XLI	digits
+deuteron_magnetic_moment_to_nuclear_magneton	deuteron magnetic moment to nuclear magneton ratio	0.8574382308e0	7.2e-9	1	XLI	digits
+triton_mass	triton mass	5.00735630e-27	2.2e-34	kg	XLI	digits
+triton_mass_u	triton mass in u	3.0155007134e0	2.5e-9	u	XLI	digits
+triton_mass_energy_j	triton mass energy equivalent in J	4.50038741e-10	2.0e-17	J	XLI	digits
+triton_mass_energy_mev	triton mass energy equivalent in MeV	2808.921005e0	6.2e-5	MeV	XLI	digits
+triton_electron_mass_ratio	triton-electron mass ratio	5496.9215267e0	5.0e-6	1	XLI	digits
+triton_proton_mass_ratio	triton-proton mass ratio	2.9937170308e0	2.5e-9	1	XLI	digits
+triton_molar_mass	triton molar mass	3.0155007134e-3	2.5e-12	kg mol-1	XLI	digits
+helion_mass	helion mass	5.00641234e-27	2.2e-34	kg	XLI	digits
+helion_mass_u	helion mass in u	3.0149322468e0	2.5e-9	u	XLI	digits
+helion_mass_energy_j	helion mass energy equivalent in J	4.49953902e-10	2.0e-17	J	XLI	digits
+helion_mass_energy_mev	helion mass energy equivalent in MeV	2808.391482e0	6.2e-5	MeV	XLI	digits
+helion_electron_mass_ratio	helion-electron mass ratio	5495.8852754e0	5.0e-6	1	XLI	digits
+helion_proton_mass_ratio	helion-proton mass ratio	2.9931526707e0	2.5e-9	1	XLI	digits
+helion_molar_mass	helion molar mass	3.0149322468e-3	2.5e-12	kg mol-1	XLI	digits
+alpha_particle_mass	alpha particle mass	6.64465675e-27	2.9e-34	kg	XLI	digits
+alpha_particle_mass_u	alpha particle mass in u	4.001506179125e0	6.2e-11	u	XLI	digits
+alpha_particle_mass_energy_j	alpha particle mass energy equivalent in J	5.97191967e-10	2.6e-17	J	XLI	digits
+alpha_particle_mass_energy_mev	alpha particle mass energy equivalent in MeV	3727.379240e0	8.2e-5	MeV	XLI	digits
+alpha_particle_electron_mass_ratio	alpha particle to electron mass ratio	7294.2995361e0	2.9e-6	1	XLI	digits
+alpha_particle_proton_mass_ratio	alpha particle to proton mass ratio	3.97259968933e0	3.6e-10	1	XLI	digits
+alpha_particle_molar_mass	alpha particle molar mass	4.001506179125e-3	6.2e-14	kg mol-1	XLI	digits
+avogadro_constant	Avogadro constant	6.02214129e23	2.7e16	mol-1	XLI	digits
+atomic_mass_constant	atomic mass constant	1.660538921e-27	7.3e-35	kg	XLI	digits
+atomic_mass_constant_energy_j	atomic mass constant energy equivalent in J	1.492417954e-10	6.6e-18	J	XLI	digits
+atomic_mass_constant_energy_mev	atomic mass constant energy equivalent in MeV	931.494061e0	2.1e-5	MeV	XLI	digits
+faraday_constant	Faraday constant	96485.3365e0	2.1e-3	C mol-1	XLI	digits
+molar_planck_constant	molar Planck constant	3.9903127176e-10	2.8e-19	J Hz-1 mol-1	XLI	digits
+molar_gas_constant	molar gas constant	8.3144621e0	7.5e-6	J mol-1 K-1	XLI	digits
+boltzmann_constant	Boltzmann constant	1.3806488e-23	1.3e-29	J K-1	XLI	digits
+boltzmann_constant_ev_per_k	Boltzmann constant in eV K-1	8.6173324e-5	7.8e-11	eV K-1	XLI	digits
+boltzmann_constant_over_h	Boltzmann constant / h	2.0836618e10	1.9e4	Hz K-1	XLI	digits
+boltzmann_constant_over_hc	Boltzmann constant / hc	69.503476e0	6.3e-5	m-1 K-1	XLI	digits
+stefan_boltzmann_constant	Stefan-Boltzmann constant	5.670373e-8	2.1e-13	W m-2 K-4	XLI	digits
+first_radiation_constant	first radiation constant	3.74177153e-16	1.7e-23	W m2	XLI	digits
+first_radiation_constant_spectral_radiance	first radiation constant for spectral radiance	1.191042869e-16	5.3e-24	W m2 sr-1	XLI	digits
+second_radiation_constant	second radiation constant	1.4387770e-2	1.3e-8	m K	XLI	digits
+wien_wavelength_displacement_constant	Wien wavelength displacement law constant	2.8977721e-3	2.6e-9	m K	XLI	digits
+wien_frequency_displacement_constant	Wien frequency displacement law constant	5.8789254e10	5.3e4	Hz K-1	XLI	digits

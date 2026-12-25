@@ -189,7 +189,8 @@ b′ = νmax /T|wien_frequency_displacement_constant
 
 
 # Keys whose unit the old documents write as J s or eV s, for the same quantity as J Hz-1 or eV Hz-1.
-ALIASES = {"planck": "Js", "planck_ev": "eVs", "molar_planck_constant": "Jsmol-1"}
+ALIASES = {"planck": "Js", "planck_ev": "eVs", "molar_planck_constant": "Jsmol-1",
+           "boltzmann_constant_over_hc": "mK"}  # the 2010 text prints the exponents -1 on a line above
 
 
 def load_2022():
@@ -202,6 +203,7 @@ def clean(text):
     text = text.replace("ﬁ", "fi").replace("ﬂ", "fl")
     text = re.sub(r"(\d)\.\.\.", r"\1 . . .", text)
     text = re.sub(r"(\d) (kg mol−1)", r"\1  \2", text)
+    text = re.sub(r"^\s*−\d+(?:\s+−\d+)+\s*$", "", text, flags=re.M)  # a line of unit exponents only
     text = re.sub(r"(K−1) (\d\.\d × 10−\d+)[ ]*$", r"\1  \2", text, flags=re.M)
     return "\n".join(re.sub(r"^(\s*)= ", r"\1", ln) for ln in text.splitlines())
 
