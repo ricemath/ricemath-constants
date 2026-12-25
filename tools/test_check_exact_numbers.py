@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("check_exact_numbers", Path(__file__).with_name("check_exact_numbers.py"))
+assert SPEC is not None and SPEC.loader is not None
 CHECK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK)
 

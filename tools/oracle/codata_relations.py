@@ -10,7 +10,7 @@ uncertainty of the crate value.
 import sys
 from pathlib import Path
 
-from mpmath import mp, mpf, pi, sqrt, exp, findroot
+from mpmath import exp, findroot, mp, mpf, pi, sqrt
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -56,7 +56,7 @@ def main():
         "wien_frequency_displacement_constant": (w3 * c / c2, "x c / c2, x = 3 (1 - exp(-x))"),
     }
     al, me, mp_, mu0 = v["fine_structure_constant"], v["electron_mass"], v["proton_mass"], v["mu_0"]
-    g, a0 = v["newtonian_gravitation"], v["bohr_radius"]
+    g = v["newtonian_gravitation"]
     re = v["classical_electron_radius"]
     derived = {
         "epsilon_0": (1 / (mu0 * c * c), "1 / (mu_0 c^2)"),

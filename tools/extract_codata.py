@@ -9,6 +9,7 @@ uncertainty / value (so a misread digit stops the run).
 import re
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 MINUS = "−"
@@ -17,7 +18,7 @@ NUM = (r"[−\d][\d ]*(?:\.[\d ]*\d)?(?:\(\d+\))?(?: \. \. \.)?"
 CELL = re.compile(r"^(" + NUM + r")(?: (Hz|J|eV|m|\[m−1\]a))?$")
 
 # anchor|key|name ; an empty anchor means the next value row. A fourth field is a unit override.
-ROWS = """
+ROWS = """\
 speed of light in vacuum|speed_of_light|speed of light in vacuum
 vacuum magnetic permeability|mu_0|vacuum magnetic permeability
 |mu_0_over_4pi_1e7|mu_0 / (4 pi x 10^-7)
@@ -244,7 +245,7 @@ c1  |first_radiation_constant|first radiation constant
 c2  |second_radiation_constant|second radiation constant
 b = λmax T|wien_wavelength_displacement_constant|Wien wavelength displacement law constant
 b′ = νmax /T|wien_frequency_displacement_constant|Wien frequency displacement law constant
-""".strip().splitlines()
+""".splitlines()
 
 SYMBOL_MARKS = ("c1L  ", "c1  ", "c2  ", "µ", "σ", "γ", "ae  ", "mu      ", "sin2")
 
@@ -279,8 +280,60 @@ def parse_row(line):
 
 def decode(text):
     m = re.match(r"^([−\d][\d ]*(?:\.[\d ]*\d)?)(?:\((\d+)\))?( \. \. \.)?(?: × 10([−\d]\d*))?$", text)
+    if m is None:
+        sys.exit(f"cannot read {text!r}")
     mant, paren, trunc, exp = m.groups()
     return mant.replace(" ", "").replace(MINUS, "-"), paren, bool(trunc), int(exp.replace(MINUS, "-")) if exp else 0
+
+
+def is_hit(anchor, line):
+    if anchor == "":
+        return True
+    if anchor.startswith(" "):
+        return line.startswith(anchor)
+    if any(s in anchor for s in SYMBOL_MARKS):
+        return anchor in line
+    return line.strip().startswith(anchor)
+
+
+def find_row(lines, anchor, pos, end):
+    for i in range(pos + 1, end):
+        if is_hit(anchor, lines[i]) and parse_row(lines[i]):
+            return i
+    return None
+
+
+def full_cell(lines, found, key):
+    parsed = parse_row(lines[found])
+    if parsed is None:
+        sys.exit(f"{key}: row not readable")
+    cell, unit, ur = parsed
+    if cell.endswith(" \u00d7 10"):
+        above = [lines[found - k].strip() for k in (1, 2, 3)]
+        above = [a for a in above if re.fullmatch("[\u2212]\\d+", a)]
+        if len(above) != 1:
+            sys.exit(f"{key}: exponent not readable")
+        cell += above[0]
+    return cell, unit, ur
+
+
+def uncertainty_text(key, mant, paren, exp, ur):
+    if not paren:
+        if ur not in (None, "exact"):
+            sys.exit(f"{key}: no uncertainty digits but ur {ur}")
+        if ur is None:
+            sys.exit(f"{key}: no ur cell")
+        return "0"
+    if ur == "exact":
+        sys.exit(f"{key}: uncertainty and exact together")
+    dec = len(mant.split(".")[1]) if "." in mant else 0
+    u = Decimal(int(paren)).scaleb(exp - dec)
+    if ur:
+        urd = Decimal(decode(ur)[0]).scaleb(decode(ur)[3])
+        v = Decimal(mant).scaleb(exp)
+        if abs(u / abs(v) - urd) > urd * Decimal("0.06"):
+            sys.exit(f"second reading disagrees for {key}: {u / abs(v)} vs {urd}")
+    return format(u, "E").lower().replace("e+", "e")
 
 
 def main():
@@ -290,25 +343,15 @@ def main():
         text = subprocess.run(["pdftotext", "-layout", "docs/sources/arxiv-2409.03787.pdf", "-"],
                               capture_output=True, text=True, check=True).stdout
     lines = text.splitlines()
-    start = next(i for i, l in enumerate(lines) if l.startswith("TABLE XXXIII: The CODATA"))
-    end = next(i for i, l in enumerate(lines) if i > start and l.strip().startswith("The full description of [m]"))
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("TABLE XXXIII: The CODATA"))
+    end = next(i for i, ln in enumerate(lines) if i > start and ln.strip().startswith("The full description of [m]"))
     pos = start
     out, skipped = [], []
-    from decimal import Decimal
     for row in ROWS:
         parts = row.split("|")
         anchor, key, name = parts[0], parts[1], parts[2]
         override = parts[3] if len(parts) > 3 else None
-        found = None
-        i = pos + 1
-        while i < end:
-            line = lines[i]
-            hit = (anchor == "" or (line.startswith(anchor) if anchor.startswith(" ")
-                   else (anchor in line if any(s in anchor for s in SYMBOL_MARKS) else line.strip().startswith(anchor)))) 
-            if hit and parse_row(line):
-                found = i
-                break
-            i += 1
+        found = find_row(lines, anchor, pos, end)
         if found is None:
             skipped.append(key)
             print("NOT FOUND", key, file=sys.stderr)
@@ -316,38 +359,14 @@ def main():
         pos = found
         if key == "__skip":
             continue
-        cell, unit, ur = parse_row(lines[found])
-        if cell.endswith(" \u00d7 10"):
-            above = [lines[found - k].strip() for k in (1, 2, 3)]
-            above = [a for a in above if re.fullmatch("[\u2212]\\d+", a)]
-            if len(above) != 1:
-                sys.exit(f"{key}: exponent not readable")
-            cell += above[0]
+        cell, unit, ur = full_cell(lines, found, key)
         mant, paren, trunc, exp = decode(cell)
         unit = override or norm_unit(unit)
-        value = mant + ("e%d" % exp if exp or True else "")
-        if paren:
-            dec = len(mant.split(".")[1]) if "." in mant else 0
-            u = Decimal(int(paren)).scaleb(exp - dec)
-            utext = format(u, "E").lower().replace("e+", "e")
-            v = Decimal(mant).scaleb(exp)
-            if ur and ur != "exact":
-                urd = Decimal(decode(ur)[0]).scaleb(decode(ur)[3])
-                if abs(u / abs(v) - urd) > urd * Decimal("0.06"):
-                    sys.exit(f"second reading disagrees for {key}: {u / abs(v)} vs {urd}")
-            if ur == "exact":
-                sys.exit(f"{key}: uncertainty and exact together")
-        else:
-            utext = "0"
-            if ur not in (None, "exact"):
-                sys.exit(f"{key}: no uncertainty digits but ur {ur}")
-            if ur is None:
-                sys.exit(f"{key}: no ur cell")
+        value = f"{mant}e{exp}"
+        utext = uncertainty_text(key, mant, paren, exp, ur)
         out.append((key, name, value, utext, unit or "1", "XXXIII", "truncated" if trunc else "digits"))
-    with open("spec/constants.tsv", "w") as f:
-        f.write("key\tname\tvalue\tuncertainty\tunit\ttable\tform\n")
-        for r in out:
-            f.write("\t".join(r) + "\n")
+    header = "key\tname\tvalue\tuncertainty\tunit\ttable\tform\n"
+    Path("spec/constants.tsv").write_text(header + "".join("\t".join(r) + "\n" for r in out))
     print(len(out), "rows;", len(skipped), "not found")
 
 

@@ -118,7 +118,7 @@ def build():
             "    pub(crate) key: &'static str,", "    pub(crate) name: &'static str,",
             "    pub(crate) unit: &'static str,", "    pub(crate) value: f64,",
             "    pub(crate) uncertainty: f64,", "    pub(crate) exact: bool,", "}", "",
-            f"/// All constants, in the order of the variants of `Constant`.",
+            "/// All constants, in the order of the variants of `Constant`.",
             "#[rustfmt::skip]",
             "#[allow(clippy::unreadable_literal)]",
             f"pub(crate) static TABLE: [Entry; {len(rows)}] = [",

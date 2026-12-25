@@ -9,6 +9,7 @@ ends its line with `// exact-ok: <reason>`, or is between `// exact-ok-begin: <r
 """
 import re
 import sys
+from contextlib import suppress
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from pathlib import Path
@@ -46,10 +47,8 @@ def source_numbers(root):
             continue
         for line in path.read_text().splitlines():
             for cell in line.split("\t"):
-                try:
+                with suppress(InvalidOperation):
                     numbers.add(float(Decimal(cell.strip())))
-                except InvalidOperation:
-                    pass
     return numbers
 
 
