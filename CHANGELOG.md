@@ -12,3 +12,5 @@
 - C library: the workspace member `capi/` (`ricemath-constants-capi`) with one `rm_constants_` export for each public function, the header `capi/include/ricemath_constants.h` and `docs/c-api.md`.
 
 - npm package: the workspace member `wasm/` (`ricemath-constants-wasm`) builds for `wasm32-unknown-unknown`; `wasm/js/` has the ES module `@ricemath/constants`, its types and its user page.
+
+- Python package: `python/` holds `pyrmathconstants` (ctypes over the C library, type hints, `ConstantsError`), its tests and its user page.

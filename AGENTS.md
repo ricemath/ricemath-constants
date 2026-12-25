@@ -29,3 +29,4 @@ Copy no sentence and no page of a source. A fetched document goes to docs/source
 A function specification is spec/functions/<name>.yaml. Other data files in spec/ end in .tsv or .md, never in .yaml.
 Each language is a folder of this repository. A language task may change its folder, tools/ and the files that it names.
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
+The folder python/ is the Python package; its tests are `unittest` files that tools/gate.sh runs with the library from the C build.
