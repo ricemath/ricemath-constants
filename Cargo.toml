@@ -17,7 +17,7 @@ include = [
 publish = false
 
 [workspace]
-members = [".", "capi", "wasm"]
+members = [".", "capi", "wasm", "excel-xll"]
 
 [lib]
 name = "ricemath_constants"

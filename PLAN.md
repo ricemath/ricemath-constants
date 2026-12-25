@@ -23,9 +23,14 @@ Why a new library: units-glue converts units and dimensional holds dimensionless
 | `CONSTANTS-LOOKUP-SEARCH-AND-NAMED-GETTERS-RS` | search, list and named functions for the common constants (done) |
 | `CONSTANTS-EARLIER-ADJUSTMENTS-2014-AND-2010-RS` | the values of the CODATA 2014 and 2010 adjustments (done; the 2018 adjustment is not in the library) |
 
+The Excel XLL add-in (`excel-xll/`) registers one worksheet function `RM.CONSTANTS.<NAME>` for each C function with number or text arguments.
+
 After the chain: the C library, the npm package and the Python package, then the other languages, each in its own
 folder of this repository, the user pages and the release files.
+
+The Ada library is in `ada/` with its user page `ada/README.md`; `tests/ada_page.rs` compiles and runs the example of the page.
 
 ## Not in this library
 
 Unit conversion (ricemath-units-glue). Astronomical constants (ricemath-astro-obs). Atomic weights of the elements.
+
