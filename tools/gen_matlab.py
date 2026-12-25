@@ -86,7 +86,7 @@ def classify(name, params):
 
 def call_expr(name, kinds, out):
     args = []
-    ci = yi = 0
+    yi = 0
     for k in kinds:
         if k == "C":
             args.append("a->c")
@@ -439,7 +439,6 @@ def gateway(protos):
 def m_file(name, meta):
     summary, ins, outs, example, result = meta
     args = ", ".join(n for n, _ in ins)
-    kinds = ""  # for the call
     lhs = "[v, s]" if name in ("measured", "measured_in") else "r"
     upper = name.upper()
     lines = [f"function {lhs} = {name}({args})",
