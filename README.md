@@ -5,6 +5,7 @@ The recommended values of the fundamental physical constants (CODATA), each with
 ## Use
 
 Add the crate to `Cargo.toml`. The crate has no standard library and no memory allocation.
+The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 It has the adjustments of 2010, 2014 and 2022. A constant is a variant of `Constant`.
 
 - `value`, `uncertainty` and `unit` give the number, its standard uncertainty and its unit.

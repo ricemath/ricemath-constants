@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The gate builds the library for `thumbv7em-none-eabihf` (without the standard library) and runs its tests as `aarch64-unknown-linux-gnu` code under `qemu-aarch64`. README.md names the built target.
+
 - The types and the CODATA 2022 table: `Constant`, `value`, `uncertainty`, `relative_uncertainty`, `unit`, `is_exact`, `measured`, `name`, `key`.
 
 - Lookup and named constants: `find`, `from_key`, `search`, `list`, `codata_year`, `LookupError`, `spec/aliases.tsv`, and 20 named functions with their `_u` forms.
