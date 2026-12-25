@@ -118,7 +118,15 @@ fn every_function_is_described() {
 fn page_is_for_users_only() {
     let page = read("ada/README.md").to_lowercase();
     for word in [
-        "task", "gate", "planner", "agents.md", "plan.md", "commit", "branch", "fixture", "tools/",
+        "task",
+        "gate",
+        "planner",
+        "agents.md",
+        "plan.md",
+        "commit",
+        "branch",
+        "fixture",
+        "tools/",
     ] {
         let found = page
             .split(|c: char| !(c.is_alphanumeric() || c == '.' || c == '/'))
@@ -143,6 +151,9 @@ fn error_reading_matches_the_library() {
     let body = read("ada/src/ricemath_constants.adb");
     for kind in ["NotFound", "Ambiguous", "OutOfRange"] {
         assert!(body.contains(&format!("Fail (\"{kind}\"")), "{kind}");
-        assert!(page.contains(&format!("`{kind}`")), "{kind} not on the page");
+        assert!(
+            page.contains(&format!("`{kind}`")),
+            "{kind} not on the page"
+        );
     }
 }

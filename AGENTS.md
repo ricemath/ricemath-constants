@@ -32,3 +32,4 @@ README.md is for users of the library: plain words, examples that run, nothing a
 The folder python/ is the Python package; its tests are `unittest` files that tools/gate.sh runs with the library from the C build.
 The folder go/ is the Go package; tools/gen_go.py writes go/table.go and go/named.go, and tools/gate.sh runs go test -race.
 The folder csharp/ is the C# package `RiceMath.Constants` (`LibraryImport` over the C library); its tests are a console program that tools/gate.sh runs with `dotnet`.
+The folder ada/ is the Ada library (Alire crate `ricemath_constants`); tools/gate.sh runs tools/ada_gate.sh. Its page ada/README.md is for users only; tests/ada_page.rs compiles its example and names no work of the repository.
