@@ -14,7 +14,7 @@ func Rows(path string) ([]map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var head []string
 	line := 0
 	var out []map[string]string

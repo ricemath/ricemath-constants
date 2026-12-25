@@ -107,9 +107,13 @@ PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 pytho
 rm -rf "$PY_DIR"
 echo "== Ada library: gprbuild with warnings as errors, tests, fixture replay"
 sh tools/ada_gate.sh
-echo "== Go package: vet, build, tests with the race detector"
-command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
-(cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== Go package: gofmt, vet, golangci-lint, build, tests with the race detector"
+for GO_TOOL in go gofmt golangci-lint; do
+    command -v "$GO_TOOL" >/dev/null 2>&1 || { echo "$GO_TOOL is not installed"; exit 1; }
+done
+GO_UNFORMATTED=$(cd go && gofmt -l .)
+test -z "$GO_UNFORMATTED" || { echo "gofmt would change: $GO_UNFORMATTED"; exit 1; }
+(cd go && go vet ./... && golangci-lint run -c .golangci.yml ./... && go build ./... && go test -race -count=1 ./...)
 echo "== Fortran package: fpm build and tests against the C library"
 command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 1; }
 command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }

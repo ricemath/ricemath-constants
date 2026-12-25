@@ -1,18 +1,117 @@
 # ricemath-constants for Go
 
-Pure Go (standard library only, no cgo). Module `github.com/ricemath/ricemath-constants/go`, package `constants`.
+This library gives the recommended values of the fundamental physical constants (CODATA). Each constant has its value, its standard uncertainty, its unit and a flag that says if it is exact. You get a constant by its name, by its key or by a search. You can use the value in a calculation with uncertainty.
 
-```go
-c, _ := constants.SpeedOfLight()          // 299792458
-m, _ := constants.Measured(constants.ConstElectronMass)
-_, err := constants.Find("no such constant")
-errors.Is(err, constants.ErrNotFound)     // true
-var e *constants.Error
-errors.As(err, &e)                        // e.Input == "text"
+The library has CODATA 2022. It also has the 2014 and 2010 adjustments, to compare them. It uses only the Go standard library.
+
+## Install
+
+```
+go get github.com/ricemath/ricemath-constants/go
 ```
 
-Each function gives a value and an error. `tools/gen_go.py` writes `table.go` and `named.go`.
+Import the package with the name `constants`. It needs Go 1.24 or later.
+
+## Example
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	constants "github.com/ricemath/ricemath-constants/go"
+)
+
+func main() {
+	c, _ := constants.SpeedOfLight()
+	fmt.Println("speed of light:", c)
+
+	m, _ := constants.Measured(constants.ConstElectronMass)
+	unit, _ := constants.Unit(constants.ConstElectronMass)
+	fmt.Println("electron mass:", m.Value, "+/-", m.StdDev, unit)
+
+	_, err := constants.Find("no such constant")
+	var e *constants.Error
+	if errors.As(err, &e) {
+		fmt.Println("not found:", errors.Is(err, constants.ErrNotFound), "argument:", e.Input)
+	}
+	fmt.Println(err)
+}
+```
+
+Output:
+
+```
+speed of light: 2.99792458e+08
+electron mass: 9.1093837139e-31 +/- 2.8e-40 kg
+not found: true argument: text
+not found: `text`: no constant matches "no such constant"
+```
+
+## How to read an error
+
+Each function gives a result and an `error`. When the input is bad, the error is a `*constants.Error`. Use `errors.Is` to test its kind. Use `errors.As` to read the name of the argument in `Input` and the broken rule in `Rule`.
+
+| Kind | Meaning |
+| --- | --- |
+| `ErrNotFound` | No constant or year matches the input. |
+| `ErrAmbiguous` | The text means two constants. `First` and `Second` are their keys. |
+| `ErrOutOfRange` | The input is outside the valid range. |
+| `ErrNotFinite` | The input is not a finite number. |
+
+The text of an error has the form: kind, the argument in back quotes, the rule.
+
+## Functions
+
+A `Constant` is a value such as `constants.ConstPlanck`. `List` gives all of them. A function that takes a `Constant` gives `ErrOutOfRange` with the argument `c` for a number that is not a constant. The unit of a value is the text from `Unit`, for example `m s-1`.
+
+### Properties of a constant
+
+- `Value(c)`: the recommended value, in the unit of `Unit`. Result: `float64`.
+- `Uncertainty(c)`: the standard uncertainty, in the unit of `Unit`; 0 when exact. Result: `float64`.
+- `RelativeUncertainty(c)`: uncertainty divided by the absolute value. No unit; 0 when exact. Result: `float64`.
+- `Unit(c)`: the unit in ASCII text; `1` when the number has no unit. Result: `string`.
+- `IsExact(c)`: true when the constant has no uncertainty. Result: `bool`.
+- `Measured(c)`: the value with its standard uncertainty, in the unit of `Unit`. Result: `MeasuredNumber` with the fields `Value` and `StdDev`.
+- `Name(c)`: the name in plain words. Result: `string`.
+- `Key(c)`: the key in snake case, for example `speed_of_light`. Result: `string`.
+
+### Named constants
+
+Each function below has no input. It gives the value in the unit that `Unit` gives. The same name with `U` at the end (for example `PlanckU`) gives a `MeasuredNumber`.
+
+- `SpeedOfLight`, `Planck`, `ReducedPlanck`, `ElementaryCharge`, `Boltzmann`, `Avogadro`, `GasConstant`, `Gravitation`.
+- `ElectronMass`, `ProtonMass`, `NeutronMass`, `AtomicMassConstant`, `FineStructure`.
+- `VacuumPermittivity`, `VacuumPermeability`, `StefanBoltzmann`, `Rydberg`, `BohrRadius`, `BohrMagneton`, `Faraday`.
+- `SpeedOfLightU`, `PlanckU`, `ReducedPlanckU`, `ElementaryChargeU`, `BoltzmannU`, `AvogadroU`, `GasConstantU`, `GravitationU`, `ElectronMassU`, `ProtonMassU`, `NeutronMassU`, `AtomicMassConstantU`, `FineStructureU`, `VacuumPermittivityU`, `VacuumPermeabilityU`, `StefanBoltzmannU`, `RydbergU`, `BohrRadiusU`, `BohrMagnetonU`, `FaradayU`.
+
+### Lookup
+
+- `Find(text)`: looks for a constant by key, symbol, name or alias, without regard to case. Input: text. Result: `Constant`. Errors: `ErrNotFound` or `ErrAmbiguous`, argument `text`.
+- `FromKey(keyText)`: looks for a constant by its exact key. Input: text. Result: `Constant`. Error: `ErrNotFound`, argument `key_text`.
+- `Search(text, out)`: writes into `out` the constants whose key, name or alias holds the text. It stops when `out` is full. Result: the number written (`int`).
+- `List()`: all the constants, in table order. Result: `[]Constant`.
+
+### Adjustments of other years
+
+- `CodataYear()`: the year of the main table, 2022. Result: `int`.
+- `Years()`: the years that the library has: 2010, 2014 and 2022. Result: `[]int`.
+- `ValueIn(c, year)`: the value in the adjustment of that year, in the unit of `Unit`. Result: `float64`. Error: `ErrOutOfRange`, argument `year` or `c`.
+- `MeasuredIn(c, year)`: the value with its standard uncertainty in that year. Result: `MeasuredNumber`. Same errors.
+- `IsExactIn(c, year)`: true when the constant is exact in that year. Result: `bool`. Same errors.
+- `ChangeInSigma(c, fromYear, toYear)`: the change of the value, as a count of standard uncertainties of `fromYear`. No unit. Result: `float64`. Errors: `ErrOutOfRange`, argument `from_year` or `to_year`; also `from_year` when the constant is exact in `fromYear`.
 
 ## Functions with no Go twin
 
-Every public function of the Rust crate has a Go function. A Rust function with no twin is listed here as ``- `Name`: reason``; the test `TestCoverageComplete` reads this page. None is listed now.
+Every public function of the Rust crate has a Go function. A Rust function with no twin is listed here as ``- `Name`: reason``. None is listed now.
+
+## Release notes
+
+### 0.1.0
+
+- First release for Go: all the constants of CODATA 2022 with value, uncertainty, unit and exact flag.
+- Lookup by key, symbol, name and search.
+- The adjustments of 2014 and 2010, and `ChangeInSigma`.
+- Errors that carry their kind and the name of the argument.
