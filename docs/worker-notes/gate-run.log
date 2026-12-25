@@ -577,3 +577,81 @@ test_library: 29 checks passed
 replay ok: 6716 checks
 == Go package: gofmt, vet, golangci-lint, build, tests with the race detector
 0 issues.
+ok  	github.com/ricemath/ricemath-constants/go	1.808s
+ok  	github.com/ricemath/ricemath-constants/go/internal/fixture	1.058s
+== Fortran package: fpm build and tests against the C library
+ + mkdir -p build/dependencies
+[  0%]         ricemath_constants.f90
+[ 25%]         ricemath_constants.f90  done.
+[ 25%]        libricemath-constants.a
+[ 50%]        libricemath-constants.a  done.
+[ 50%]                     replay.f90
+[ 75%]                     replay.f90  done.
+[ 75%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+checked 1596 values, 0 failures
+== Perl package: perl -c, perlcritic, podchecker, prove
+perl/lib/Math/RiceMath/Constants/Error.pm syntax OK
+perl/lib/Math/RiceMath/Constants/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Constants/Named.pm syntax OK
+perl/lib/Math/RiceMath/Constants/Named.pm pod syntax OK.
+perl/lib/Math/RiceMath/Constants.pm syntax OK
+perl/lib/Math/RiceMath/Constants.pm pod syntax OK.
+perl/lib/Math/RiceMath/Constants.pm source OK
+perl/lib/Math/RiceMath/Constants/Error.pm source OK
+perl/lib/Math/RiceMath/Constants/Named.pm source OK
+perl/t/02-replay.t source OK
+perl/t/01-coverage.t source OK
+perl/t/00-load.t source OK
+perl/t/03-errors.t source OK
+perl/Makefile.PL source OK
+t/00-load.t ...... ok
+t/01-coverage.t .. ok
+t/02-replay.t .... ok
+t/03-errors.t .... ok
+All tests successful.
+Files=4, Tests=8231,  5 wallclock secs ( 0.94 usr  0.12 sys +  3.15 cusr  0.23 csys =  4.44 CPU)
+Result: PASS
+== Excel XLL add-in: Windows build, exports, registration data, fixtures replay
+   Compiling libm v0.2.16
+   Compiling ricemath-constants v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work)
+   Compiling ricemath-constants-capi v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work/capi)
+   Compiling ricemath-constants-xll v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work/excel-xll)
+    Finished `release` profile [optimized] target(s) in 5.23s
+   Compiling libm v0.2.16
+    Checking ricemath-constants v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work)
+    Checking ricemath-constants-capi v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work/capi)
+    Checking ricemath-constants-xll v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work/excel-xll)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.43s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/debug/build/ricemath-constants-xll/627efcb56d98843c/out/ricemath_constants_xll-627efcb56d98843c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-constants-xll/f6a00e9d40c0f0a8/out/replay-f6a00e9d40c0f0a8)
+
+running 9 tests
+test each_c_function_has_a_worksheet_function_or_a_reason_on_the_page ... ok
+test exports_and_functions_agree ... ok
+test named_fixtures_replay_through_the_registered_functions ... ok
+test registration_data_is_complete_and_inside_the_excel_limits ... ok
+test the_xloper_has_the_size_of_the_excel_structure ... ok
+test rejected_input_gives_the_kind_and_the_argument ... ok
+test earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings ... ok
+test every_constant_equals_the_rust_result_bit_for_bit ... ok
+test the_functions_still_work_after_errors ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+   Doc-tests ricemath_constants_xll
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== MATLAB and Octave package: MEX build, tests under Octave
+octave: X11 DISPLAY environment variable not set
+octave: disabling GUI features
