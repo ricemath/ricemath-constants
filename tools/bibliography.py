@@ -257,22 +257,19 @@ def rustdoc(root: Path, mod: str, works: dict, funcs: dict) -> str:
     owner, res, i = None, [], 0
     # Remove old References sections first.
     cleaned = []
-    skip = False
-    for line in lines:
-        s = line.strip()
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
         if s == "/// # References":
-            skip = True
-            indent = line[: len(line) - len(line.lstrip())]
+            i += 1
+            while i < len(lines) and lines[i].strip().startswith("///") and not lines[i].strip().startswith("/// #"):
+                i += 1
+            ends_in_heading = i < len(lines) and lines[i].strip().startswith("/// #")
+            if not ends_in_heading and cleaned and cleaned[-1].strip() == "///":
+                cleaned.pop()
             continue
-        if skip:
-            if s.startswith("///") and not s.startswith("/// #") and s != "///" or s == "///" and False:
-                continue
-            if s == "///":
-                # a blank doc line ends the section only when a heading or the item follows
-                continue
-            skip = False
-        cleaned.append(line)
-    # A blank `///` that we kept before a removed section may now trail; tidy it.
+        cleaned.append(lines[i])
+        i += 1
     lines = cleaned
     for idx, line in enumerate(lines):
         m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{", line)
@@ -311,8 +308,6 @@ def rustdoc(root: Path, mod: str, works: dict, funcs: dict) -> str:
         if at == j:
             inserts[at] = text
         else:
-            inserts[at] = text + [f"{indent}///"]
-            # `# Examples` is preceded by a blank `///`; the new block follows that blank line.
             inserts[at] = text[1:] + [f"{indent}///"]
     out = []
     for idx, line in enumerate(lines):

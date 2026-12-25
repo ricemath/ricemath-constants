@@ -1,0 +1,312 @@
+["value"]
+kind = "constants"
+method = "docs/methods/lib.md#value"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Reads one field of the stored table row of the 2022 adjustment; no calculation."
+
+["uncertainty"]
+kind = "constants"
+method = "docs/methods/lib.md#uncertainty"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Reads one field of the stored table row of the 2022 adjustment; no calculation."
+
+["unit"]
+kind = "constants"
+method = "docs/methods/lib.md#unit"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Reads one field of the stored table row of the 2022 adjustment; no calculation."
+
+["is_exact"]
+kind = "constants"
+method = "docs/methods/lib.md#is_exact"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Reads one field of the stored table row of the 2022 adjustment; no calculation."
+
+["name"]
+kind = "constants"
+method = "docs/methods/lib.md#name"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Reads one field of the stored table row of the 2022 adjustment; no calculation."
+
+["measured"]
+kind = "constants"
+method = "docs/methods/lib.md#measured"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Builds a Measured number from the table row; Measured::exact when the row is exact."
+
+["relative_uncertainty"]
+kind = "derived"
+method = "docs/methods/lib.md#relative_uncertainty"
+note = "The ratio of two table fields; the section states the equation."
+
+["key"]
+kind = "definition"
+method = "docs/methods/lib.md#key"
+note = "The key is the identifier of this library (spec/constants.tsv), not a published name."
+
+["find"]
+kind = "definition"
+method = "docs/methods/lookup.md#find"
+note = "Lookup rules are defined by this library; the section states each step."
+
+["from_key"]
+kind = "definition"
+method = "docs/methods/lookup.md#from_key"
+note = "Lookup rules are defined by this library; the section states each step."
+
+["search"]
+kind = "definition"
+method = "docs/methods/lookup.md#search"
+note = "Lookup rules are defined by this library; the section states each step."
+
+["list"]
+kind = "definition"
+method = "docs/methods/lookup.md#list"
+note = "Lookup rules are defined by this library; the section states each step."
+
+["codata_year"]
+kind = "constants"
+method = "docs/methods/lookup.md#codata_year"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+
+["years"]
+kind = "definition"
+method = "docs/methods/years.md#years"
+note = "The list of the adjustments that the library holds."
+
+["value_in"]
+kind = "constants"
+method = "docs/methods/years.md#value_in"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}, {work = "mohr2015", locator = "Table II", read = "direct", role = "constants"}, {work = "mohr2012", locator = "Table XLI", read = "direct", role = "constants"}]
+note = "Values of 2010 and 2014 come from the stored tables; 2022 from the table row."
+
+["measured_in"]
+kind = "constants"
+method = "docs/methods/years.md#measured_in"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}, {work = "mohr2015", locator = "Table II", read = "direct", role = "constants"}, {work = "mohr2012", locator = "Table XLI", read = "direct", role = "constants"}]
+note = "Values of 2010 and 2014 come from the stored tables; 2022 from the table row."
+
+["is_exact_in"]
+kind = "constants"
+method = "docs/methods/years.md#is_exact_in"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}, {work = "mohr2015", locator = "Table II", read = "direct", role = "constants"}, {work = "mohr2012", locator = "Table XLI", read = "direct", role = "constants"}]
+note = "Values of 2010 and 2014 come from the stored tables; 2022 from the table row."
+
+["change_in_sigma"]
+kind = "derived"
+method = "docs/methods/years.md#change_in_sigma"
+note = "Difference of two stored values divided by an uncertainty; the section states the equation."
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev"
+note = "The plain accessors value and std_dev return a stored field."
+
+["speed_of_light"]
+kind = "constants"
+method = "docs/methods/named.md#speed_of_light"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::SpeedOfLight; reads the stored table row."
+
+["speed_of_light_u"]
+kind = "same-as"
+of = "speed_of_light"
+
+["planck"]
+kind = "constants"
+method = "docs/methods/named.md#planck"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::Planck; reads the stored table row."
+
+["planck_u"]
+kind = "same-as"
+of = "planck"
+
+["reduced_planck"]
+kind = "constants"
+method = "docs/methods/named.md#reduced_planck"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::Hbar; reads the stored table row."
+
+["reduced_planck_u"]
+kind = "same-as"
+of = "reduced_planck"
+
+["elementary_charge"]
+kind = "constants"
+method = "docs/methods/named.md#elementary_charge"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::ElementaryCharge; reads the stored table row."
+
+["elementary_charge_u"]
+kind = "same-as"
+of = "elementary_charge"
+
+["boltzmann"]
+kind = "constants"
+method = "docs/methods/named.md#boltzmann"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::BoltzmannConstant; reads the stored table row."
+
+["boltzmann_u"]
+kind = "same-as"
+of = "boltzmann"
+
+["avogadro"]
+kind = "constants"
+method = "docs/methods/named.md#avogadro"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::AvogadroConstant; reads the stored table row."
+
+["avogadro_u"]
+kind = "same-as"
+of = "avogadro"
+
+["gas_constant"]
+kind = "constants"
+method = "docs/methods/named.md#gas_constant"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::MolarGasConstant; reads the stored table row."
+
+["gas_constant_u"]
+kind = "same-as"
+of = "gas_constant"
+
+["gravitation"]
+kind = "constants"
+method = "docs/methods/named.md#gravitation"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::NewtonianGravitation; reads the stored table row."
+
+["gravitation_u"]
+kind = "same-as"
+of = "gravitation"
+
+["electron_mass"]
+kind = "constants"
+method = "docs/methods/named.md#electron_mass"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::ElectronMass; reads the stored table row."
+
+["electron_mass_u"]
+kind = "same-as"
+of = "electron_mass"
+
+["proton_mass"]
+kind = "constants"
+method = "docs/methods/named.md#proton_mass"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::ProtonMass; reads the stored table row."
+
+["proton_mass_u"]
+kind = "same-as"
+of = "proton_mass"
+
+["neutron_mass"]
+kind = "constants"
+method = "docs/methods/named.md#neutron_mass"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::NeutronMass; reads the stored table row."
+
+["neutron_mass_u"]
+kind = "same-as"
+of = "neutron_mass"
+
+["atomic_mass_constant"]
+kind = "constants"
+method = "docs/methods/named.md#atomic_mass_constant"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::AtomicMassConstant; reads the stored table row."
+
+["atomic_mass_constant_u"]
+kind = "same-as"
+of = "atomic_mass_constant"
+
+["fine_structure"]
+kind = "constants"
+method = "docs/methods/named.md#fine_structure"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::FineStructureConstant; reads the stored table row."
+
+["fine_structure_u"]
+kind = "same-as"
+of = "fine_structure"
+
+["vacuum_permittivity"]
+kind = "constants"
+method = "docs/methods/named.md#vacuum_permittivity"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::Epsilon0; reads the stored table row."
+
+["vacuum_permittivity_u"]
+kind = "same-as"
+of = "vacuum_permittivity"
+
+["vacuum_permeability"]
+kind = "constants"
+method = "docs/methods/named.md#vacuum_permeability"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::Mu0; reads the stored table row."
+
+["vacuum_permeability_u"]
+kind = "same-as"
+of = "vacuum_permeability"
+
+["stefan_boltzmann"]
+kind = "constants"
+method = "docs/methods/named.md#stefan_boltzmann"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::StefanBoltzmannConstant; reads the stored table row."
+
+["stefan_boltzmann_u"]
+kind = "same-as"
+of = "stefan_boltzmann"
+
+["rydberg"]
+kind = "constants"
+method = "docs/methods/named.md#rydberg"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::RydbergConstant; reads the stored table row."
+
+["rydberg_u"]
+kind = "same-as"
+of = "rydberg"
+
+["bohr_radius"]
+kind = "constants"
+method = "docs/methods/named.md#bohr_radius"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::BohrRadius; reads the stored table row."
+
+["bohr_radius_u"]
+kind = "same-as"
+of = "bohr_radius"
+
+["bohr_magneton"]
+kind = "constants"
+method = "docs/methods/named.md#bohr_magneton"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::BohrMagneton; reads the stored table row."
+
+["bohr_magneton_u"]
+kind = "same-as"
+of = "bohr_magneton"
+
+["faraday"]
+kind = "constants"
+method = "docs/methods/named.md#faraday"
+refs = [{work = "mohr2024", locator = "Table XXXIII", read = "direct", role = "constants"}]
+note = "Constant::FaradayConstant; reads the stored table row."
+
+["faraday_u"]
+kind = "same-as"
+of = "faraday"
+
