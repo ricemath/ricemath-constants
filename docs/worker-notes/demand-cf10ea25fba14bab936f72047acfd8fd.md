@@ -1,2 +1,0 @@
-Plan: verify AGENTS.md has no conflict markers, run tools/gate.sh, fix failures (cargo now on PATH).
-- 2026-12-25T09:54:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, cobol/README.md, cobol/copy/RMDETAIL.cpy, cobol/copy/RMKEYS.cpy, cobol/copy/RMNAMED.cpy, cobol/copy/RMSTATUS.cpy, cobol/example/example.cob, cobol/example/example.expected, cobol/tests/replay.cob, csharp/Directory.Build.props, csharp/README.md, csharp/src/Codata.cs.
