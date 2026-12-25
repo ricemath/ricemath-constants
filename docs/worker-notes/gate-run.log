@@ -327,3 +327,244 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == microcontroller: the library builds without the standard library
    Compiling libm v0.2.16
+   Compiling ricemath-constants v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work)
+warning: unused dependency `libm`
+  --> Cargo.toml:26:1
+   |
+26 | libm = { version = "0.2", default-features = false }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `libm`
+warning: `ricemath-constants` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s
+== ARM64: the tests of the library under the emulator
+   Compiling libm v0.2.16
+   Compiling ricemath-constants v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work)
+warning: unused dependency `libm`
+  --> Cargo.toml:26:1
+   |
+26 | libm = { version = "0.2", default-features = false }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `libm`
+warning: `ricemath-constants` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.71s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/70e0fc18c1654127/out/ricemath_constants-70e0fc18c1654127)
+
+running 1 test
+test lookup::tests::a_symbol_with_two_meanings_names_both_keys ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/ada_package.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/696fd88b2379fdc4/out/ada_package-696fd88b2379fdc4)
+
+running 6 tests
+test manifest_and_no_c_code ... ok
+test model_epsilon_only ... ok
+test each_rust_function_has_an_ada_function ... ok
+test size_limits_hold ... ok
+test generator_output_is_stable ... ok
+test ada_package_builds_clean_and_passes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+     Running tests/ada_page.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/7d65d195e7a3f4d1/out/ada_page-7d65d195e7a3f4d1)
+
+running 5 tests
+test page_has_all_sections ... ok
+test page_is_for_users_only ... ok
+test every_function_is_described ... ok
+test example_output_is_real ... ok
+test error_reading_matches_the_library ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/ada_replay.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/330ad384154b0f5b/out/ada_replay-330ad384154b0f5b)
+
+running 4 tests
+test gate_runs_the_ada_step_before_the_last_line ... ok
+test missing_tool_stops_the_step_and_names_it ... ok
+test every_public_function_is_covered ... ok
+test missing_function_fails_the_test_and_names_it ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/codata_relations.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/1f83be0b5de6f15f/out/codata_relations-1f83be0b5de6f15f)
+
+running 4 tests
+test exact_constants_that_a_formula_gives_agree_with_the_oracle ... ok
+test hbar_is_h_over_two_pi_and_r_is_na_k ... ok
+test constants_that_a_formula_gives_differ_by_less_than_the_standard_uncertainty ... ok
+test the_defining_constants_are_exact ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/codata_table.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/083f4c3f80509898/out/codata_table-083f4c3f80509898)
+
+running 5 tests
+test measured_new_refuses_a_bad_std_dev ... ok
+test relative_uncertainty_is_the_quotient ... ok
+test every_constant_has_a_finite_row ... ok
+test keys_are_unique_snake_case ... ok
+test messages_name_the_input ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/earlier_years.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/0c715402156392c9/out/earlier_years-0c715402156392c9)
+
+running 8 tests
+test a_year_that_the_library_does_not_have_names_the_argument ... ok
+test a_constant_that_a_year_does_not_have_names_the_argument ... ok
+test the_years_are_listed_and_2018_is_not ... ok
+test change_in_sigma_of_an_exact_earlier_value_names_from_year ... ok
+test planck_and_boltzmann_are_not_exact_in_2014_and_exact_in_2022 ... ok
+test change_in_sigma_agrees_with_the_oracle ... ok
+test every_value_is_finite_and_no_call_panics ... ok
+test values_and_uncertainties_agree_with_the_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/examples_pages.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/465153f9ded8ccbd/out/examples_pages-465153f9ded8ccbd)
+
+running 3 tests
+test example_two_agrees_with_the_page ... ok
+test example_one_agrees_with_the_page ... ok
+test example_three_agrees_with_the_page ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/guide_uncertainty.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/fb075afa857813db/out/guide_uncertainty-fb075afa857813db)
+
+running 6 tests
+test exact_list_is_true ... ok
+test bad_correlation ... ok
+test plain_call ... ok
+test exact_flags ... ok
+test side_by_side ... ok
+test warning_and_unavailable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/named_constants.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/e9b8f19816927795/out/named_constants-e9b8f19816927795)
+
+running 7 tests
+test list_and_year ... ok
+test named_functions_are_const ... ok
+test find_orders_key_symbol_name_and_ignores_case ... ok
+test find_error_names_the_text ... ok
+test named_functions_agree_with_the_oracle ... ok
+test no_alias_is_ambiguous_and_every_alias_resolves ... ok
+test search_fills_the_slice_and_counts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/no_absolute_links.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/58dcbe8e331689bf/out/no_absolute_links-58dcbe8e331689bf)
+
+running 1 test
+test no_committed_link_has_an_absolute_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/pages_functions.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/f2c4e22c65217381/out/pages_functions-f2c4e22c65217381)
+
+running 1 test
+test each_public_function_is_on_the_page_with_units_range_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/workflows.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-constants/7d396d1952e96b58/out/workflows-7d396d1952e96b58)
+
+running 5 tests
+test files_exist ... ok
+test only_a_tag_publishes_and_callers_do_not_publish ... ok
+test names_are_those_of_this_repository ... ok
+test no_workflow_of_another_repository_and_no_retired_runner ... ok
+test every_action_has_a_full_commit_id ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Doc-tests ricemath_constants
+WARNING: No rustdoc doctest environment variable provided so doctests will be run in the same process
+
+running 60 tests
+test src/lib.rs - is_exact (line 109) ... ok
+test src/lib.rs - key (line 159) ... ok
+test src/lib.rs - (line 7) ... ok
+test src/lib.rs - measured (line 124) ... ok
+test src/lib.rs - name (line 145) ... ok
+test src/lib.rs - uncertainty (line 60) ... ok
+test src/lib.rs - unit (line 95) ... ok
+test src/lib.rs - relative_uncertainty (line 75) ... ok
+test src/lib.rs - value (line 46) ... ok
+test src/lookup.rs - lookup::codata_year (line 209) ... ok
+test src/lookup.rs - lookup::from_key (line 139) ... ok
+test src/lookup.rs - lookup::list (line 196) ... ok
+test src/named.rs - named::atomic_mass_constant (line 319) ... ok
+test src/named.rs - named::atomic_mass_constant_u (line 333) ... ok
+test src/named.rs - named::bohr_radius (line 487) ... ok
+test src/named.rs - named::avogadro (line 151) ... ok
+test src/lookup.rs - lookup::find (line 121) ... ok
+test src/named.rs - named::bohr_magneton_u (line 529) ... ok
+test src/named.rs - named::bohr_magneton (line 515) ... ok
+test src/named.rs - named::avogadro_u (line 165) ... ok
+test src/named.rs - named::bohr_radius_u (line 501) ... ok
+test src/named.rs - named::boltzmann_u (line 137) ... ok
+test src/named.rs - named::electron_mass (line 235) ... ok
+test src/named.rs - named::boltzmann (line 123) ... ok
+test src/named.rs - named::electron_mass_u (line 249) ... ok
+test src/named.rs - named::elementary_charge_u (line 109) ... ok
+test src/named.rs - named::elementary_charge (line 95) ... ok
+test src/named.rs - named::faraday (line 543) ... ok
+test src/named.rs - named::faraday_u (line 557) ... ok
+test src/named.rs - named::fine_structure (line 347) ... ok
+test src/named.rs - named::fine_structure_u (line 361) ... ok
+test src/named.rs - named::gas_constant (line 179) ... ok
+test src/named.rs - named::gas_constant_u (line 193) ... ok
+test src/named.rs - named::gravitation (line 207) ... ok
+test src/named.rs - named::gravitation_u (line 221) ... ok
+test src/named.rs - named::neutron_mass (line 291) ... ok
+test src/named.rs - named::planck (line 39) ... ok
+test src/named.rs - named::neutron_mass_u (line 305) ... ok
+test src/named.rs - named::planck_u (line 53) ... ok
+test src/named.rs - named::proton_mass (line 263) ... ok
+test src/named.rs - named::proton_mass_u (line 277) ... ok
+test src/named.rs - named::reduced_planck (line 67) ... ok
+test src/named.rs - named::reduced_planck_u (line 81) ... ok
+test src/named.rs - named::rydberg (line 459) ... ok
+test src/named.rs - named::speed_of_light (line 11) ... ok
+test src/named.rs - named::rydberg_u (line 473) ... ok
+test src/named.rs - named::speed_of_light_u (line 25) ... ok
+test src/named.rs - named::stefan_boltzmann (line 431) ... ok
+test src/named.rs - named::stefan_boltzmann_u (line 445) ... ok
+test src/lookup.rs - lookup::search (line 158) ... ok
+test src/named.rs - named::vacuum_permeability (line 403) ... ok
+test src/named.rs - named::vacuum_permittivity (line 375) ... ok
+test src/named.rs - named::vacuum_permeability_u (line 417) ... ok
+test src/named.rs - named::vacuum_permittivity_u (line 389) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::new (line 22) ... ok
+test src/years.rs - years::is_exact_in (line 104) ... ok
+test src/years.rs - years::measured_in (line 82) ... ok
+test src/years.rs - years::change_in_sigma (line 124) ... ok
+test src/years.rs - years::value_in (line 65) ... ok
+test src/years.rs - years::years (line 19) ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+all doctests ran in 1.35s; merged doctests compilation took 1.00s
+== C library: smoke test and the example of docs/c-api.md
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+smoke: ok
+== WebAssembly package: build, JavaScript types, fixtures under Node
+   Compiling libm v0.2.16
+   Compiling ricemath-constants v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work)
+   Compiling ricemath-constants-wasm v0.1.0 (/data2/skybuild-keeper-runs/run-170609-47c032329f984019a1463c366a260261/demand-2085b92382b34f44bdcf6b04e7cc7380-20261225-130026/work/wasm)
+    Finished `release` profile [optimized] target(s) in 3.78s
+replay ok: 8008 checks, 960 year rows
+== Excel add-in: generated files, strict TypeScript, eslint, fixtures under Node
+excel replay ok: 4857 checks
+excel coverage ok: 58 functions
+== Python package: ruff, mypy, fixtures, 4 threads
+All checks passed!
+......
