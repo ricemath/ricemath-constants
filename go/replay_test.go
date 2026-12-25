@@ -21,6 +21,9 @@ func TestRelationsMatchOracle(t *testing.T) {
 	}
 	seen := 0
 	for _, r := range rows {
+		if r["kind"] == "derived" {
+			continue // a derived relation is computed from the table, not stored in it
+		}
 		k, err := c.FromKey(r["key"])
 		if err != nil {
 			continue // a derived quantity that is not a table constant
