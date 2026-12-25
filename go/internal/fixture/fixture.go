@@ -3,6 +3,7 @@ package fixture
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 	"strings"
 )
@@ -15,14 +16,19 @@ func Rows(path string) ([]map[string]string, error) {
 	}
 	defer f.Close()
 	var head []string
+	line := 0
 	var out []map[string]string
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	for sc.Scan() {
+		line++
 		cols := strings.Split(sc.Text(), "\t")
 		if head == nil {
 			head = cols
 			continue
+		}
+		if len(cols) != len(head) {
+			return nil, fmt.Errorf("fixture %s line %d: %d columns, want %d", path, line, len(cols), len(head))
 		}
 		row := map[string]string{}
 		for i, h := range head {
@@ -32,5 +38,11 @@ func Rows(path string) ([]map[string]string, error) {
 		}
 		out = append(out, row)
 	}
-	return out, sc.Err()
+	if err := sc.Err(); err != nil {
+		return nil, fmt.Errorf("fixture %s: %w", path, err)
+	}
+	if head == nil {
+		return nil, fmt.Errorf("fixture %s: no header line", path)
+	}
+	return out, nil
 }
