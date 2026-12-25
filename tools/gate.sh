@@ -15,6 +15,7 @@ python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go.py --check
+python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_cobol.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
@@ -100,6 +101,15 @@ sh tools/ada_gate.sh
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== MATLAB and Octave package: MEX build, tests under Octave"
+command -v octave >/dev/null 2>&1 || { echo "octave is not installed"; exit 1; }
+command -v mkoctfile >/dev/null 2>&1 || { echo "mkoctfile is not installed"; exit 1; }
+MAT_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$MAT_DIR/rust_results.tsv"
+octave --no-gui --norc --eval "addpath('$PWD/matlab'); build('$PWD/$CAPI_LIB', '$MAT_DIR')" >/dev/null
+RICEMATH_ROOT="$PWD" RUST_RESULTS="$MAT_DIR/rust_results.tsv" \
+    octave --no-gui --norc --eval "addpath('$MAT_DIR'); addpath('$PWD/matlab'); run('$PWD/matlab/tests/test_constants.m')"
+rm -rf "$MAT_DIR"
 echo "== COBOL binding: GnuCOBOL 3 or later, fixtures replayed through the C library"
 command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
 COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
