@@ -209,6 +209,8 @@ internal static class Program
         Rejected(() => Codata.Value(100000), "c", "value(100000)");
         Check(Throws(() => Codata.Value(uint.MaxValue))?.Kind == ErrorKind.InvalidInput, "kind InvalidInput");
         Rejected(() => Codata.ValueIn(0, 2018), "year", "value_in 2018");
+        Check(Throws(() => Codata.ValueIn(0, 2018))?.Reason == "the library has no adjustment of this year, see `years()`", "reason text of the README");
+        Check(Codata.Measured(Codata.FromKey("electron_mass")).Value.ToString("E10", System.Globalization.CultureInfo.InvariantCulture) == "9.1093837139E-031", "README example");
         Rejected(() => Codata.ValueIn(0, 65000), "year", "value_in 65000");
         Rejected(() => Codata.ChangeInSigma(0, 2022, 2014), "from_year", "sigma from");
         Rejected(() => Codata.ChangeInSigma(0, 2014, 2018), "to_year", "sigma to");
