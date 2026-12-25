@@ -1,0 +1,13 @@
+{
+  "name": "@ricemath/constants-excel",
+  "version": "0.1.0",
+  "description": "Physical constants of the CODATA adjustments as Excel functions (Office.js).",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "node test/replay.ts"
+  }
+}
