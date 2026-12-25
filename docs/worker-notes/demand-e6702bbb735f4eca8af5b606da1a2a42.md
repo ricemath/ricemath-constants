@@ -1,1 +1,2 @@
 Resolve PROVENANCE conflict (keep both). Then extract 2014/2010 tables from PDFs via extract_codata.py, add year API.
+- 2026-12-25T05:34:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/expansion/codata-2022.md, docs/pages/functions.md, docs/sources/arxiv-2409.03787.pdf, docs/worker-notes/demand-e6702bbb735f4eca8af5b606da1a2a42.md, spec/aliases.tsv, spec/constants.tsv, spec/functions/atomic_mass_constant.yaml, spec/functions/avogadro.yaml.
