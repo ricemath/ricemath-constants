@@ -13,7 +13,7 @@ from pathlib import Path
 
 MINUS = "−"
 NUM = (r"[−\d][\d ]*(?:\.[\d ]*\d)?(?:\(\d+\))?(?: \. \. \.)?"
-       r"(?: × 10[−\d]\d*)?")
+       r"(?: × 10[−\d]*)?")
 CELL = re.compile(r"^(" + NUM + r")(?: (Hz|J|eV|m|\[m−1\]a))?$")
 
 # anchor|key|name ; an empty anchor means the next value row. A fourth field is a unit override.
@@ -254,7 +254,7 @@ def parse_row(line):
     """Return (mantissa digits, paren, truncated, exponent, unit, ur) or None."""
     cells = [c.strip() for c in re.split(r" {2,}", line.strip()) if c.strip()]
     for i, cell in enumerate(cells):
-        m = CELL.match(cell)
+        m = CELL.match(cell) if i >= 1 else None
         if not m:
             continue
         rest = cells[i + 1:]
@@ -310,10 +310,11 @@ def main():
             continue
         cell, unit, ur = parse_row(lines[found])
         if cell.endswith(" \u00d7 10"):
-            above = lines[found - 1].strip()
-            if not re.fullmatch(r"[\u2212]\d+", above):
+            above = [lines[found - k].strip() for k in (1, 2, 3)]
+            above = [a for a in above if re.fullmatch("[\u2212]\\d+", a)]
+            if len(above) != 1:
                 sys.exit(f"{key}: exponent not readable")
-            cell += above
+            cell += above[0]
         mant, paren, trunc, exp = decode(cell)
         unit = override or norm_unit(unit)
         value = mant + ("e%d" % exp if exp or True else "")
