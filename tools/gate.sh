@@ -102,6 +102,11 @@ sh tools/ada_gate.sh
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== Fortran package: fpm build and tests against the C library"
+command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 1; }
+command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
+FORTRAN_LIB_DIR="$PWD/target/debug"
+(cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
 echo "== Perl package: perl -c, perlcritic, podchecker, prove"
 for tool in perl perlcritic podchecker prove; do
     command -v "$tool" >/dev/null 2>&1 || { echo "$tool is not installed"; exit 1; }
