@@ -2,7 +2,6 @@
 # All checks are offline. Run from any directory.
 set -eu
 cd "$(dirname "$0")/.."
-PATH="$HOME/.local/rlang/bin:$PATH"
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
@@ -131,8 +130,6 @@ command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not ins
 COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
 test "${COBC_MAJOR:-0}" -ge 3 || { echo "cobc is older than GnuCOBOL 3"; exit 1; }
 COBOL_DIR=$(mktemp -d)
-# The rlang compiler on PATH has no gmp.h; cobc needs the system C compiler.
-if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then export COB_CC=/usr/bin/gcc; fi
 cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/replay" cobol/tests/replay.cob \
     target/debug/libricemath_constants_capi.a -lpthread -ldl -lm
 "$COBOL_DIR/replay" tests/data
