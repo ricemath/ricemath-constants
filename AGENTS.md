@@ -32,3 +32,4 @@ README.md is for users of the library: plain words, examples that run, nothing a
 The folder python/ is the Python package; its tests are `unittest` files that tools/gate.sh runs with the library from the C build.
 The folder go/ is the Go package; tools/gen_go.py writes go/table.go and go/named.go, and tools/gate.sh runs go test -race.
 The folder perl/ is the Perl distribution Math-RiceMath-Constants (FFI::Platypus over the C library); tools/gen_perl.py writes perl/lib/Math/RiceMath/Constants/Named.pm and perl/README.md, and tools/gate.sh runs perl -c, perlcritic, podchecker and prove.
+The folder csharp/ is the C# package `RiceMath.Constants` (`LibraryImport` over the C library); its tests are a console program that tools/gate.sh runs with `dotnet`.
