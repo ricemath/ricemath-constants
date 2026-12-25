@@ -18,3 +18,6 @@ The exact values that the document prints with three dots (`form` is `truncated`
 `tools/gen_table.py` from the defining integers; the generator stops when the digits of the document are not the
 leading digits of the computed value. The digits in the tsv file are the digits of the document.
 The functions of later tasks (search, named getters, earlier adjustments) are in PLAN.md.
+
+The 2014 and 2010 tables (`spec/constants_2014.tsv`, `spec/constants_2010.tsv`) have 162 rows each, all with a key of the
+2022 table. The rows of the 2022 table that the older adjustments do not have give `Error::OutOfRange` that names `c`.

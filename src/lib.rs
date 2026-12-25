@@ -15,8 +15,11 @@
 mod error;
 mod lookup;
 mod named;
+mod table_2010;
+mod table_2014;
 mod table_2022;
 mod uncertain;
+mod years;
 
 pub use error::Error;
 pub use lookup::{LookupError, codata_year, find, from_key, list, search};
@@ -26,6 +29,7 @@ pub use uncertain::{
     Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind,
 };
+pub use years::{change_in_sigma, is_exact_in, measured_in, value_in, years};
 
 use table_2022::{Entry, TABLE};
 

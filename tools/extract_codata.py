@@ -370,4 +370,5 @@ def main():
     print(len(out), "rows;", len(skipped), "not found")
 
 
-main()
+if __name__ == "__main__":
+    main()

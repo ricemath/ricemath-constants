@@ -1,0 +1,9 @@
+name: change_in_sigma
+signature: pub fn change_in_sigma(c: Constant, from_year: u16, to_year: u16) -> Result<f64, Error>
+summary: The change of a constant between two adjustments, divided by the uncertainty of the earlier value.
+units: none; the result counts standard uncertainties of from_year
+valid_range: both years are in `years()`; the constant is in both adjustments; it is not exact in from_year
+errors: Error::OutOfRange names `from_year`, `to_year` or `c`; no input makes the function panic
+forms: plain call only; the inputs are a constant and years, not a real number, so there is no `_u`, `_propagate` or `_with` form
+example: change_in_sigma(Constant::Planck, 2010, 2014) is finite
+test: tests/earlier_years.rs and the doc test of the function

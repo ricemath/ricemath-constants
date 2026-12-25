@@ -7,3 +7,5 @@
 - The types and the CODATA 2022 table: `Constant`, `value`, `uncertainty`, `relative_uncertainty`, `unit`, `is_exact`, `measured`, `name`, `key`.
 
 - Lookup and named constants: `find`, `from_key`, `search`, `list`, `codata_year`, `LookupError`, `spec/aliases.tsv`, and 20 named functions with their `_u` forms.
+
+- Earlier adjustments: `value_in`, `measured_in`, `is_exact_in`, `years`, `change_in_sigma` for CODATA 2010, 2014 and 2022; `spec/constants_2014.tsv`, `spec/constants_2010.tsv`. The 2018 adjustment is not in the library.
