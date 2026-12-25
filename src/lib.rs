@@ -45,7 +45,7 @@ fn entry(c: Constant) -> &'static Entry {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lib.md#value.
+/// Method: `docs/methods/lib.md#value`.
 ///
 /// # Examples
 /// ```
@@ -64,7 +64,7 @@ pub fn value(c: Constant) -> f64 {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lib.md#uncertainty.
+/// Method: `docs/methods/lib.md#uncertainty`.
 ///
 /// # Examples
 /// ```
@@ -84,7 +84,7 @@ pub fn uncertainty(c: Constant) -> f64 {
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/lib.md#relative_uncertainty.
+/// Method: `docs/methods/lib.md#relative_uncertainty`.
 ///
 /// # Examples
 /// ```
@@ -109,7 +109,7 @@ pub fn relative_uncertainty(c: Constant) -> f64 {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lib.md#unit.
+/// Method: `docs/methods/lib.md#unit`.
 ///
 /// # Examples
 /// ```
@@ -128,7 +128,7 @@ pub fn unit(c: Constant) -> &'static str {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lib.md#is_exact.
+/// Method: `docs/methods/lib.md#is_exact`.
 ///
 /// # Examples
 /// ```
@@ -148,7 +148,7 @@ pub fn is_exact(c: Constant) -> bool {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lib.md#measured.
+/// Method: `docs/methods/lib.md#measured`.
 ///
 /// # Examples
 /// ```
@@ -174,7 +174,7 @@ pub fn measured(c: Constant) -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lib.md#name.
+/// Method: `docs/methods/lib.md#name`.
 ///
 /// # Examples
 /// ```
@@ -193,7 +193,7 @@ pub fn name(c: Constant) -> &'static str {
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/lib.md#key.
+/// Method: `docs/methods/lib.md#key`.
 ///
 /// # Examples
 /// ```

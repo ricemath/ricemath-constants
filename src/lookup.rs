@@ -120,7 +120,7 @@ pub(crate) fn find_in<'a>(table: &'static str, text: &'a str) -> Result<Constant
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/lookup.md#find.
+/// Method: `docs/methods/lookup.md#find`.
 ///
 /// # Examples
 /// ```
@@ -143,7 +143,7 @@ pub fn find(text: &str) -> Result<Constant, LookupError<'_>> {
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/lookup.md#from_key.
+/// Method: `docs/methods/lookup.md#from_key`.
 ///
 /// # Examples
 /// ```
@@ -167,7 +167,7 @@ pub fn from_key(key_text: &str) -> Result<Constant, LookupError<'_>> {
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/lookup.md#search.
+/// Method: `docs/methods/lookup.md#search`.
 ///
 /// # Examples
 /// ```
@@ -210,7 +210,7 @@ fn has_alias(c: Constant, text: &str) -> bool {
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/lookup.md#list.
+/// Method: `docs/methods/lookup.md#list`.
 ///
 /// # Examples
 /// ```
@@ -228,7 +228,7 @@ pub fn list() -> impl Iterator<Item = Constant> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/lookup.md#codata_year.
+/// Method: `docs/methods/lookup.md#codata_year`.
 ///
 /// # Examples
 /// ```

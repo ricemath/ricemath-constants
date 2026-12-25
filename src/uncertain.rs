@@ -21,7 +21,7 @@ impl Measured<f64> {
     /// # References
     ///
     /// Defined by this library (definition); see the method section.
-    /// Method: docs/methods/uncertain.md#measurednew.
+    /// Method: `docs/methods/uncertain.md#measurednew`.
     ///
     /// # Examples
     /// ```
@@ -42,7 +42,7 @@ impl Measured<f64> {
     /// # References
     ///
     /// Defined by this library (definition); see the method section.
-    /// Method: docs/methods/uncertain.md#measuredexact.
+    /// Method: `docs/methods/uncertain.md#measuredexact`.
     #[must_use]
     pub const fn exact(value: f64) -> Self {
         Self {
@@ -56,7 +56,7 @@ impl Measured<f64> {
     /// # References
     ///
     /// Defined by this library (definition); see the method section.
-    /// Method: docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev.
+    /// Method: `docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev`.
     #[must_use]
     pub const fn value(&self) -> f64 {
         self.value
@@ -67,7 +67,7 @@ impl Measured<f64> {
     /// # References
     ///
     /// Defined by this library (definition); see the method section.
-    /// Method: docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev.
+    /// Method: `docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev`.
     #[must_use]
     pub const fn std_dev(&self) -> f64 {
         self.std_dev

@@ -10,7 +10,7 @@ use crate::table_2022::{Constant, TABLE};
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#speed_of_light.
+/// Method: `docs/methods/named.md#speed_of_light`.
 ///
 /// # Examples
 /// ```
@@ -47,7 +47,7 @@ pub fn speed_of_light_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#planck.
+/// Method: `docs/methods/named.md#planck`.
 ///
 /// # Examples
 /// ```
@@ -84,7 +84,7 @@ pub fn planck_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#reduced_planck.
+/// Method: `docs/methods/named.md#reduced_planck`.
 ///
 /// # Examples
 /// ```
@@ -121,7 +121,7 @@ pub fn reduced_planck_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#elementary_charge.
+/// Method: `docs/methods/named.md#elementary_charge`.
 ///
 /// # Examples
 /// ```
@@ -158,7 +158,7 @@ pub fn elementary_charge_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#boltzmann.
+/// Method: `docs/methods/named.md#boltzmann`.
 ///
 /// # Examples
 /// ```
@@ -195,7 +195,7 @@ pub fn boltzmann_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#avogadro.
+/// Method: `docs/methods/named.md#avogadro`.
 ///
 /// # Examples
 /// ```
@@ -232,7 +232,7 @@ pub fn avogadro_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#gas_constant.
+/// Method: `docs/methods/named.md#gas_constant`.
 ///
 /// # Examples
 /// ```
@@ -269,7 +269,7 @@ pub fn gas_constant_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#gravitation.
+/// Method: `docs/methods/named.md#gravitation`.
 ///
 /// # Examples
 /// ```
@@ -306,7 +306,7 @@ pub fn gravitation_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#electron_mass.
+/// Method: `docs/methods/named.md#electron_mass`.
 ///
 /// # Examples
 /// ```
@@ -343,7 +343,7 @@ pub fn electron_mass_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#proton_mass.
+/// Method: `docs/methods/named.md#proton_mass`.
 ///
 /// # Examples
 /// ```
@@ -380,7 +380,7 @@ pub fn proton_mass_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#neutron_mass.
+/// Method: `docs/methods/named.md#neutron_mass`.
 ///
 /// # Examples
 /// ```
@@ -417,7 +417,7 @@ pub fn neutron_mass_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#atomic_mass_constant.
+/// Method: `docs/methods/named.md#atomic_mass_constant`.
 ///
 /// # Examples
 /// ```
@@ -454,7 +454,7 @@ pub fn atomic_mass_constant_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#fine_structure.
+/// Method: `docs/methods/named.md#fine_structure`.
 ///
 /// # Examples
 /// ```
@@ -491,7 +491,7 @@ pub fn fine_structure_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#vacuum_permittivity.
+/// Method: `docs/methods/named.md#vacuum_permittivity`.
 ///
 /// # Examples
 /// ```
@@ -528,7 +528,7 @@ pub fn vacuum_permittivity_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#vacuum_permeability.
+/// Method: `docs/methods/named.md#vacuum_permeability`.
 ///
 /// # Examples
 /// ```
@@ -565,7 +565,7 @@ pub fn vacuum_permeability_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#stefan_boltzmann.
+/// Method: `docs/methods/named.md#stefan_boltzmann`.
 ///
 /// # Examples
 /// ```
@@ -602,7 +602,7 @@ pub fn stefan_boltzmann_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#rydberg.
+/// Method: `docs/methods/named.md#rydberg`.
 ///
 /// # Examples
 /// ```
@@ -639,7 +639,7 @@ pub fn rydberg_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#bohr_radius.
+/// Method: `docs/methods/named.md#bohr_radius`.
 ///
 /// # Examples
 /// ```
@@ -676,7 +676,7 @@ pub fn bohr_radius_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#bohr_magneton.
+/// Method: `docs/methods/named.md#bohr_magneton`.
 ///
 /// # Examples
 /// ```
@@ -713,7 +713,7 @@ pub fn bohr_magneton_u() -> Measured<f64> {
 /// # References
 ///
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
-/// Method: docs/methods/named.md#faraday.
+/// Method: `docs/methods/named.md#faraday`.
 ///
 /// # Examples
 /// ```

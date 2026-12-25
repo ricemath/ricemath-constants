@@ -18,7 +18,7 @@ const YEARS: [u16; 3] = [2010, 2014, 2022];
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/years.md#years.
+/// Method: `docs/methods/years.md#years`.
 ///
 /// # Examples
 /// ```
@@ -71,7 +71,7 @@ fn row(c: Constant, year: u16, input: &'static str) -> Result<(f64, f64), Error>
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
 /// Mohr et al. (2015), CODATA Recommended Values of the Fundamental Physical Constants: 2014, Table II (constants; read directly).
 /// Mohr et al. (2012), CODATA Recommended Values of the Fundamental Physical Constants: 2010, Table XLI (constants; read directly).
-/// Method: docs/methods/years.md#value_in.
+/// Method: `docs/methods/years.md#value_in`.
 ///
 /// # Examples
 /// ```
@@ -95,7 +95,7 @@ pub fn value_in(c: Constant, year: u16) -> Result<f64, Error> {
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
 /// Mohr et al. (2015), CODATA Recommended Values of the Fundamental Physical Constants: 2014, Table II (constants; read directly).
 /// Mohr et al. (2012), CODATA Recommended Values of the Fundamental Physical Constants: 2010, Table XLI (constants; read directly).
-/// Method: docs/methods/years.md#measured_in.
+/// Method: `docs/methods/years.md#measured_in`.
 ///
 /// # Examples
 /// ```
@@ -124,7 +124,7 @@ pub fn measured_in(c: Constant, year: u16) -> Result<Measured<f64>, Error> {
 /// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
 /// Mohr et al. (2015), CODATA Recommended Values of the Fundamental Physical Constants: 2014, Table II (constants; read directly).
 /// Mohr et al. (2012), CODATA Recommended Values of the Fundamental Physical Constants: 2010, Table XLI (constants; read directly).
-/// Method: docs/methods/years.md#is_exact_in.
+/// Method: `docs/methods/years.md#is_exact_in`.
 ///
 /// # Examples
 /// ```
@@ -149,7 +149,7 @@ pub fn is_exact_in(c: Constant, year: u16) -> Result<bool, Error> {
 /// # References
 ///
 /// Defined by this library (definition); see the method section.
-/// Method: docs/methods/years.md#change_in_sigma.
+/// Method: `docs/methods/years.md#change_in_sigma`.
 ///
 /// # Examples
 /// ```
