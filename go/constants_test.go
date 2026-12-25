@@ -140,7 +140,9 @@ func TestEarlierYearsMatchOracle(t *testing.T) {
 			}
 			continue
 		}
-		if math.Abs(got-want) > 1e-9*math.Max(1, math.Abs(want)) {
+		// Each f64 has a relative error below 1.2e-16; the difference is divided by the uncertainty.
+		m0 := must(t, pair(c.MeasuredIn(k, from)))
+		if math.Abs(got-want) > 3e-16*math.Abs(m0.Value)/m0.StdDev+1e-12*math.Abs(want) {
 			t.Errorf("sigma %s %d->%d: got %v, want %v", r["key"], from, year, got, want)
 		}
 	}
