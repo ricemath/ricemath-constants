@@ -7,9 +7,8 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Interfaces;
-with Unchecked_Conversion;
+with Ada.Unchecked_Conversion;
 with Ricemath_Constants;       use Ricemath_Constants;
-with Ricemath_Constants_Table;
 
 procedure Replay is
 
@@ -47,7 +46,7 @@ procedure Replay is
       return (if Count = N then Line (First .. Line'Last) else "");
    end Field;
 
-   function To_Real is new Unchecked_Conversion (Interfaces.Unsigned_64, Real);
+   function To_Real is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Real);
 
    function From_Bits (Hex : String) return Real is
       use type Interfaces.Unsigned_64;
