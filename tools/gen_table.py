@@ -107,7 +107,11 @@ def build():
     for r in rows:
         out.append(f"    /// {r['name']}.")
         out.append(f"    {camel(r['key'])},")
-    out += ["}", "",
+    out += ["}", "", "impl Constant {",
+            "    /// Every constant, in the order of the table.",
+            f"    pub const ALL: [Constant; {len(rows)}] = ["]
+    out += [f"        Constant::{camel(r['key'])}," for r in rows]
+    out += ["    ];", "}", "",
             "/// One row of the table.", "pub(crate) struct Entry {",
             "    pub(crate) key: &'static str,", "    pub(crate) name: &'static str,",
             "    pub(crate) unit: &'static str,", "    pub(crate) value: f64,",
