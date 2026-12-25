@@ -103,5 +103,16 @@ command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 
 command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
 FORTRAN_LIB_DIR="$PWD/target/debug"
 (cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
+echo "== C# package: build, format, tests with 4 threads"
+command -v dotnet >/dev/null 2>&1 || { echo "dotnet is not installed"; exit 1; }
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+CS_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$CS_DIR/rust_results.tsv"
+dotnet build csharp/tests -p:RestoreSources= -nologo -v q
+dotnet format csharp/tests/RiceMath.Constants.Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-restore
+RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
+    dotnet run --no-build --project csharp/tests
+rm -rf "$CS_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
