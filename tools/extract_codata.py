@@ -246,7 +246,7 @@ b = λmax T|wien_wavelength_displacement_constant|Wien wavelength displacement l
 b′ = νmax /T|wien_frequency_displacement_constant|Wien frequency displacement law constant
 """.strip().splitlines()
 
-SYMBOL_MARKS = ("µ", "σ", "γ", "ae  ", "mu      ", "sin2")
+SYMBOL_MARKS = ("c1L  ", "c1  ", "c2  ", "µ", "σ", "γ", "ae  ", "mu      ", "sin2")
 
 
 def norm_unit(text):

@@ -220,5 +220,8 @@ faraday_constant	Faraday constant	96485.33212e0	0	C mol-1	XXXIII	truncated
 standard_state_pressure	standard-state pressure	100000e0	0	Pa	XXXIII	digits
 standard_atmosphere	standard atmosphere	101325e0	0	Pa	XXXIII	digits
 stefan_boltzmann_constant	Stefan-Boltzmann constant	5.670374419e-8	0	W m-2 K-4	XXXIII	truncated
+first_radiation_constant_spectral_radiance	first radiation constant for spectral radiance	1.191042972e-16	0	W m2 sr-1	XXXIII	truncated
+first_radiation_constant	first radiation constant	3.741771852e-16	0	W m2	XXXIII	truncated
+second_radiation_constant	second radiation constant	1.438776877e-2	0	m K	XXXIII	truncated
 wien_wavelength_displacement_constant	Wien wavelength displacement law constant	2.897771955e-3	0	m K	XXXIII	truncated
 wien_frequency_displacement_constant	Wien frequency displacement law constant	5.878925757e10	0	Hz K-1	XXXIII	truncated
