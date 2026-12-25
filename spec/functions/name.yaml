@@ -1,0 +1,9 @@
+name: name
+signature: pub fn name(c: Constant) -> &'static str
+summary: The name in plain words.
+units: the unit of the constant, see `unit`; no argument has a unit
+valid_range: any variant of `Constant`
+errors: none; no input makes the function panic
+forms: plain call only; the input is a constant, not a real number, so there is no `_u`, `_propagate` or `_with` form
+example: name(Constant::SpeedOfLight) == "speed of light in vacuum"
+test: tests/codata_table.rs, tests/codata_relations.rs and the doc test of the function
