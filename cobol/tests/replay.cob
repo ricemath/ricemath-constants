@@ -124,15 +124,10 @@ replay-named.
 
 call-named.
     *> Each named function is called by its C name, built from the fixture.
-    move spaces to txt
-    string "rm_constants_" function trim(f1) delimited by size into txt
-    call txt using by reference got by reference RM-CONSTANTS-DETAIL returning status-rc
+    perform call-named-plain
     perform check-status
     perform expect-close
-    move spaces to txt
-    string "rm_constants_" function trim(f1) "_u" delimited by size into txt
-    call txt using by reference got by reference got2 by reference RM-CONSTANTS-DETAIL
-        returning status-rc
+    perform call-named-u
     perform check-status
     perform expect-close
     perform find-key
@@ -357,4 +352,5 @@ expect-status-nonzero.
         add 1 to fails
         display "FAIL " lbl " gave status 0"
     end-if.
+copy RMNAMED.
 end program replay.
