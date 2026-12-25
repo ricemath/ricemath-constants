@@ -1,8 +1,6 @@
 # Changelog
 
-## Unreleased
-
-- Initial dependency-free crate seed, documented identity function and offline gate.
+## 0.1.0
 
 - The types and the CODATA 2022 table: `Constant`, `value`, `uncertainty`, `relative_uncertainty`, `unit`, `is_exact`, `measured`, `name`, `key`.
 
@@ -10,4 +8,5 @@
 
 - Earlier adjustments: `value_in`, `measured_in`, `is_exact_in`, `years`, `change_in_sigma` for CODATA 2010, 2014 and 2022; `spec/constants_2014.tsv`, `spec/constants_2010.tsv`. The 2018 adjustment is not in the library.
 
+- User pages: `docs/pages/functions.md` and `docs/pages/examples.md`; `docs/validation-report.json` (made by `tools/validation_report.py`).
 - C library: the workspace member `capi/` (`ricemath-constants-capi`) with one `rm_constants_` export for each public function, the header `capi/include/ricemath_constants.h` and `docs/c-api.md`.

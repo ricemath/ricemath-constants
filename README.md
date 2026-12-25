@@ -2,6 +2,16 @@
 
 The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. A program gets a constant by its name, by a key or by a search. The value can go into an uncertainty calculation without retyping.
 
+## Use
+
+Add the crate to `Cargo.toml`. The crate has no standard library and no memory allocation.
+It has the adjustments of 2010, 2014 and 2022. A constant is a variant of `Constant`.
+
+- `value`, `uncertainty` and `unit` give the number, its standard uncertainty and its unit.
+- `measured` gives the value with its standard uncertainty.
+- `find` and `search` get a constant by a key, a symbol or a name.
+- `value_in` and `change_in_sigma` give the value of an older adjustment and its change.
+
 ## Example
 
 ```rust
