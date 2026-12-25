@@ -101,6 +101,16 @@ sh tools/ada_gate.sh
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== Excel XLL add-in: Windows build, exports, registration data, fixtures replay"
+command -v x86_64-w64-mingw32-objdump >/dev/null 2>&1 || { echo "x86_64-w64-mingw32-objdump is not installed"; exit 1; }
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu --release
+nice -n 10 cargo clippy --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu -- -D warnings
+XLL_DLL=target/x86_64-pc-windows-gnu/release/ricemath_constants_xll.dll
+XLL_EXPORTS=$(x86_64-w64-mingw32-objdump -p "$XLL_DLL")
+for sym in xlAutoOpen xlAutoClose xlAutoFree12 xlAddInManagerInfo12 rm_xll_value rm_xll_change_in_sigma rm_xll_faraday; do
+    printf '%s\n' "$XLL_EXPORTS" | grep -q "[[:space:]]$sym\$" || { echo "XLL export missing: $sym"; exit 1; }
+done
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-constants-xll
 echo "== MATLAB and Octave package: MEX build, tests under Octave"
 command -v octave >/dev/null 2>&1 || { echo "octave is not installed"; exit 1; }
 command -v mkoctfile >/dev/null 2>&1 || { echo "mkoctfile is not installed"; exit 1; }
