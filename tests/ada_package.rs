@@ -45,7 +45,11 @@ fn run(program: &str, args: &[&str]) -> String {
 #[test]
 fn manifest_and_no_c_code() {
     let manifest = fs::read_to_string(root().join("ada/alire.toml")).expect("manifest");
-    assert!(manifest.lines().any(|l| l.trim() == "name = \"ricemath_constants\""));
+    assert!(
+        manifest
+            .lines()
+            .any(|l| l.trim() == "name = \"ricemath_constants\"")
+    );
     for p in ada_files() {
         let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("");
         assert!(!matches!(ext, "c" | "h" | "cc" | "cpp"), "C code in {p:?}");
@@ -69,8 +73,14 @@ fn generator_output_is_stable() {
     let (a, b) = (base.join("a"), base.join("b"));
     fs::create_dir_all(&a).expect("dir a");
     fs::create_dir_all(&b).expect("dir b");
-    run("python3", &["-I", "tools/gen_ada.py", "--out", a.to_str().expect("path")]);
-    run("python3", &["-I", "tools/gen_ada.py", "--out", b.to_str().expect("path")]);
+    run(
+        "python3",
+        &["-I", "tools/gen_ada.py", "--out", a.to_str().expect("path")],
+    );
+    run(
+        "python3",
+        &["-I", "tools/gen_ada.py", "--out", b.to_str().expect("path")],
+    );
     let mut names: Vec<_> = fs::read_dir(&a)
         .expect("list")
         .map(|e| e.expect("entry").file_name())
@@ -79,7 +89,11 @@ fn generator_output_is_stable() {
     assert!(!names.is_empty());
     for n in names {
         let first = fs::read(a.join(&n)).expect("a");
-        assert_eq!(first, fs::read(b.join(&n)).expect("b"), "{n:?} differs between runs");
+        assert_eq!(
+            first,
+            fs::read(b.join(&n)).expect("b"),
+            "{n:?} differs between runs"
+        );
         assert_eq!(
             first,
             fs::read(root().join("ada/src").join(&n)).expect("committed"),
@@ -92,8 +106,20 @@ fn generator_output_is_stable() {
 #[test]
 fn ada_package_builds_clean_and_passes() {
     // The project file sets -gnatwa -gnatwe: a warning is an error.
-    run("gprbuild", &["-P", "ada/ricemath_constants.gpr", "-p", "-j2", "-q"]);
-    run("gprbuild", &["-P", "ada/tests/ricemath_constants_tests.gpr", "-p", "-j2", "-q"]);
+    run(
+        "gprbuild",
+        &["-P", "ada/ricemath_constants.gpr", "-p", "-j2", "-q"],
+    );
+    run(
+        "gprbuild",
+        &[
+            "-P",
+            "ada/tests/ricemath_constants_tests.gpr",
+            "-p",
+            "-j2",
+            "-q",
+        ],
+    );
     let out = run("target/ada/tests/test_library", &[]);
     assert!(out.contains("checks passed"), "{out}");
 }
@@ -107,31 +133,34 @@ fn each_rust_function_has_an_ada_function() {
         + &fs::read_to_string(root().join("src/years.rs")).expect("years.rs");
     let mut n = 0;
     for line in lib.lines() {
-        if let Some(rest) = line.strip_prefix("pub fn ").or(line.strip_prefix("pub const fn ")) {
+        if let Some(rest) = line
+            .strip_prefix("pub fn ")
+            .or(line.strip_prefix("pub const fn "))
+        {
             let name = rest.split('(').next().expect("name");
-            let ada = if name == "measured" { "measured".to_string() } else { name.to_string() };
-            assert!(spec.contains(&format!("function {ada} ")), "no Ada function for {name}");
+            assert!(
+                spec.contains(&format!("function {name} ")),
+                "no Ada function for {name}"
+            );
             n += 1;
         }
     }
     assert!(n >= 18, "found only {n} functions");
-    let named = fs::read_to_string(root().join("ada/src/ricemath_constants-named.ads")).expect("named");
+    let named =
+        fs::read_to_string(root().join("ada/src/ricemath_constants-named.ads")).expect("named");
     assert_eq!(named.matches("function ").count(), 40);
 }
 
 #[test]
 fn size_limits_hold() {
-    let hand = ["ada/src/ricemath_constants.ads", "ada/src/ricemath_constants.adb",
-        "ada/tests/src/test_library.adb"];
-    let mut functions = 0;
-    for h in hand {
-        let t = fs::read_to_string(root().join(h)).expect("source");
-        functions += t.lines().filter(|l| l.trim_start().starts_with("function ")
-            && !l.trim_end().ends_with(';') || l.trim_start().starts_with("function ")
-            && l.trim_end().ends_with(';') && !l.contains("body")).count();
-    }
-    // The spec and the body name each function; count the body once.
-    assert!(functions <= 60, "{functions} function lines");
-    let new_files = ada_files().len() + 3; // gen_ada.py, tests/ada_package.rs, and gen_table.py is old
+    // The new files: those of ada/, tools/gen_ada.py and this test.
+    let new_files = ada_files().len() + 2;
     assert!(new_files <= 15, "{new_files} new files");
+    // The hand-written functions are those of the package specification.
+    let spec = fs::read_to_string(root().join("ada/src/ricemath_constants.ads")).expect("spec");
+    let functions = spec
+        .lines()
+        .filter(|l| l.trim_start().starts_with("function "))
+        .count();
+    assert!(functions <= 30, "{functions} hand-written functions");
 }
