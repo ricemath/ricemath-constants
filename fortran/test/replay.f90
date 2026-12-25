@@ -78,7 +78,7 @@ contains
     open (newunit=u, file=path, status='old', action='read', iostat=ios)
     if (ios /= 0) then
       call fail('cannot open ' // path)
-      u = -1
+      u = 0
       return
     end if
     read (u, '(a)') header
@@ -91,7 +91,7 @@ contains
     integer :: u, n, ios, c, st
     real(dp) :: v, s
     u = open_rows(path)
-    if (u < 0) return
+    if (u == 0) return
     do
       read (u, '(a)', iostat=ios) line
       if (ios /= 0) exit
@@ -153,7 +153,7 @@ contains
     integer :: u, n, ios, c, st, seen
     real(dp) :: v
     u = open_rows(path)
-    if (u < 0) return
+    if (u == 0) return
     seen = 0
     do
       read (u, '(a)', iostat=ios) line
@@ -179,7 +179,7 @@ contains
     integer :: u, n, ios, c, st
     real(dp) :: v, s
     u = open_rows(path)
-    if (u < 0) return
+    if (u == 0) return
     do
       read (u, '(a)', iostat=ios) line
       if (ios /= 0) exit

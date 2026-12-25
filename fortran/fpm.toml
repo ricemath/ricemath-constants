@@ -8,3 +8,4 @@ description = "Fortran binding of the ricemath-constants C library (CODATA const
 auto-executables = false
 auto-tests = true
 auto-examples = false
+link = ["ricemath_constants_capi"]
