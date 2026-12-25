@@ -23,4 +23,8 @@ func Example() {
 	}
 	fmt.Println(err)
 	// Output:
+	// speed of light: 2.99792458e+08
+	// electron mass: 9.1093837139e-31 +/- 2.8e-40 kg
+	// not found: true argument: text
+	// not found: `text`: no constant matches "no such constant"
 }

@@ -16,4 +16,4 @@
 - Python package: `python/` holds `pyrmathconstants` (ctypes over the C library, type hints, `ConstantsError`), its tests and its user page.
 
 - Ada library: `ada/` has the Alire crate `ricemath_constants` (Ada 2022, `Long_Float`, one exception `Constants_Error`); its tables are written by `tools/gen_ada.py`.
-- Go package in go/ (pure Go, errors.Is and errors.As); tools/gen_go.py writes its tables.
+- Go package in go/ (pure Go, errors.Is and errors.As) with its user page go/README.md; tools/gen_go.py writes its tables.

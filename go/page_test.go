@@ -1,7 +1,6 @@
 package constants_test
 
 import (
-	"go/ast"
 	"go/parser"
 	"go/token"
 	"os"
@@ -34,7 +33,7 @@ func TestPageSections(t *testing.T) {
 func TestPageListsFunctions(t *testing.T) {
 	page := readPage(t)
 	for name := range goFunctions(t) {
-		if name[0] < 'A' || name[0] > 'Z' {
+		if name[0] < 'A' || name[0] > 'Z' || strings.HasPrefix(name, "Test") || name == "Example" {
 			continue
 		}
 		if !regexp.MustCompile("`" + name + "[`(]").MatchString(page) {
@@ -61,7 +60,6 @@ func TestPageExampleOutput(t *testing.T) {
 	if _, err := parser.ParseFile(token.NewFileSet(), "example_test.go", src, parser.ParseComments); err != nil {
 		t.Fatal(err)
 	}
-	_ = ast.Print
 	_, out, ok := strings.Cut(string(src), "// Output:\n")
 	if !ok {
 		t.Fatal("no output in the example")
