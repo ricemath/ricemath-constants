@@ -7,10 +7,10 @@
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_constants.h")
-DOC = os.path.join(ROOT, "docs", "c-api.md")
 
 CTYPES = {
     "u32": "uint32_t", "u16": "uint16_t", "i32": "int32_t", "usize": "size_t", "f64": "double",
@@ -64,17 +64,16 @@ def exports():
     """A list of (name, doc lines, C parameters), in source order."""
     items = []
     lib = read("capi/src/lib.rs")
-    found = []
-    for m in re.finditer(r'pub extern "C" fn (rm_constants_\w+)\(([^)]*)\)\s*->\s*i32', lib):
-        found.append((m.start(), m.group(1), doc_of(lib, lib.rfind("#[unsafe(no_mangle)]", 0, m.start())),
-                      c_params(m.group(2))))
+    found = [(m.start(), m.group(1), doc_of(lib, lib.rfind("#[unsafe(no_mangle)]", 0, m.start())),
+              c_params(m.group(2)))
+             for m in re.finditer(r'pub extern "C" fn (rm_constants_\w+)\(([^)]*)\)\s*->\s*i32', lib)]
     for m in re.finditer(r"by_constant_(f64|text)!\(\s*((?:///[^\n]*\n\s*)*)(rm_constants_\w+),", lib):
         docs = [l.strip()[3:].strip() for l in m.group(2).splitlines() if l.strip()]
         found.append((m.start(), m.group(3), docs, (BY_F64 if m.group(1) == "f64" else BY_TEXT) + [DETAIL]))
     found.sort()
     items += [(n, d, [p for p in ps if not p.endswith("*detail")] + [DETAIL]) for _, n, d, ps in found]
     named = read("capi/src/named.rs")
-    for m in re.finditer(r"^named!\(\s*(rm_constants_\w+),\s*\w+,\s*(rm_constants_\w+),", named, re.M):
+    for m in re.finditer(r"^named!\(\s*(rm_constants_\w+),\s*\w+,\s*(rm_constants_\w+),", named, re.MULTILINE):
         items.append((m.group(1), ["The value of the constant of that name, as `rm_constants_value` gives it."],
                       NAMED + [DETAIL]))
         items.append((m.group(2), ["The value and standard uncertainty of the constant of that name."],
@@ -127,8 +126,8 @@ typedef struct rm_constants_detail {
 
 def extract(directory):
     doc = read("docs/c-api.md")
-    code = re.search(r"<!-- example:start -->\s*```c\n(.*?)```", doc, re.S)
-    want = re.search(r"<!-- example:output -->\s*```text\n(.*?)```", doc, re.S)
+    code = re.search(r"<!-- example:start -->\s*```c\n(.*?)```", doc, re.DOTALL)
+    want = re.search(r"<!-- example:output -->\s*```text\n(.*?)```", doc, re.DOTALL)
     if not code or not want:
         sys.exit("gen_capi: docs/c-api.md has no example or no expected output")
     with open(os.path.join(directory, "example.c"), "w", encoding="utf-8") as f:
@@ -150,7 +149,7 @@ def main(argv):
         return 0
     if len(argv) != 1:
         sys.exit(__doc__)
-    os.makedirs(os.path.dirname(HEADER), exist_ok=True)
+    Path(HEADER).parent.mkdir(parents=True, exist_ok=True)
     with open(HEADER, "w", encoding="utf-8") as f:
         f.write(text)
     return 0
