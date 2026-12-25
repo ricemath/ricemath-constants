@@ -103,6 +103,9 @@ echo "== Perl package: perl -c, perlcritic, podchecker, prove"
 for tool in perl perlcritic podchecker prove; do
     command -v "$tool" >/dev/null 2>&1 || { echo "$tool is not installed"; exit 1; }
 done
+if ! perl -MFFI::Platypus -MFFI::CheckLib -e1 >/dev/null 2>&1 && [ -d "$HOME/perl5/lib/perl5" ]; then
+    eval "$(perl -I"$HOME/perl5/lib/perl5" -Mlocal::lib 2>/dev/null)" || true
+fi
 perl -MFFI::Platypus -MFFI::CheckLib -e1 || { echo "FFI::Platypus or FFI::CheckLib is not installed"; exit 1; }
 PERL_DIR=$(mktemp -d)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PERL_DIR/rust_results.tsv"
