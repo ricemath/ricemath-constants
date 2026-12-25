@@ -17,6 +17,10 @@ assert_eq!(c, 299_792_458.0);
 
 The `capi/` folder builds a C library with one `rm_constants_` function for each function above. See docs/c-api.md.
 
+## JavaScript
+
+The `wasm/` folder builds the npm package `@ricemath/constants` (WebAssembly). See wasm/js/README.md.
+
 Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.

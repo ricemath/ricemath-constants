@@ -81,7 +81,11 @@ fn constant(c: u32) -> Option<Constant> {
 fn year(argument: &str, y: u32) -> Option<u16> {
     let v = u16::try_from(y).ok();
     if v.is_none() {
-        fail(INVALID_INPUT, argument, "the year is not a whole number from 0 to 65535");
+        fail(
+            INVALID_INPUT,
+            argument,
+            "the year is not a whole number from 0 to 65535",
+        );
     }
     v
 }
@@ -92,7 +96,11 @@ fn from_error(e: rm::Error) {
             fail(INVALID_INPUT, input, "the argument is NaN or infinite");
         }
         rm::Error::OutOfRange { input, rule } => fail(INVALID_INPUT, input, rule),
-        _ => fail(INTERNAL, "", "an error that the WebAssembly module does not know"),
+        _ => fail(
+            INTERNAL,
+            "",
+            "an error that the WebAssembly module does not know",
+        ),
     }
 }
 
@@ -108,7 +116,11 @@ fn lookup_error(e: &rm::LookupError<'_>) {
             "text",
             "the text is a symbol of two constants",
         ),
-        _ => fail(INTERNAL, "text", "an error that the WebAssembly module does not know"),
+        _ => fail(
+            INTERNAL,
+            "text",
+            "an error that the WebAssembly module does not know",
+        ),
     }
 }
 
@@ -377,25 +389,85 @@ mod exports {
             }
         };
     }
-    named!(rm_speed_of_light, rm_speed_of_light_u, speed_of_light, speed_of_light_u);
+    named!(
+        rm_speed_of_light,
+        rm_speed_of_light_u,
+        speed_of_light,
+        speed_of_light_u
+    );
     named!(rm_planck, rm_planck_u, planck, planck_u);
-    named!(rm_reduced_planck, rm_reduced_planck_u, reduced_planck, reduced_planck_u);
-    named!(rm_elementary_charge, rm_elementary_charge_u, elementary_charge, elementary_charge_u);
+    named!(
+        rm_reduced_planck,
+        rm_reduced_planck_u,
+        reduced_planck,
+        reduced_planck_u
+    );
+    named!(
+        rm_elementary_charge,
+        rm_elementary_charge_u,
+        elementary_charge,
+        elementary_charge_u
+    );
     named!(rm_boltzmann, rm_boltzmann_u, boltzmann, boltzmann_u);
     named!(rm_avogadro, rm_avogadro_u, avogadro, avogadro_u);
-    named!(rm_gas_constant, rm_gas_constant_u, gas_constant, gas_constant_u);
+    named!(
+        rm_gas_constant,
+        rm_gas_constant_u,
+        gas_constant,
+        gas_constant_u
+    );
     named!(rm_gravitation, rm_gravitation_u, gravitation, gravitation_u);
-    named!(rm_electron_mass, rm_electron_mass_u, electron_mass, electron_mass_u);
+    named!(
+        rm_electron_mass,
+        rm_electron_mass_u,
+        electron_mass,
+        electron_mass_u
+    );
     named!(rm_proton_mass, rm_proton_mass_u, proton_mass, proton_mass_u);
-    named!(rm_neutron_mass, rm_neutron_mass_u, neutron_mass, neutron_mass_u);
-    named!(rm_atomic_mass_constant, rm_atomic_mass_constant_u, atomic_mass_constant, atomic_mass_constant_u);
-    named!(rm_fine_structure, rm_fine_structure_u, fine_structure, fine_structure_u);
-    named!(rm_vacuum_permittivity, rm_vacuum_permittivity_u, vacuum_permittivity, vacuum_permittivity_u);
-    named!(rm_vacuum_permeability, rm_vacuum_permeability_u, vacuum_permeability, vacuum_permeability_u);
-    named!(rm_stefan_boltzmann, rm_stefan_boltzmann_u, stefan_boltzmann, stefan_boltzmann_u);
+    named!(
+        rm_neutron_mass,
+        rm_neutron_mass_u,
+        neutron_mass,
+        neutron_mass_u
+    );
+    named!(
+        rm_atomic_mass_constant,
+        rm_atomic_mass_constant_u,
+        atomic_mass_constant,
+        atomic_mass_constant_u
+    );
+    named!(
+        rm_fine_structure,
+        rm_fine_structure_u,
+        fine_structure,
+        fine_structure_u
+    );
+    named!(
+        rm_vacuum_permittivity,
+        rm_vacuum_permittivity_u,
+        vacuum_permittivity,
+        vacuum_permittivity_u
+    );
+    named!(
+        rm_vacuum_permeability,
+        rm_vacuum_permeability_u,
+        vacuum_permeability,
+        vacuum_permeability_u
+    );
+    named!(
+        rm_stefan_boltzmann,
+        rm_stefan_boltzmann_u,
+        stefan_boltzmann,
+        stefan_boltzmann_u
+    );
     named!(rm_rydberg, rm_rydberg_u, rydberg, rydberg_u);
     named!(rm_bohr_radius, rm_bohr_radius_u, bohr_radius, bohr_radius_u);
-    named!(rm_bohr_magneton, rm_bohr_magneton_u, bohr_magneton, bohr_magneton_u);
+    named!(
+        rm_bohr_magneton,
+        rm_bohr_magneton_u,
+        bohr_magneton,
+        bohr_magneton_u
+    );
     named!(rm_faraday, rm_faraday_u, faraday, faraday_u);
 }
 

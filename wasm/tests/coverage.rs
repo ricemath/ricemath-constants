@@ -39,13 +39,14 @@ fn every_public_function_has_an_export_a_javascript_function_and_a_type() {
             let rust_export = format!("rm_{name}");
             assert!(
                 exports.contains(&format!("fn {rust_export}("))
-                    || exports.contains(&format!("named!({rust_export},"))
+                    || exports.contains(&format!("({rust_export},"))
                     || exports.contains(&format!("{rust_export}_u,"))
-                    || exports.contains(&format!(", {rust_export},")),
+                    || exports.contains(&format!("{rust_export},")),
                 "no export for {name}"
             );
             assert!(
-                js.contains(&format!("export const {js_name} =")) || js.contains(&format!("export function {js_name}(")),
+                js.contains(&format!("export const {js_name} ="))
+                    || js.contains(&format!("export function {js_name}(")),
                 "no JavaScript function for {name}"
             );
             assert!(

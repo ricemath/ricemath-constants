@@ -1,7 +1,7 @@
 # Repository rules
 
 Read README.md and PLAN.md first. CLAUDE.md points here.
-Keep the crate `no_std`; no unsafe code. The folder capi/ uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. Licence: MIT OR Apache-2.0.
+Keep the crate `no_std`; no unsafe code. The folder capi/ uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. The folder wasm/ has no `unsafe` block; only the `no_mangle` export attributes need the lint allowed. Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
 Read only sources recorded in PROVENANCE.md; record each new source before using it.
 Do not read, download, run or copy Numerical Recipes, GSL or other GPL/LGPL code.

@@ -11,3 +11,5 @@
 - Earlier adjustments: `value_in`, `measured_in`, `is_exact_in`, `years`, `change_in_sigma` for CODATA 2010, 2014 and 2022; `spec/constants_2014.tsv`, `spec/constants_2010.tsv`. The 2018 adjustment is not in the library.
 
 - C library: the workspace member `capi/` (`ricemath-constants-capi`) with one `rm_constants_` export for each public function, the header `capi/include/ricemath_constants.h` and `docs/c-api.md`.
+
+- npm package: the workspace member `wasm/` (`ricemath-constants-wasm`) builds for `wasm32-unknown-unknown`; `wasm/js/` has the ES module `@ricemath/constants`, its types and its user page.

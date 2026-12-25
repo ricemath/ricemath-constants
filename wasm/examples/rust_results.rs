@@ -10,7 +10,12 @@ fn bits(v: f64) -> String {
 macro_rules! named {
     ($f:ident, $fu:ident) => {
         let m = rm::$fu();
-        println!("named\t{}\t{}\t{}", stringify!($f), bits(rm::$f()), bits(m.std_dev()));
+        println!(
+            "named\t{}\t{}\t{}",
+            stringify!($f),
+            bits(rm::$f()),
+            bits(m.std_dev())
+        );
     };
 }
 
