@@ -55,7 +55,7 @@ def quote(text):
     return '"' + text + '"'
 
 
-def wrap(items, indent, width=96, sep=", "):
+def wrap(items, indent, width=170, sep=", "):
     """Lines of the items. An indent that ends in "(" is the opener: later lines get blanks."""
     pad = " " * len(indent)
     lines, cur = [], ""
@@ -127,7 +127,7 @@ def table_spec(rows, vals):
     out = [HEADER.format("spec/constants.tsv"), "", "package Ricemath_Constants_Table is", "",
            "   --  A recommended value of the CODATA 2022 adjustment.",
            "   type Constant_Id is"]
-    out += wrap(names, "     (", width=90)
+    out += wrap(names, "     (", width=170)
     out[-1] += ");"
     out += ["", f"   Count : constant := {n};", "",
             "   type Number_Array is array (Constant_Id) of Long_Float;",
@@ -142,17 +142,17 @@ def table_spec(rows, vals):
         out += body + [""]
         for tag, arr in (("First", first), ("Last", last)):
             out.append(f"   {label}_{tag} : constant Position_Array :=")
-            body = wrap([str(x) for x in arr], "     [", width=90)
+            body = wrap([str(x) for x in arr], "     [", width=170)
             body[-1] += "];"
             out += body + [""]
     out.append("   Values : constant Number_Array :=")
-    body = wrap([real(v) for v in vals], "     [", width=90)
+    body = wrap([real(v) for v in vals], "     [", width=170)
     body[-1] += "];"
     out += body + ["", "   Uncertainties : constant Number_Array :="]
-    body = wrap([real(float(r["uncertainty"])) for r in rows], "     [", width=90)
+    body = wrap([real(float(r["uncertainty"])) for r in rows], "     [", width=170)
     body[-1] += "];"
     out += body + ["", "   Exact : constant Boolean_Array :="]
-    body = wrap([("True" if r["uncertainty"] == "0" else "False") for r in rows], "     [", width=90)
+    body = wrap([("True" if r["uncertainty"] == "0" else "False") for r in rows], "     [", width=170)
     body[-1] += "];"
     out += body + ["", "end Ricemath_Constants_Table;", ""]
     return "\n".join(out)
@@ -170,7 +170,7 @@ def old_spec(ids):
         rows = old_rows(year, ids)
         out.append(f"   Table_{year} : constant Old_Table :=")
         items = [f"(Id => {n}, Value => {real(v)}, Uncertainty => {real(u)})" for n, v, u in rows]
-        body = wrap(items, "     [", width=96)
+        body = wrap(items, "     [", width=170)
         body[-1] += "];"
         out += body + [""]
     out += ["end Ricemath_Constants_Old;", ""]
@@ -198,7 +198,7 @@ def alias_spec(ids):
     for (alias, key, kind), f, l in zip(rows, first, last):
         k = {"symbol": "Symbol", "name": "Name_Alias"}[kind]
         items.append(f"(First => {f}, Last => {l}, Id => {ids[key]}, Kind => {k})")
-    body = wrap(items, "     [", width=96)
+    body = wrap(items, "     [", width=170)
     body[-1] += "];"
     out += body + ["", "end Ricemath_Constants_Aliases;", ""]
     return "\n".join(out)
