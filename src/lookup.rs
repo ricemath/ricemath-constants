@@ -117,6 +117,11 @@ pub(crate) fn find_in<'a>(table: &'static str, text: &'a str) -> Result<Constant
 /// [`LookupError::NotFound`] names the text; [`LookupError::Ambiguous`]
 /// names both keys of a symbol with two meanings. No input makes it panic.
 ///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/lookup.md#find`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{find, Constant};
@@ -134,6 +139,11 @@ pub fn find(text: &str) -> Result<Constant, LookupError<'_>> {
 ///
 /// # Errors
 /// [`LookupError::NotFound`] names the text.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/lookup.md#from_key`.
 ///
 /// # Examples
 /// ```
@@ -153,6 +163,11 @@ pub fn from_key(key_text: &str) -> Result<Constant, LookupError<'_>> {
 /// It gives the number written. It stops when `out` is full. An empty text matches every constant.
 ///
 /// Valid range: any text and any slice, also an empty slice. Errors: none.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/lookup.md#search`.
 ///
 /// # Examples
 /// ```
@@ -192,6 +207,11 @@ fn has_alias(c: Constant, text: &str) -> bool {
 ///
 /// Valid range: none. Errors: none.
 ///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/lookup.md#list`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::list;
@@ -204,6 +224,11 @@ pub fn list() -> impl Iterator<Item = Constant> {
 /// The year of the CODATA adjustment of the table.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lookup.md#codata_year`.
 ///
 /// # Examples
 /// ```

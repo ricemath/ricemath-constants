@@ -42,6 +42,11 @@ fn entry(c: Constant) -> &'static Entry {
 ///
 /// Valid range: any constant. Errors: none, and no input makes it panic.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lib.md#value`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -55,6 +60,11 @@ pub fn value(c: Constant) -> f64 {
 /// The standard uncertainty of a constant, in the unit of [`unit()`]. It is 0 for an exact constant.
 ///
 /// Valid range: any constant. Errors: none.
+///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lib.md#uncertainty`.
 ///
 /// # Examples
 /// ```
@@ -70,6 +80,11 @@ pub fn uncertainty(c: Constant) -> f64 {
 /// The relative standard uncertainty: `uncertainty / |value|`, a number with no unit. It is 0 for an exact constant.
 ///
 /// Valid range: any constant. Errors: none.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/lib.md#relative_uncertainty`.
 ///
 /// # Examples
 /// ```
@@ -91,6 +106,11 @@ pub fn relative_uncertainty(c: Constant) -> f64 {
 ///
 /// Valid range: any constant. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lib.md#unit`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{unit, Constant};
@@ -104,6 +124,11 @@ pub fn unit(c: Constant) -> &'static str {
 /// True when the constant is exact: it has no uncertainty.
 ///
 /// Valid range: any constant. Errors: none.
+///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lib.md#is_exact`.
 ///
 /// # Examples
 /// ```
@@ -119,6 +144,11 @@ pub fn is_exact(c: Constant) -> bool {
 /// The constant as a [`Measured`] number: its value and its standard uncertainty.
 ///
 /// Valid range: any constant. Errors: none.
+///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lib.md#measured`.
 ///
 /// # Examples
 /// ```
@@ -141,6 +171,11 @@ pub fn measured(c: Constant) -> Measured<f64> {
 ///
 /// Valid range: any constant. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/lib.md#name`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{name, Constant};
@@ -154,6 +189,11 @@ pub fn name(c: Constant) -> &'static str {
 /// The key of a constant: its name in snake case, as in `spec/constants.tsv`.
 ///
 /// Valid range: any constant. Errors: none.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/lib.md#key`.
 ///
 /// # Examples
 /// ```

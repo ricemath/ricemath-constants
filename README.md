@@ -56,3 +56,7 @@ Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
+
+<!-- bibliography:start -->
+Sources: 62 of 62 public functions name a source and a method that were checked. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->

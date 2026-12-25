@@ -1,0 +1,6 @@
+[smith2000]
+kind = "paper"
+authors = ["Smith, A."]
+title = "A sample paper"
+year = 2000
+checked = "no"

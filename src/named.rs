@@ -7,6 +7,11 @@ use crate::table_2022::{Constant, TABLE};
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#speed_of_light`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -20,6 +25,10 @@ pub const fn speed_of_light() -> f64 {
 /// The speed of light in vacuum as a [`Measured`] number, in m s-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `speed_of_light`.
 ///
 /// # Examples
 /// ```
@@ -35,6 +44,11 @@ pub fn speed_of_light_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#planck`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -48,6 +62,10 @@ pub const fn planck() -> f64 {
 /// The Planck constant as a [`Measured`] number, in J Hz-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `planck`.
 ///
 /// # Examples
 /// ```
@@ -63,6 +81,11 @@ pub fn planck_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#reduced_planck`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -76,6 +99,10 @@ pub const fn reduced_planck() -> f64 {
 /// The reduced Planck constant as a [`Measured`] number, in J s.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `reduced_planck`.
 ///
 /// # Examples
 /// ```
@@ -91,6 +118,11 @@ pub fn reduced_planck_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#elementary_charge`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -104,6 +136,10 @@ pub const fn elementary_charge() -> f64 {
 /// The elementary charge as a [`Measured`] number, in C.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `elementary_charge`.
 ///
 /// # Examples
 /// ```
@@ -119,6 +155,11 @@ pub fn elementary_charge_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#boltzmann`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -132,6 +173,10 @@ pub const fn boltzmann() -> f64 {
 /// The Boltzmann constant as a [`Measured`] number, in J K-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `boltzmann`.
 ///
 /// # Examples
 /// ```
@@ -147,6 +192,11 @@ pub fn boltzmann_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#avogadro`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -160,6 +210,10 @@ pub const fn avogadro() -> f64 {
 /// The Avogadro constant as a [`Measured`] number, in mol-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `avogadro`.
 ///
 /// # Examples
 /// ```
@@ -175,6 +229,11 @@ pub fn avogadro_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#gas_constant`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -188,6 +247,10 @@ pub const fn gas_constant() -> f64 {
 /// The molar gas constant as a [`Measured`] number, in J mol-1 K-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `gas_constant`.
 ///
 /// # Examples
 /// ```
@@ -203,6 +266,11 @@ pub fn gas_constant_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#gravitation`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -216,6 +284,10 @@ pub const fn gravitation() -> f64 {
 /// The Newtonian constant of gravitation as a [`Measured`] number, in m3 kg-1 s-2.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `gravitation`.
 ///
 /// # Examples
 /// ```
@@ -231,6 +303,11 @@ pub fn gravitation_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#electron_mass`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -244,6 +321,10 @@ pub const fn electron_mass() -> f64 {
 /// The electron mass as a [`Measured`] number, in kg.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `electron_mass`.
 ///
 /// # Examples
 /// ```
@@ -259,6 +340,11 @@ pub fn electron_mass_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#proton_mass`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -272,6 +358,10 @@ pub const fn proton_mass() -> f64 {
 /// The proton mass as a [`Measured`] number, in kg.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `proton_mass`.
 ///
 /// # Examples
 /// ```
@@ -287,6 +377,11 @@ pub fn proton_mass_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#neutron_mass`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -300,6 +395,10 @@ pub const fn neutron_mass() -> f64 {
 /// The neutron mass as a [`Measured`] number, in kg.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `neutron_mass`.
 ///
 /// # Examples
 /// ```
@@ -315,6 +414,11 @@ pub fn neutron_mass_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#atomic_mass_constant`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -328,6 +432,10 @@ pub const fn atomic_mass_constant() -> f64 {
 /// The atomic mass constant as a [`Measured`] number, in kg.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `atomic_mass_constant`.
 ///
 /// # Examples
 /// ```
@@ -343,6 +451,11 @@ pub fn atomic_mass_constant_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#fine_structure`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -356,6 +469,10 @@ pub const fn fine_structure() -> f64 {
 /// The fine-structure constant as a [`Measured`] number, in 1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `fine_structure`.
 ///
 /// # Examples
 /// ```
@@ -371,6 +488,11 @@ pub fn fine_structure_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#vacuum_permittivity`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -384,6 +506,10 @@ pub const fn vacuum_permittivity() -> f64 {
 /// The vacuum electric permittivity as a [`Measured`] number, in F m-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `vacuum_permittivity`.
 ///
 /// # Examples
 /// ```
@@ -399,6 +525,11 @@ pub fn vacuum_permittivity_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#vacuum_permeability`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -412,6 +543,10 @@ pub const fn vacuum_permeability() -> f64 {
 /// The vacuum magnetic permeability as a [`Measured`] number, in N A-2.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `vacuum_permeability`.
 ///
 /// # Examples
 /// ```
@@ -427,6 +562,11 @@ pub fn vacuum_permeability_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#stefan_boltzmann`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -440,6 +580,10 @@ pub const fn stefan_boltzmann() -> f64 {
 /// The Stefan-Boltzmann constant as a [`Measured`] number, in W m-2 K-4.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `stefan_boltzmann`.
 ///
 /// # Examples
 /// ```
@@ -455,6 +599,11 @@ pub fn stefan_boltzmann_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#rydberg`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -468,6 +617,10 @@ pub const fn rydberg() -> f64 {
 /// The Rydberg constant as a [`Measured`] number, in m-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `rydberg`.
 ///
 /// # Examples
 /// ```
@@ -483,6 +636,11 @@ pub fn rydberg_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#bohr_radius`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -496,6 +654,10 @@ pub const fn bohr_radius() -> f64 {
 /// The Bohr radius as a [`Measured`] number, in m.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `bohr_radius`.
 ///
 /// # Examples
 /// ```
@@ -511,6 +673,11 @@ pub fn bohr_radius_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#bohr_magneton`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -524,6 +691,10 @@ pub const fn bohr_magneton() -> f64 {
 /// The Bohr magneton as a [`Measured`] number, in J T-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `bohr_magneton`.
 ///
 /// # Examples
 /// ```
@@ -539,6 +710,11 @@ pub fn bohr_magneton_u() -> Measured<f64> {
 ///
 /// Valid range: none, there is no argument. Errors: none.
 ///
+/// # References
+///
+/// Mohr et al. (2024), CODATA Recommended Values of the Fundamental Physical Constants: 2022, Table XXXIII (constants; read directly).
+/// Method: `docs/methods/named.md#faraday`.
+///
 /// # Examples
 /// ```
 /// use ricemath_constants::{value, Constant};
@@ -552,6 +728,10 @@ pub const fn faraday() -> f64 {
 /// The Faraday constant as a [`Measured`] number, in C mol-1.
 ///
 /// Valid range: none. Errors: none.
+///
+/// # References
+///
+/// Same method as `faraday`.
 ///
 /// # Examples
 /// ```
