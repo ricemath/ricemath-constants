@@ -2,6 +2,7 @@
 # All checks are offline. Run from any directory.
 set -eu
 cd "$(dirname "$0")/.."
+PATH="$HOME/.local/rlang/bin:$PATH"
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
@@ -97,5 +98,10 @@ rm -rf "$PY_DIR"
 echo "== Go package: vet, build, tests with the race detector"
 command -v go >/dev/null 2>&1 || { echo "go is not installed"; exit 1; }
 (cd go && test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race -count=1 ./...)
+echo "== Fortran package: fpm build and tests against the C library"
+command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 1; }
+command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
+FORTRAN_LIB_DIR="$PWD/target/debug"
+(cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'

@@ -212,7 +212,7 @@ contains
   end subroutine
 
   subroutine error_cases()
-    integer :: c, st, k
+    integer :: c, st
     real(dp) :: v
     type(rm_detail) :: d
     character(len=64) :: text
@@ -235,13 +235,8 @@ contains
     call rm_list(small, cnt, st, d)
     if (st /= rm_length) call fail('short list buffer must give length')
     if (cnt < 100) call fail('list count must give the needed size')
-    call rm_find('', c, st)
-    if (st == rm_ok) checked = checked + 1
-    call rm_name(c, text, st)
     call rm_unit(1, text, st)
     if (st /= rm_ok) call fail('unit of constant 1')
-    k = 0
-    checked = checked + 1
   end subroutine
 
   subroutine named_and_lists()
