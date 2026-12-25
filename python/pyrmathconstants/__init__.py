@@ -1,0 +1,773 @@
+"""pyrmathconstants: the CODATA physical constants with their standard uncertainty.
+
+Each function calls the ricemath-constants C library through ctypes. A constant is
+an int (its index in the table) or its key as text, for example ``"planck"``.
+Errors are ``ConstantsError`` (a ``ValueError``); ``ConstantsOverflowError`` is
+also an ``OverflowError``.
+
+Example:
+    >>> import pyrmathconstants as rm
+    >>> rm.speed_of_light()
+    299792458.0
+"""
+
+from __future__ import annotations
+
+import builtins
+import ctypes
+import os
+import sys
+from typing import NamedTuple, Union
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "ConstantsError", "ConstantsOverflowError", "Measured", "ConstantRef",
+    "value", "uncertainty", "relative_uncertainty", "unit", "is_exact", "measured",
+    "name", "key", "find", "from_key", "search", "list", "codata_year", "years",
+    "value_in", "measured_in", "is_exact_in", "change_in_sigma",
+]
+
+ConstantRef = Union[int, str]
+"""A constant: its index (int) or its key or name as text (str)."""
+
+_KINDS = {1: "invalid_input", 2: "length", 3: "overflow", 4: "null_pointer", 5: "internal"}
+
+
+class ConstantsError(ValueError):
+    """An input that the library rejects.
+
+    Fields: ``kind`` (``invalid_input``, ``length``, ``overflow``, ``null_pointer`` or
+    ``internal``), ``name`` (the argument) and ``reason`` (the rule that failed).
+    """
+
+    def __init__(self, kind: str, name: str, reason: str) -> None:
+        super().__init__(f"{name}: {reason}")
+        self.kind = kind
+        self.name = name
+        self.reason = reason
+
+
+class ConstantsOverflowError(ConstantsError, OverflowError):
+    """A number too large for its type. It is a ``ConstantsError`` and an ``OverflowError``."""
+
+
+def _error(kind: str, name: str, reason: str) -> ConstantsError:
+    if kind == "overflow":
+        return ConstantsOverflowError(kind, name, reason)
+    return ConstantsError(kind, name, reason)
+
+
+class Measured(NamedTuple):
+    """A value with its standard uncertainty, in the unit of the constant."""
+
+    value: float
+    std_dev: float
+
+
+class _Detail(ctypes.Structure):
+    _fields_ = [("kind", ctypes.c_int32), ("argument", ctypes.c_char * 32),
+                ("reason", ctypes.c_char * 96)]
+
+
+def _load() -> ctypes.CDLL:
+    here = os.path.dirname(os.path.abspath(__file__))
+    names = {"win32": "ricemath_constants_capi.dll", "darwin": "libricemath_constants_capi.dylib"}
+    file = names.get(sys.platform, "libricemath_constants_capi.so")
+    path = os.environ.get("PYRMATHCONSTANTS_LIB") or os.path.join(here, file)
+    return ctypes.CDLL(path)
+
+
+_lib = _load()
+_u32, _u16, _sz = ctypes.c_uint32, ctypes.c_uint16, ctypes.c_size_t
+_dp = ctypes.POINTER(_Detail)
+
+
+def _bind(fn: str, args: "builtins.list[object]") -> "ctypes._NamedFuncPointer":
+    f = getattr(_lib, fn)
+    f.restype = ctypes.c_int32
+    f.argtypes = args + [_dp]
+    return f
+
+
+def _check(status: int, detail: _Detail) -> None:
+    if status != 0:
+        kind = _KINDS.get(status, "internal")
+        raise _error(kind, detail.argument.decode("utf-8", "replace"),
+                     detail.reason.decode("utf-8", "replace"))
+
+
+def _call(fn: str, args: "builtins.list[object]", *values: object) -> None:
+    detail = _Detail()
+    f = _bind(fn, args)
+    _check(f(*values, ctypes.byref(detail)), detail)
+
+
+def _int(argument: str, v: object, high: int) -> int:
+    if isinstance(v, bool) or not isinstance(v, int):
+        raise _error("invalid_input", argument, "must be an integer")
+    if v < 0 or v > high:
+        raise _error("overflow", argument, f"must be in 0..{high}")
+    return v
+
+
+def _index(c: ConstantRef) -> int:
+    if isinstance(c, str):
+        return find(c)
+    return _int("c", c, 0xFFFFFFFF)
+
+
+def _text(argument: str, s: str) -> bytes:
+    if not isinstance(s, str):
+        raise _error("invalid_input", argument, "must be text")
+    try:
+        return s.encode("utf-8")
+    except UnicodeEncodeError:
+        raise _error("invalid_input", argument, "must be valid Unicode text") from None
+
+
+def _get_double0(fn: str) -> float:
+    out = ctypes.c_double()
+    _call(fn, [ctypes.POINTER(ctypes.c_double)], ctypes.byref(out))
+    return out.value
+
+
+def _get_pair0(fn: str) -> Measured:
+    a, b = ctypes.c_double(), ctypes.c_double()
+    d = ctypes.POINTER(ctypes.c_double)
+    _call(fn, [d, d], ctypes.byref(a), ctypes.byref(b))
+    return Measured(a.value, b.value)
+
+
+def _get_double(fn: str, c: ConstantRef) -> float:
+    out = ctypes.c_double()
+    _call(fn, [_u32, ctypes.POINTER(ctypes.c_double)], _index(c), ctypes.byref(out))
+    return out.value
+
+
+def _get_text(fn: str, c: ConstantRef) -> str:
+    index = _index(c)
+    size = 256
+    while True:
+        buf = ctypes.create_string_buffer(size)
+        needed = _sz()
+        detail = _Detail()
+        f = _bind(fn, [_u32, ctypes.c_char_p, _sz, ctypes.POINTER(_sz)])
+        status = f(index, buf, size, ctypes.byref(needed), ctypes.byref(detail))
+        if status == 2 and needed.value + 1 > size:
+            size = needed.value + 1
+            continue
+        _check(status, detail)
+        return buf.value.decode("utf-8")
+
+
+def _get_uints(fn: str, args: "builtins.list[object]", *values: object) -> "builtins.list[int]":
+    ctype = _u16 if fn.endswith("years") else _u32
+    size = 512
+    while True:
+        out = (ctype * size)()
+        count = _sz()
+        detail = _Detail()
+        f = _bind(fn, args)
+        status = f(*values, out, size, ctypes.byref(count), ctypes.byref(detail))
+        if status == 2 and count.value > size:
+            size = count.value
+            continue
+        _check(status, detail)
+        return [out[i] for i in range(min(count.value, size))]
+
+
+def value(c: ConstantRef) -> float:
+    """The value of constant ``c``, in its unit (see ``unit``).
+
+    Example:
+        >>> value("speed_of_light")
+        299792458.0
+    """
+    return _get_double("rm_constants_value", c)
+
+
+def uncertainty(c: ConstantRef) -> float:
+    """The standard uncertainty of ``c``, in its unit. It is 0.0 for an exact constant.
+
+    Example:
+        >>> uncertainty("planck")
+        0.0
+    """
+    return _get_double("rm_constants_uncertainty", c)
+
+
+def relative_uncertainty(c: ConstantRef) -> float:
+    """The relative standard uncertainty of ``c``. It has no unit.
+
+    Example:
+        >>> relative_uncertainty("speed_of_light")
+        0.0
+    """
+    return _get_double("rm_constants_relative_uncertainty", c)
+
+
+def unit(c: ConstantRef) -> str:
+    """The unit of ``c`` as text, for example ``m s-1``. A number with no unit gives ``1``.
+
+    Example:
+        >>> unit("speed_of_light")
+        'm s-1'
+    """
+    return _get_text("rm_constants_unit", c)
+
+
+def is_exact(c: ConstantRef) -> bool:
+    """True when ``c`` is exact (no uncertainty).
+
+    Example:
+        >>> is_exact("speed_of_light")
+        True
+    """
+    out = ctypes.c_int32()
+    _call("rm_constants_is_exact", [_u32, ctypes.POINTER(ctypes.c_int32)], _index(c),
+          ctypes.byref(out))
+    return out.value != 0
+
+
+def measured(c: ConstantRef) -> Measured:
+    """The value and the standard uncertainty of ``c``, in its unit.
+
+    Example:
+        >>> measured("speed_of_light")
+        Measured(value=299792458.0, std_dev=0.0)
+    """
+    a, b = ctypes.c_double(), ctypes.c_double()
+    d = ctypes.POINTER(ctypes.c_double)
+    _call("rm_constants_measured", [_u32, d, d], _index(c), ctypes.byref(a), ctypes.byref(b))
+    return Measured(a.value, b.value)
+
+
+def name(c: ConstantRef) -> str:
+    """The name of ``c`` in plain words.
+
+    Example:
+        >>> name("speed_of_light")
+        'speed of light in vacuum'
+    """
+    return _get_text("rm_constants_name", c)
+
+
+def key(c: ConstantRef) -> str:
+    """The key of ``c`` in snake case.
+
+    Example:
+        >>> key(0)
+        'speed_of_light'
+    """
+    return _get_text("rm_constants_key", c)
+
+
+def _find(fn: str, argument: str, text: str) -> int:
+    raw = _text(argument, text)
+    out = _u32()
+    _call(fn, [ctypes.c_char_p, _sz, ctypes.POINTER(_u32)], raw, len(raw), ctypes.byref(out))
+    return out.value
+
+
+def find(text: str) -> int:
+    """The index of the constant that matches ``text`` (key, symbol or name).
+
+    Example:
+        >>> find("speed_of_light")
+        0
+    """
+    return _find("rm_constants_find", "text", text)
+
+
+def from_key(key_text: str) -> int:
+    """The index of the constant with this exact key (case-sensitive).
+
+    Example:
+        >>> from_key("speed_of_light")
+        0
+    """
+    return _find("rm_constants_from_key", "text", key_text)
+
+
+def search(text: str) -> "builtins.list[int]":
+    """The indexes of the constants that match ``text``. An empty text matches all.
+
+    Example:
+        >>> search("") == list()
+        True
+    """
+    raw = _text("text", text)
+    total = len(list())
+    out = (_u32 * max(total, 1))()
+    count = _sz()
+    _call("rm_constants_search", [ctypes.c_char_p, _sz, ctypes.POINTER(_u32), _sz,
+                                  ctypes.POINTER(_sz)],
+          raw, len(raw), out, total, ctypes.byref(count))
+    return [out[i] for i in range(min(count.value, total))]
+
+
+def list() -> "builtins.list[int]":  # noqa: A001 - the Rust name
+    """The indexes of all constants, in the order of the table.
+
+    Example:
+        >>> list()[:2]
+        [0, 1]
+    """
+    return _get_uints("rm_constants_list", [ctypes.POINTER(_u32), _sz, ctypes.POINTER(_sz)])
+
+
+def codata_year() -> int:
+    """The year of the CODATA adjustment of the main table.
+
+    Example:
+        >>> codata_year()
+        2022
+    """
+    out = _u16()
+    _call("rm_constants_codata_year", [ctypes.POINTER(_u16)], ctypes.byref(out))
+    return out.value
+
+
+def years() -> "builtins.list[int]":
+    """The years of the adjustments that the library has, from the oldest.
+
+    Example:
+        >>> years()[-1] == codata_year()
+        True
+    """
+    return _get_uints("rm_constants_years", [ctypes.POINTER(_u16), _sz, ctypes.POINTER(_sz)])
+
+
+def value_in(c: ConstantRef, year: int) -> float:
+    """The value of ``c`` in the adjustment of ``year``, in its unit.
+
+    Example:
+        >>> value_in("speed_of_light", 2014)
+        299792458.0
+    """
+    out = ctypes.c_double()
+    _call("rm_constants_value_in", [_u32, _u16, ctypes.POINTER(ctypes.c_double)],
+          _index(c), _int("year", year, 0xFFFF), ctypes.byref(out))
+    return out.value
+
+
+def measured_in(c: ConstantRef, year: int) -> Measured:
+    """The value and standard uncertainty of ``c`` in the adjustment of ``year``.
+
+    Example:
+        >>> measured_in("speed_of_light", 2014).std_dev
+        0.0
+    """
+    a, b = ctypes.c_double(), ctypes.c_double()
+    d = ctypes.POINTER(ctypes.c_double)
+    _call("rm_constants_measured_in", [_u32, _u16, d, d], _index(c),
+          _int("year", year, 0xFFFF), ctypes.byref(a), ctypes.byref(b))
+    return Measured(a.value, b.value)
+
+
+def is_exact_in(c: ConstantRef, year: int) -> bool:
+    """True when ``c`` is exact in the adjustment of ``year``.
+
+    Example:
+        >>> is_exact_in("speed_of_light", 2014)
+        True
+    """
+    out = ctypes.c_int32()
+    _call("rm_constants_is_exact_in", [_u32, _u16, ctypes.POINTER(ctypes.c_int32)],
+          _index(c), _int("year", year, 0xFFFF), ctypes.byref(out))
+    return out.value != 0
+
+
+def change_in_sigma(c: ConstantRef, from_year: int, to_year: int) -> float:
+    """The change of ``c`` between two adjustments, in units of the earlier standard uncertainty.
+
+    Example:
+        >>> change_in_sigma("electron_mass", 2014, 2022) > 0
+        True
+    """
+    out = ctypes.c_double()
+    _call("rm_constants_change_in_sigma", [_u32, _u16, _u16, ctypes.POINTER(ctypes.c_double)],
+          _index(c), _int("from_year", from_year, 0xFFFF), _int("to_year", to_year, 0xFFFF),
+          ctypes.byref(out))
+    return out.value
+
+def speed_of_light() -> float:
+    """The value of the speed of light in vacuum, in m s-1.
+
+    Example:
+        >>> speed_of_light() == value("speed_of_light")
+        True
+    """
+    return _get_double0("rm_constants_speed_of_light")
+
+
+def speed_of_light_u() -> Measured:
+    """The value and standard uncertainty of the speed of light in vacuum, both in m s-1.
+
+    Example:
+        >>> speed_of_light_u().value == speed_of_light()
+        True
+    """
+    return _get_pair0("rm_constants_speed_of_light_u")
+
+def planck() -> float:
+    """The value of the Planck constant, in J Hz-1.
+
+    Example:
+        >>> planck() == value("planck")
+        True
+    """
+    return _get_double0("rm_constants_planck")
+
+
+def planck_u() -> Measured:
+    """The value and standard uncertainty of the Planck constant, both in J Hz-1.
+
+    Example:
+        >>> planck_u().value == planck()
+        True
+    """
+    return _get_pair0("rm_constants_planck_u")
+
+def reduced_planck() -> float:
+    """The value of the reduced Planck constant, in Js.
+
+    Example:
+        >>> reduced_planck() == value("hbar")
+        True
+    """
+    return _get_double0("rm_constants_reduced_planck")
+
+
+def reduced_planck_u() -> Measured:
+    """The value and standard uncertainty of the reduced Planck constant, both in Js.
+
+    Example:
+        >>> reduced_planck_u().value == reduced_planck()
+        True
+    """
+    return _get_pair0("rm_constants_reduced_planck_u")
+
+def elementary_charge() -> float:
+    """The value of the elementary charge, in C.
+
+    Example:
+        >>> elementary_charge() == value("elementary_charge")
+        True
+    """
+    return _get_double0("rm_constants_elementary_charge")
+
+
+def elementary_charge_u() -> Measured:
+    """The value and standard uncertainty of the elementary charge, both in C.
+
+    Example:
+        >>> elementary_charge_u().value == elementary_charge()
+        True
+    """
+    return _get_pair0("rm_constants_elementary_charge_u")
+
+def boltzmann() -> float:
+    """The value of the Boltzmann constant, in J K-1.
+
+    Example:
+        >>> boltzmann() == value("boltzmann_constant")
+        True
+    """
+    return _get_double0("rm_constants_boltzmann")
+
+
+def boltzmann_u() -> Measured:
+    """The value and standard uncertainty of the Boltzmann constant, both in J K-1.
+
+    Example:
+        >>> boltzmann_u().value == boltzmann()
+        True
+    """
+    return _get_pair0("rm_constants_boltzmann_u")
+
+def avogadro() -> float:
+    """The value of the Avogadro constant, in mol-1.
+
+    Example:
+        >>> avogadro() == value("avogadro_constant")
+        True
+    """
+    return _get_double0("rm_constants_avogadro")
+
+
+def avogadro_u() -> Measured:
+    """The value and standard uncertainty of the Avogadro constant, both in mol-1.
+
+    Example:
+        >>> avogadro_u().value == avogadro()
+        True
+    """
+    return _get_pair0("rm_constants_avogadro_u")
+
+def gas_constant() -> float:
+    """The value of the molar gas constant, in J mol-1 K-1.
+
+    Example:
+        >>> gas_constant() == value("molar_gas_constant")
+        True
+    """
+    return _get_double0("rm_constants_gas_constant")
+
+
+def gas_constant_u() -> Measured:
+    """The value and standard uncertainty of the molar gas constant, both in J mol-1 K-1.
+
+    Example:
+        >>> gas_constant_u().value == gas_constant()
+        True
+    """
+    return _get_pair0("rm_constants_gas_constant_u")
+
+def gravitation() -> float:
+    """The value of the Newtonian constant of gravitation, in m3 kg-1 s-2.
+
+    Example:
+        >>> gravitation() == value("newtonian_gravitation")
+        True
+    """
+    return _get_double0("rm_constants_gravitation")
+
+
+def gravitation_u() -> Measured:
+    """The value and standard uncertainty of the Newtonian constant of gravitation, both in m3 kg-1 s-2.
+
+    Example:
+        >>> gravitation_u().value == gravitation()
+        True
+    """
+    return _get_pair0("rm_constants_gravitation_u")
+
+def electron_mass() -> float:
+    """The value of the electron mass, in kg.
+
+    Example:
+        >>> electron_mass() == value("electron_mass")
+        True
+    """
+    return _get_double0("rm_constants_electron_mass")
+
+
+def electron_mass_u() -> Measured:
+    """The value and standard uncertainty of the electron mass, both in kg.
+
+    Example:
+        >>> electron_mass_u().value == electron_mass()
+        True
+    """
+    return _get_pair0("rm_constants_electron_mass_u")
+
+def proton_mass() -> float:
+    """The value of the proton mass, in kg.
+
+    Example:
+        >>> proton_mass() == value("proton_mass")
+        True
+    """
+    return _get_double0("rm_constants_proton_mass")
+
+
+def proton_mass_u() -> Measured:
+    """The value and standard uncertainty of the proton mass, both in kg.
+
+    Example:
+        >>> proton_mass_u().value == proton_mass()
+        True
+    """
+    return _get_pair0("rm_constants_proton_mass_u")
+
+def neutron_mass() -> float:
+    """The value of the neutron mass, in kg.
+
+    Example:
+        >>> neutron_mass() == value("neutron_mass")
+        True
+    """
+    return _get_double0("rm_constants_neutron_mass")
+
+
+def neutron_mass_u() -> Measured:
+    """The value and standard uncertainty of the neutron mass, both in kg.
+
+    Example:
+        >>> neutron_mass_u().value == neutron_mass()
+        True
+    """
+    return _get_pair0("rm_constants_neutron_mass_u")
+
+def atomic_mass_constant() -> float:
+    """The value of the atomic mass constant, in kg.
+
+    Example:
+        >>> atomic_mass_constant() == value("atomic_mass_constant")
+        True
+    """
+    return _get_double0("rm_constants_atomic_mass_constant")
+
+
+def atomic_mass_constant_u() -> Measured:
+    """The value and standard uncertainty of the atomic mass constant, both in kg.
+
+    Example:
+        >>> atomic_mass_constant_u().value == atomic_mass_constant()
+        True
+    """
+    return _get_pair0("rm_constants_atomic_mass_constant_u")
+
+def fine_structure() -> float:
+    """The value of the fine-structure constant, in 1.
+
+    Example:
+        >>> fine_structure() == value("fine_structure_constant")
+        True
+    """
+    return _get_double0("rm_constants_fine_structure")
+
+
+def fine_structure_u() -> Measured:
+    """The value and standard uncertainty of the fine-structure constant, both in 1.
+
+    Example:
+        >>> fine_structure_u().value == fine_structure()
+        True
+    """
+    return _get_pair0("rm_constants_fine_structure_u")
+
+def vacuum_permittivity() -> float:
+    """The value of the vacuum electric permittivity, in F m-1.
+
+    Example:
+        >>> vacuum_permittivity() == value("epsilon_0")
+        True
+    """
+    return _get_double0("rm_constants_vacuum_permittivity")
+
+
+def vacuum_permittivity_u() -> Measured:
+    """The value and standard uncertainty of the vacuum electric permittivity, both in F m-1.
+
+    Example:
+        >>> vacuum_permittivity_u().value == vacuum_permittivity()
+        True
+    """
+    return _get_pair0("rm_constants_vacuum_permittivity_u")
+
+def vacuum_permeability() -> float:
+    """The value of the vacuum magnetic permeability, in N A-2.
+
+    Example:
+        >>> vacuum_permeability() == value("mu_0")
+        True
+    """
+    return _get_double0("rm_constants_vacuum_permeability")
+
+
+def vacuum_permeability_u() -> Measured:
+    """The value and standard uncertainty of the vacuum magnetic permeability, both in N A-2.
+
+    Example:
+        >>> vacuum_permeability_u().value == vacuum_permeability()
+        True
+    """
+    return _get_pair0("rm_constants_vacuum_permeability_u")
+
+def stefan_boltzmann() -> float:
+    """The value of the Stefan-Boltzmann constant, in W m-2 K-4.
+
+    Example:
+        >>> stefan_boltzmann() == value("stefan_boltzmann_constant")
+        True
+    """
+    return _get_double0("rm_constants_stefan_boltzmann")
+
+
+def stefan_boltzmann_u() -> Measured:
+    """The value and standard uncertainty of the Stefan-Boltzmann constant, both in W m-2 K-4.
+
+    Example:
+        >>> stefan_boltzmann_u().value == stefan_boltzmann()
+        True
+    """
+    return _get_pair0("rm_constants_stefan_boltzmann_u")
+
+def rydberg() -> float:
+    """The value of the Rydberg constant, in m-1.
+
+    Example:
+        >>> rydberg() == value("rydberg_constant")
+        True
+    """
+    return _get_double0("rm_constants_rydberg")
+
+
+def rydberg_u() -> Measured:
+    """The value and standard uncertainty of the Rydberg constant, both in m-1.
+
+    Example:
+        >>> rydberg_u().value == rydberg()
+        True
+    """
+    return _get_pair0("rm_constants_rydberg_u")
+
+def bohr_radius() -> float:
+    """The value of the Bohr radius, in m.
+
+    Example:
+        >>> bohr_radius() == value("bohr_radius")
+        True
+    """
+    return _get_double0("rm_constants_bohr_radius")
+
+
+def bohr_radius_u() -> Measured:
+    """The value and standard uncertainty of the Bohr radius, both in m.
+
+    Example:
+        >>> bohr_radius_u().value == bohr_radius()
+        True
+    """
+    return _get_pair0("rm_constants_bohr_radius_u")
+
+def bohr_magneton() -> float:
+    """The value of the Bohr magneton, in J T-1.
+
+    Example:
+        >>> bohr_magneton() == value("bohr_magneton")
+        True
+    """
+    return _get_double0("rm_constants_bohr_magneton")
+
+
+def bohr_magneton_u() -> Measured:
+    """The value and standard uncertainty of the Bohr magneton, both in J T-1.
+
+    Example:
+        >>> bohr_magneton_u().value == bohr_magneton()
+        True
+    """
+    return _get_pair0("rm_constants_bohr_magneton_u")
+
+def faraday() -> float:
+    """The value of the Faraday constant, in C mol-1.
+
+    Example:
+        >>> faraday() == value("faraday_constant")
+        True
+    """
+    return _get_double0("rm_constants_faraday")
+
+
+def faraday_u() -> Measured:
+    """The value and standard uncertainty of the Faraday constant, both in C mol-1.
+
+    Example:
+        >>> faraday_u().value == faraday()
+        True
+    """
+    return _get_pair0("rm_constants_faraday_u")

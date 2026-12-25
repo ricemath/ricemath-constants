@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathconstants"
+version = "0.1.0"
+description = "CODATA physical constants with standard uncertainty, unit and an exact flag."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["pyrmathconstants"]
+
+[tool.setuptools.package-data]
+pyrmathconstants = ["py.typed", "*.so", "*.dylib", "*.dll"]
+
+[tool.mypy]
+strict = true
+
+[tool.ruff]
+line-length = 100
