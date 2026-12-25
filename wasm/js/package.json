@@ -1,0 +1,18 @@
+{
+  "name": "@ricemath/constants",
+  "version": "0.1.0",
+  "description": "Physical constants of the CODATA adjustments with standard uncertainty, unit and an exact flag (WebAssembly).",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./constants.wasm": "./constants.wasm"
+  },
+  "files": ["index.js", "index.d.ts", "constants.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "sideEffects": false,
+  "repository": "https://github.com/ricemath/ricemath-constants",
+  "keywords": ["constants", "physics", "codata", "uncertainty", "wasm"]
+}
