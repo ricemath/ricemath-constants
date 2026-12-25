@@ -28,9 +28,13 @@ fn no_committed_link_has_an_absolute_target() {
             .output()
             .expect("git cat-file runs");
         let target = String::from_utf8_lossy(&target.stdout).trim().to_string();
-        if target.starts_with('/') || target.starts_with('\\') || target.chars().nth(1) == Some(':') {
+        if target.starts_with('/') || target.starts_with('\\') || target.chars().nth(1) == Some(':')
+        {
             bad.push(format!("{path} -> {target}"));
         }
     }
-    assert!(bad.is_empty(), "committed links with absolute targets: {bad:?}");
+    assert!(
+        bad.is_empty(),
+        "committed links with absolute targets: {bad:?}"
+    );
 }
