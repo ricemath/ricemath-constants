@@ -84,6 +84,14 @@ nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --exa
 (cd wasm/js && tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts)
 node wasm/js/test/replay.mjs "$WASM_DIR/rust_results.tsv"
 rm -rf "$WASM_DIR"
+echo "== Excel add-in: generated files, strict TypeScript, eslint, fixtures under Node"
+python3 -I tools/gen_excel.py --check
+(cd excel && tsc -p tsconfig.json)
+command -v eslint >/dev/null 2>&1 || { echo "eslint is not installed"; exit 1; }
+(cd excel && eslint .)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PWD/target/excel_rust_results.tsv"
+node excel/test/replay.ts "$PWD/target/excel_rust_results.tsv"
+node excel/test/coverage.ts
 echo "== Python package: ruff, mypy, fixtures, 4 threads"
 PY_LIB="$PWD/target/debug/libricemath_constants_capi.so"
 PY_DIR=$(mktemp -d)
