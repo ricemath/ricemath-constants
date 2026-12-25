@@ -1,0 +1,1 @@
+Plan: fortran/ fpm pkg (iso_c_binding module, test replaying tests/data tsv via C lib), gate step, README. No check_pages.py / under-construction.md exist.
