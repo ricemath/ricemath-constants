@@ -51,7 +51,9 @@ copy RMKEYS.
 01 n-named        pic 9(6) value 0.
 01 num-txt        pic x(120).
 01 ten            usage comp-2 value 10.
-01 num-f          usage comp-2.
+01 num-sc         pic s9(5).
+01 num-step       pic s9(5).
+01 num-j          pic 9(5).
 01 num-p          usage comp-2.
 01 num-val        usage comp-2.
 01 num-mant       pic x(120).
@@ -96,7 +98,8 @@ parse-num.
     end-if
     if num-mant(1:1) = "-"
         move "y" to num-neg
-        move num-mant(2:) to num-mant
+        move num-mant(2:) to num-digits
+        move num-digits to num-mant
     end-if
     move function length(function trim(num-mant)) to num-len
     move 0 to num-pt
@@ -123,18 +126,36 @@ parse-num.
         if num-i > 17 move 17 to num-i end-if
         move function numval(num-digits(num-k:num-i)) to num-int
         compute num-e10 = num-e10 + (num-pt - 1) - (num-k - 1) - num-i
-        move num-int to num-f
-        *> A negative power of 10 in one step gives 0 in GnuCOBOL: divide by the positive power.
-        if num-e10 < 0
-            compute num-e10 = 0 - num-e10
-            compute num-p = ten ** num-e10
-            compute num-val = num-f / num-p
-        else
-            compute num-p = ten ** num-e10
-            compute num-val = num-f * num-p
-        end-if
+        *> The ** operator of GnuCOBOL is not exact for powers of 10. A power up to 10**22 is
+        *> exact in a double, so the scale is applied in steps of at most 22.
+        move num-int to num-val
+        move num-e10 to num-sc
+        perform until num-sc = 0
+            if num-sc > 22
+                move 22 to num-step
+            else
+                if num-sc < -22
+                    move -22 to num-step
+                else
+                    move num-sc to num-step
+                end-if
+            end-if
+            perform scale-step
+            compute num-sc = num-sc - num-step
+        end-perform
     end-if
     if num-neg = "y" compute num-val = 0 - num-val end-if.
+
+scale-step.
+    move 1 to num-p
+    perform varying num-j from 1 by 1 until num-j > function abs(num-step)
+        compute num-p = num-p * 10
+    end-perform
+    if num-step < 0
+        compute num-val = num-val / num-p
+    else
+        compute num-val = num-val * num-p
+    end-if.
 
 find-key.
     *> in: f2 holds a key; out: idx
@@ -286,7 +307,8 @@ check-texts.
         by reference needed by reference RM-CONSTANTS-DETAIL returning status-rc
     perform check-status
     add 1 to checks
-    if txt(1:needed) not = "speed_of_light" or needed not = 15
+    *> `needed` counts the final 0 byte
+    if txt(1:14) not = "speed_of_light" or needed not = 15
         add 1 to fails display "FAIL key text"
     end-if
     move "unit" to lbl
@@ -294,7 +316,7 @@ check-texts.
         by reference needed by reference RM-CONSTANTS-DETAIL returning status-rc
     perform check-status
     add 1 to checks
-    if txt(1:needed) not = "m s-1"
+    if txt(1:5) not = "m s-1" or needed not = 6
         add 1 to fails display "FAIL unit text"
     end-if
     move "name" to lbl
@@ -302,7 +324,7 @@ check-texts.
         by reference needed by reference RM-CONSTANTS-DETAIL returning status-rc
     perform check-status
     add 1 to checks
-    if txt(1:needed) not = "speed of light in vacuum"
+    if txt(1:24) not = "speed of light in vacuum"
         add 1 to fails display "FAIL name text"
     end-if
     move "is_exact" to lbl
@@ -329,7 +351,7 @@ check-texts.
         by reference RM-CONSTANTS-DETAIL returning status-rc
     perform check-status
     add 1 to checks
-    if got not = 0 or got2 not = 299792458 add 1 to fails display "FAIL measured" end-if.
+    if got2 not = 0 or got not = 299792458 add 1 to fails display "FAIL measured" end-if.
 
 check-lists.
     move "list" to lbl
