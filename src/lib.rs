@@ -30,7 +30,7 @@ fn entry(c: Constant) -> &'static Entry {
     &TABLE[c as usize]
 }
 
-/// The recommended value of a constant, in the unit of [`unit`].
+/// The recommended value of a constant, in the unit of [`unit()`].
 ///
 /// Valid range: any constant. Errors: none, and no input makes it panic.
 ///
@@ -44,7 +44,7 @@ pub fn value(c: Constant) -> f64 {
     entry(c).value
 }
 
-/// The standard uncertainty of a constant, in the unit of [`unit`]. It is 0 for an exact constant.
+/// The standard uncertainty of a constant, in the unit of [`unit()`]. It is 0 for an exact constant.
 ///
 /// Valid range: any constant. Errors: none.
 ///
