@@ -567,4 +567,13 @@ excel replay ok: 4857 checks
 excel coverage ok: 58 functions
 == Python package: ruff, mypy, fixtures, 4 threads
 All checks passed!
-......
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.791s
+
+OK
+== Ada library: gprbuild with warnings as errors, tests, fixture replay
+test_library: 29 checks passed
+replay ok: 6716 checks
+== Go package: gofmt, vet, golangci-lint, build, tests with the race detector
+0 issues.
