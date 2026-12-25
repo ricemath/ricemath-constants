@@ -88,8 +88,8 @@ rm -rf "$WASM_DIR"
 echo "== Excel add-in: generated files, strict TypeScript, eslint, fixtures under Node"
 python3 -I tools/gen_excel.py --check
 (cd excel && tsc -p tsconfig.json)
-command -v eslint >/dev/null 2>&1 || { echo "eslint is not installed"; exit 1; }
-(cd excel && eslint .)
+[ -x excel/node_modules/.bin/eslint ] || { echo "eslint is not installed"; exit 1; }
+(cd excel && node_modules/.bin/eslint .)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PWD/target/excel_rust_results.tsv"
 node excel/test/replay.ts "$PWD/target/excel_rust_results.tsv"
 node excel/test/coverage.ts
