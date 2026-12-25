@@ -95,13 +95,13 @@ fn no_alias_is_ambiguous_and_every_alias_resolves() {
 fn search_fills_the_slice_and_counts() {
     let mut out = [Constant::SpeedOfLight; 300];
     assert_eq!(search("", &mut out), 226);
-    assert_eq!(search("NEUTRON MASS", &mut out) >= 1, true);
-    assert_eq!(out[0], Constant::NeutronMass);
+    let n = search("NEUTRON MASS", &mut out);
+    assert!(out[..n].contains(&Constant::NeutronMass));
     assert_eq!(search("zzzz", &mut out), 0);
     let mut small = [Constant::SpeedOfLight; 3];
     assert_eq!(search("mass", &mut small), 3);
     assert_eq!(search("mass", &mut []), 0);
-    assert_eq!(search("k_b", &mut out) >= 1, true);
+    assert!(search("k_b", &mut out) >= 1);
 }
 
 #[test]

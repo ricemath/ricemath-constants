@@ -7,7 +7,7 @@ It shares no code with the crate. Columns: function, key, expected value (50 dig
 import sys
 from pathlib import Path
 
-from mpmath import mp, mpf
+from mpmath import mp, mpf, pi
 
 setattr(mp, "dps", 50)
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -28,9 +28,18 @@ def main():
     lines = (ROOT / "spec" / "constants.tsv").read_text().splitlines()
     head = lines[0].split("\t")
     t = {r[0]: dict(zip(head, r)) for r in (x.split("\t") for x in lines[1:])}
+    values = {k: mpf(r["value"]) for k, r in t.items()}
+    # The document prints hbar truncated; the exact value is h / (2 pi).
+    h, c, e = values["planck"], values["speed_of_light"], values["elementary_charge"]
+    k, na = values["boltzmann_constant"], values["avogadro_constant"]
+    values["hbar"] = h / (2 * pi)
+    # The same for the exact constants that the document prints rounded.
+    values["molar_gas_constant"] = na * k
+    values["faraday_constant"] = na * e
+    values["stefan_boltzmann_constant"] = pi ** 2 / 60 * k ** 4 / (values["hbar"] ** 3 * c ** 2)
     out = ["function\tkey\texpected\tuncertainty"]
     for fn, key in NAMED.items():
-        out.append(f"{fn}\t{key}\t{mp.nstr(mpf(t[key]['value']), 50, strip_zeros=False)}\t"
+        out.append(f"{fn}\t{key}\t{mp.nstr(values[key], 50, strip_zeros=False)}\t"
                    f"{mp.nstr(mpf(t[key]['uncertainty']), 50, strip_zeros=False)}")
     text = "\n".join(out) + "\n"
     target = ROOT / "tests" / "data" / "named_constants.tsv"

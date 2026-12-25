@@ -111,7 +111,10 @@ pub(crate) fn find_in<'a>(table: &'static str, text: &'a str) -> Result<Constant
 
 /// Finds a constant by exact key, then by symbol, then by name, without regard to case.
 ///
-/// Valid range: any text. Errors: [`LookupError::NotFound`] names the text; [`LookupError::Ambiguous`]
+/// Valid range: any text.
+///
+/// # Errors
+/// [`LookupError::NotFound`] names the text; [`LookupError::Ambiguous`]
 /// names both keys of a symbol with two meanings. No input makes it panic.
 ///
 /// # Examples
@@ -127,7 +130,10 @@ pub fn find(text: &str) -> Result<Constant, LookupError<'_>> {
 
 /// Finds a constant by its exact key (case-sensitive).
 ///
-/// Valid range: any text. Errors: [`LookupError::NotFound`] names the text.
+/// Valid range: any text.
+///
+/// # Errors
+/// [`LookupError::NotFound`] names the text.
 ///
 /// # Examples
 /// ```
