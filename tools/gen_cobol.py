@@ -19,7 +19,7 @@ def build():
         key = line.split("\t")[0]
         if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", key):
             raise SystemExit(f"gen_cobol: {key!r} cannot be a COBOL name")
-        out.append(f"       78 RM-C-{key.upper().replace('_', '-')}".ljust(48) + f"VALUE {i}.")
+        out.append(f"       78 RM-C-{key.upper().replace(chr(95), chr(45))} VALUE {i}.")
     return "\n".join(out) + "\n"
 
 
