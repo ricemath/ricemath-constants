@@ -6,7 +6,7 @@ use std::fmt::Write;
 
 const PAGE: &str = include_str!("../docs/pages/examples.md");
 
-/// The text of the n-th (from 0) fenced block that starts with ```text.
+/// The text of the n-th (from 0) fenced block of the kind `text`.
 fn output_block(n: usize) -> String {
     let mut blocks = PAGE.split("```text\n").skip(1);
     let block = blocks.nth(n).expect("the page has this output block");
@@ -30,7 +30,12 @@ fn example_two() -> String {
     writeln!(out, "name: {}", name(c)).unwrap();
     writeln!(out, "exact in 2014: {:?}", is_exact_in(c, 2014)).unwrap();
     writeln!(out, "exact in 2022: {:?}", is_exact_in(c, 2022)).unwrap();
-    writeln!(out, "no such constant: {:?}", find("no such constant").is_err()).unwrap();
+    writeln!(
+        out,
+        "no such constant: {:?}",
+        find("no such constant").is_err()
+    )
+    .unwrap();
     out
 }
 
@@ -41,7 +46,11 @@ fn example_three() -> String {
         writeln!(out, "{year}: {:e}", value_in(c, *year).unwrap()).unwrap();
     }
     let shift = change_in_sigma(c, 2014, 2022).unwrap();
-    writeln!(out, "shift 2014 to 2022 in standard uncertainties: {shift:.3}").unwrap();
+    writeln!(
+        out,
+        "shift 2014 to 2022 in standard uncertainties: {shift:.3}"
+    )
+    .unwrap();
     writeln!(out, "year 2018: {}", value_in(c, 2018).unwrap_err()).unwrap();
     out
 }

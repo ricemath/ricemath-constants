@@ -34,12 +34,17 @@ fn each_public_function_is_on_the_page_with_units_range_and_errors() {
         if name.ends_with("_u") {
             // The `_u` form is described with its plain function: "`name_u()` gives a `Measured`".
             let plain = name.trim_end_matches("_u");
-            assert!(PAGE.contains(&format!("`{name}()`")), "{name} is not named on the page");
+            assert!(
+                PAGE.contains(&format!("`{name}()`")),
+                "{name} is not named on the page"
+            );
             assert!(PAGE.contains(&format!("## `{plain}`")), "{plain}");
             continue;
         }
         let heading = format!("## `{name}`");
-        let start = PAGE.find(&heading).unwrap_or_else(|| panic!("{name} is not on the page"));
+        let start = PAGE
+            .find(&heading)
+            .unwrap_or_else(|| panic!("{name} is not on the page"));
         let section = PAGE[start + heading.len()..].split("\n## ").next().unwrap();
         for word in ["Units:", "range", "Errors:"] {
             assert!(section.contains(word), "{name}: the page has no `{word}`");

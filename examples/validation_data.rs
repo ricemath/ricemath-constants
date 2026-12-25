@@ -2,6 +2,7 @@
 //! `tools/validation_report.py` runs this example and writes docs/validation-report.json.
 //! Output: one line for each function, `name<TAB>cases<TAB>largest relative error`.
 
+#![allow(clippy::wildcard_imports)] // the example uses the whole public API
 use ricemath_constants::*;
 
 const RELATIONS: &str = include_str!("../tests/data/codata_relations.tsv");
@@ -57,7 +58,7 @@ fn named(name: &str) -> (f64, Measured<f64>) {
 
 fn main() {
     let mut rows: Vec<(String, Stat)> = Vec::new();
-    let mut stat = |name: &str, rows: &mut Vec<(String, Stat)>| -> usize {
+    let stat = |name: &str, rows: &mut Vec<(String, Stat)>| -> usize {
         if let Some(i) = rows.iter().position(|r| r.0 == name) {
             i
         } else {
@@ -79,7 +80,9 @@ fn main() {
         let i = stat(f[0], &mut rows);
         rows[i].1.add(err(v, want));
         let i = stat(&format!("{}_u", f[0]), &mut rows);
-        rows[i].1.add(err(m.std_dev(), sigma).max(err(m.value(), want)));
+        rows[i]
+            .1
+            .add(err(m.std_dev(), sigma).max(err(m.value(), want)));
     }
     for line in EARLIER.lines().skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
@@ -92,11 +95,15 @@ fn main() {
             rows[i].1.add(err(value_in(c, year).unwrap(), want));
             let i = stat("measured_in", &mut rows);
             let m = measured_in(c, year).unwrap();
-            rows[i].1.add(err(m.std_dev(), sigma).max(err(m.value(), want)));
+            rows[i]
+                .1
+                .add(err(m.std_dev(), sigma).max(err(m.value(), want)));
         } else {
             let from: u16 = f[3].parse().unwrap();
             let i = stat("change_in_sigma", &mut rows);
-            rows[i].1.add(err(change_in_sigma(c, from, year).unwrap(), want));
+            rows[i]
+                .1
+                .add(err(change_in_sigma(c, from, year).unwrap(), want));
         }
     }
     rows.sort_by(|a, b| a.0.cmp(&b.0));
