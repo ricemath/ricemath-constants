@@ -66,9 +66,9 @@ def main():
         "bohr_magneton": (e * hbar / (2 * me), "e hbar / (2 m_e)"),
         "nuclear_magneton": (e * hbar / (2 * mp_), "e hbar / (2 m_p)"),
         "bohr_radius": (hbar / (al * me * c), "hbar / (alpha m_e c)"),
-        "hartree_energy": (al ** 2 * me * c * c, "alpha^2 m_e c^2"),
-        "rydberg_constant": (al ** 2 * me * c / (2 * h), "alpha^2 m_e c / (2 h)"),
-        "rydberg_frequency": (al ** 2 * me * c * c / (2 * h), "alpha^2 m_e c^2 / (2 h)"),
+        "hartree_energy": (2 * h * c * v["rydberg_constant"], "2 h c R_inf"),
+        "rydberg_energy_j": (h * c * v["rydberg_constant"], "h c R_inf"),
+        "rydberg_frequency": (c * v["rydberg_constant"], "c R_inf"),
         "classical_electron_radius": (al * hbar / (me * c), "alpha hbar / (m_e c)"),
         "thomson_cross_section": (8 * pi / 3 * re ** 2, "(8 pi / 3) r_e^2"),
         "electron_reduced_compton_wavelength": (hbar / (me * c), "hbar / (m_e c)"),
@@ -86,8 +86,10 @@ def main():
         "electron_mass_energy_j": (me * c * c, "m_e c^2"),
         "proton_mass_energy_j": (mp_ * c * c, "m_p c^2"),
     }
+    defining = {x: (v[x], "digits of the document") for x in (
+        "speed_of_light", "planck", "elementary_charge", "boltzmann_constant", "avogadro_constant")}
     lines = ["key\texpected\tkind\tformula"]
-    for kind, group in (("exact", exact), ("derived", derived)):
+    for kind, group in (("defining", defining), ("exact", exact), ("derived", derived)):
         for key, (val, text) in group.items():
             assert key in t, key
             lines.append(f"{key}\t{mp.nstr(val, 50, strip_zeros=False)}\t{kind}\t{text}")
