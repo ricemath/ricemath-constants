@@ -10,8 +10,8 @@ nothing but the files of spec/ and src/named.rs, so two runs write the same byte
 import importlib.util
 import re
 import sys
-from fractions import Fraction
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,17 +20,14 @@ SRC = ROOT / "ada" / "src"
 
 def load_table_tool():
     spec = importlib.util.spec_from_file_location("gen_table", ROOT / "tools" / "gen_table.py")
+    if spec is None or spec.loader is None:
+        raise SystemExit("gen_ada: tools/gen_table.py cannot be loaded")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 GT = load_table_tool()
-RESERVED = set("""abort abs abstract accept access aliased all and array at begin body case constant declare
-delay delta digits do else elsif end entry exception exit for function generic goto if in interface is
-limited loop mod new not null of or others out overriding package parallel pragma private procedure
-protected raise range record rem renames requeue return reverse select separate some subtype synchronized
-tagged task terminate then type until use when while with xor""".split())
 
 
 def ident(key):
@@ -195,7 +192,7 @@ def alias_spec(ids):
                    "      Id    : Constant_Id;", "      Kind  : Alias_Kind;", "   end record;", "",
                    "   Rows : constant array (1 .. Count) of Alias_Row :="]
     items = []
-    for (alias, key, kind), f, l in zip(rows, first, last):
+    for (_alias, key, kind), f, l in zip(rows, first, last):
         k = {"symbol": "Symbol", "name": "Name_Alias"}[kind]
         items.append(f"(First => {f}, Last => {l}, Id => {ids[key]}, Kind => {k})")
     body = wrap(items, "     [", width=170)
