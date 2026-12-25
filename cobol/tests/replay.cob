@@ -124,8 +124,15 @@ parse-num.
         move function numval(num-digits(num-k:num-i)) to num-int
         compute num-e10 = num-e10 + (num-pt - 1) - (num-k - 1) - num-i
         move num-int to num-f
-        compute num-p = ten ** num-e10
-        compute num-val = num-f * num-p
+        *> A negative power of 10 in one step gives 0 in GnuCOBOL: divide by the positive power.
+        if num-e10 < 0
+            compute num-e10 = 0 - num-e10
+            compute num-p = ten ** num-e10
+            compute num-val = num-f / num-p
+        else
+            compute num-p = ten ** num-e10
+            compute num-val = num-f * num-p
+        end-if
     end-if
     if num-neg = "y" compute num-val = 0 - num-val end-if.
 
