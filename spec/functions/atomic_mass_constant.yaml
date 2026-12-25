@@ -1,0 +1,9 @@
+name: atomic_mass_constant
+signature: pub const fn atomic_mass_constant() -> f64
+summary: The SI value of the atomic mass constant.
+units: kg
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `atomic_mass_constant_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: atomic_mass_constant() == value(Constant::AtomicMassConstant)
+test: tests/named_constants.rs and the doc test of the function

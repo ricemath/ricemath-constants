@@ -1,0 +1,9 @@
+name: faraday
+signature: pub const fn faraday() -> f64
+summary: The SI value of the faraday constant.
+units: C mol-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `faraday_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: faraday() == value(Constant::FaradayConstant)
+test: tests/named_constants.rs and the doc test of the function

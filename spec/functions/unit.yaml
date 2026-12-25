@@ -1,0 +1,9 @@
+name: unit
+signature: pub fn unit(c: Constant) -> &'static str
+summary: The unit as the document prints it in ASCII; `1` when the number has no unit.
+units: the unit of the constant, see `unit`; no argument has a unit
+valid_range: any variant of `Constant`
+errors: none; no input makes the function panic
+forms: plain call only; the input is a constant, not a real number, so there is no `_u`, `_propagate` or `_with` form
+example: unit(Constant::SpeedOfLight) == "m s-1"
+test: tests/codata_table.rs, tests/codata_relations.rs and the doc test of the function

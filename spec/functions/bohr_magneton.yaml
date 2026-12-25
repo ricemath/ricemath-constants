@@ -1,0 +1,9 @@
+name: bohr_magneton
+signature: pub const fn bohr_magneton() -> f64
+summary: The SI value of the bohr magneton.
+units: J T-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `bohr_magneton_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: bohr_magneton() == value(Constant::BohrMagneton)
+test: tests/named_constants.rs and the doc test of the function

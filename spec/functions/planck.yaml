@@ -1,0 +1,9 @@
+name: planck
+signature: pub const fn planck() -> f64
+summary: The SI value of the planck.
+units: J Hz-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `planck_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: planck() == value(Constant::Planck)
+test: tests/named_constants.rs and the doc test of the function

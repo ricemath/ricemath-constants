@@ -1,0 +1,9 @@
+name: gas_constant
+signature: pub const fn gas_constant() -> f64
+summary: The SI value of the molar gas constant.
+units: J mol-1 K-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `gas_constant_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: gas_constant() == value(Constant::MolarGasConstant)
+test: tests/named_constants.rs and the doc test of the function

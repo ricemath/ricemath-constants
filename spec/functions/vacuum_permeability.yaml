@@ -1,0 +1,9 @@
+name: vacuum_permeability
+signature: pub const fn vacuum_permeability() -> f64
+summary: The SI value of the mu 0.
+units: N A-2
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `vacuum_permeability_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: vacuum_permeability() == value(Constant::Mu0)
+test: tests/named_constants.rs and the doc test of the function

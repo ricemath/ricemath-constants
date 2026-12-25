@@ -1,0 +1,9 @@
+name: fine_structure
+signature: pub const fn fine_structure() -> f64
+summary: The SI value of the fine structure constant.
+units: 1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `fine_structure_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: fine_structure() == value(Constant::FineStructureConstant)
+test: tests/named_constants.rs and the doc test of the function

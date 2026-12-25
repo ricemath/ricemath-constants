@@ -1,0 +1,9 @@
+name: rydberg
+signature: pub const fn rydberg() -> f64
+summary: The SI value of the rydberg constant.
+units: m-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `rydberg_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: rydberg() == value(Constant::RydbergConstant)
+test: tests/named_constants.rs and the doc test of the function

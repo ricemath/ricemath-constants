@@ -1,0 +1,9 @@
+name: find
+signature: pub fn find(text: &str) -> Result<Constant, LookupError<'_>>
+summary: Find a constant by key, symbol or name.
+units: none
+valid_range: any text
+errors: LookupError names the text; ambiguous symbols name both keys; no input makes the function panic
+forms: plain call only; no real-number input, so no `_u`, `_propagate` or `_with` form
+example: find("c") == Ok(Constant::SpeedOfLight)
+test: tests/lookup.rs and the doc test of the function

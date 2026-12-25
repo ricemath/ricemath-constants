@@ -5,6 +5,13 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
+echo "== generated table and fixtures are current"
+python3 -I tools/gen_table.py --check
+python3 -I tools/oracle/codata_relations.py --check
+python3 -I tools/oracle/named_constants.py --check
+echo "== exact numbers"
+python3 -I tools/test_check_exact_numbers.py
+python3 -I tools/check_exact_numbers.py
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
