@@ -13,6 +13,10 @@ assert!(alpha.std_dev() > 0.0);
 assert_eq!(c, 299_792_458.0);
 ```
 
+## C
+
+The `capi/` folder builds a C library with one `rm_constants_` function for each function above. See docs/c-api.md.
+
 Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.

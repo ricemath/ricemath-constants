@@ -10,6 +10,7 @@ python3 -I tools/gen_table.py --check
 python3 -I tools/oracle/codata_relations.py --check
 python3 -I tools/oracle/named_constants.py --check
 python3 -I tools/oracle/earlier_years.py --check
+python3 -I tools/gen_capi.py --check
 echo "== exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
@@ -57,7 +58,19 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
 nice -n 10 cargo fmt --all --check
-nice -n 10 cargo clippy --offline --locked -j 2 --all-targets -- -D warnings
-nice -n 10 cargo test --offline --locked -j 2
-RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
+nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
+nice -n 10 cargo test --offline --locked -j 2 --workspace
+echo "== C library: smoke test and the example of docs/c-api.md"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-capi
+CAPI_DIR=$(mktemp -d)
+trap 'rm -rf "$CAPI_DIR"' EXIT
+python3 -I tools/gen_capi.py --extract "$CAPI_DIR"
+CAPI_LIB=target/debug/libricemath_constants_capi.a
+CAPI_CC="${CC:-cc} -std=c99 -Wall -Wextra -pedantic -Werror -Icapi/include"
+$CAPI_CC capi/tests/smoke.c "$CAPI_LIB" -lpthread -ldl -lm -o "$CAPI_DIR/smoke"
+"$CAPI_DIR/smoke"
+$CAPI_CC "$CAPI_DIR/example.c" "$CAPI_LIB" -lpthread -ldl -lm -o "$CAPI_DIR/example"
+"$CAPI_DIR/example" > "$CAPI_DIR/example.actual"
+diff "$CAPI_DIR/example.expected" "$CAPI_DIR/example.actual"
+RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
