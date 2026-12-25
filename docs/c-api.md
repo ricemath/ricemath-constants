@@ -1,0 +1,114 @@
+# C API
+
+The C library gives each public function of `ricemath-constants` as `rm_constants_<name>`. The header is
+`capi/include/ricemath_constants.h`. It needs C99.
+
+## Build and link
+
+```sh
+cargo build --release --offline -p ricemath-constants-capi
+cc -std=c99 -Icapi/include example.c target/release/libricemath_constants_capi.a -lpthread -ldl -lm -o example
+```
+
+Cargo makes a static library (`libricemath_constants_capi.a`), a shared library
+(`libricemath_constants_capi.so`, `.dylib` or `.dll`) and a Rust library. The static link needs `-lpthread -ldl -lm`
+on Linux. `tools/gen_capi.py` writes the header from the exports; `tools/gate.sh` fails when the header is not current.
+
+## Rules for all functions
+
+- A function returns an `int32_t` status. `RM_CONSTANTS_OK` is 0. The other values are
+  `RM_CONSTANTS_INVALID_INPUT` (1), `RM_CONSTANTS_LENGTH` (2), `RM_CONSTANTS_OVERFLOW` (3),
+  `RM_CONSTANTS_NULL_POINTER` (4) and `RM_CONSTANTS_INTERNAL` (5).
+- The last argument is `rm_constants_detail *detail`. It can be `NULL`. On an error it gets `kind` (the status),
+  `argument` (the name of the argument, as in the header) and `reason`. Both texts end with a 0 and are cut to fit.
+  A successful call does not write it.
+- On an error the outputs are unchanged. The one exception is `needed` and `count` (see below), which give the size the
+  caller must provide.
+- A pointer that must be set and is `NULL` gives `RM_CONSTANTS_NULL_POINTER`; `argument` names it. A pointer for an
+  array can be `NULL` when its length is 0.
+- The library has no thread-local state, does not allocate and lets no panic out of the boundary. All functions can be
+  called from many threads at the same time.
+- A constant is a `uint32_t` index in the order of the table. `rm_constants_list` gives the indexes, and
+  `rm_constants_from_key` or `rm_constants_find` gives the index of a name. An index that is not below the
+  count gives `RM_CONSTANTS_INVALID_INPUT` with `argument` `c`.
+- A slice is a pointer and a length. Text input is a pointer and a length in bytes; it has no final 0 and must be UTF-8.
+- Text output goes to the caller buffer `buf` of `buf_len` bytes and gets a final 0. `*needed` gets the size with the
+  final 0. When `buf_len` is smaller, the status is `RM_CONSTANTS_LENGTH`, `buf` is unchanged and `*needed` is set.
+- The Rust crate has no function with a 128-bit integer and no generic function, so the API has no 128-bit struct and no
+  choice of integer type. A count is `size_t`, an index `uint32_t`, a year `uint16_t` and a flag `int32_t` (1 or 0).
+- `RM_CONSTANTS_OVERFLOW` is for a count that does not fit the C type. No function gives it today.
+
+## Functions
+
+The units are those of `rm_constants_unit` (SI, for example `m s-1`). An exact constant has uncertainty 0.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `rm_constants_value(c, out)` | constant index | value of the constant (`double`, in its unit) |
+| `rm_constants_uncertainty(c, out)` | constant index | standard uncertainty, in the unit |
+| `rm_constants_relative_uncertainty(c, out)` | constant index | `uncertainty / abs(value)`, no unit |
+| `rm_constants_is_exact(c, out)` | constant index | `*out` is 1 for an exact constant, else 0 |
+| `rm_constants_measured(c, value, std_dev)` | constant index | value and standard uncertainty |
+| `rm_constants_unit(c, buf, buf_len, needed)` | constant index | unit text (`1` for no unit) |
+| `rm_constants_name(c, buf, buf_len, needed)` | constant index | name in plain words |
+| `rm_constants_key(c, buf, buf_len, needed)` | constant index | key in snake case |
+| `rm_constants_find(text, text_len, out)` | key, symbol or name, ignoring case | index; not found or ambiguous: invalid input, argument `text` |
+| `rm_constants_from_key(text, text_len, out)` | exact key | index |
+| `rm_constants_search(text, text_len, out, out_len, count)` | text to search | `*count` indexes written, at most `out_len` |
+| `rm_constants_list(out, out_len, count)` | array | all indexes; `*count` is the number (226); too small: length |
+| `rm_constants_codata_year(out)` | none | `uint16_t` year of the main table (2022) |
+| `rm_constants_years(out, out_len, count)` | array | the years 2010, 2014, 2022; too small: length |
+| `rm_constants_value_in(c, year, out)` | constant index, year | value in that adjustment; a bad year names `year`, a constant that the year lacks names `c` |
+| `rm_constants_measured_in(c, year, value, std_dev)` | as above | value and standard uncertainty in that adjustment |
+| `rm_constants_is_exact_in(c, year, out)` | as above | 1 or 0 |
+| `rm_constants_change_in_sigma(c, from_year, to_year, out)` | constant index, two years | change in units of the earlier uncertainty, no unit; an exact constant in `from_year` names `from_year` |
+| `rm_constants_<name>(out)` | none | value of a named constant |
+| `rm_constants_<name>_u(value, std_dev)` | none | value and standard uncertainty of a named constant |
+
+The 20 names are `speed_of_light`, `planck`, `reduced_planck`, `elementary_charge`, `boltzmann`, `avogadro`,
+`gas_constant`, `gravitation`, `electron_mass`, `proton_mass`, `neutron_mass`, `atomic_mass_constant`,
+`fine_structure`, `vacuum_permittivity`, `vacuum_permeability`, `stefan_boltzmann`, `rydberg`, `bohr_radius`,
+`bohr_magneton` and `faraday`. The adjustment of 2018 is not in the library.
+
+## Example
+
+`tools/gate.sh` builds this program, runs it and compares its output with the block after it.
+
+<!-- example:start -->
+```c
+#include <stdio.h>
+#include <string.h>
+
+#include "ricemath_constants.h"
+
+int main(void) {
+    rm_constants_detail d;
+    uint32_t planck = 0;
+    double value = 0.0, sigma = 0.0, change = 0.0;
+    char unit[32];
+    size_t needed = 0;
+    const char *key = "planck";
+
+    if (rm_constants_from_key(key, strlen(key), &planck, &d) != RM_CONSTANTS_OK) return 1;
+    if (rm_constants_unit(planck, unit, sizeof unit, &needed, &d) != RM_CONSTANTS_OK) return 1;
+    if (rm_constants_measured_in(planck, 2014, &value, &sigma, &d) != RM_CONSTANTS_OK) return 1;
+    printf("planck 2014: %.9g +/- %.2g %s\n", value, sigma, unit);
+    if (rm_constants_value(planck, &value, &d) != RM_CONSTANTS_OK) return 1;
+    printf("planck 2022: %.9g (exact)\n", value);
+    if (rm_constants_change_in_sigma(planck, 2014, 2022, &change, &d) != RM_CONSTANTS_OK) return 1;
+    printf("change: %.2f sigma\n", change);
+
+    /* An error: the detail names the argument and the reason. */
+    if (rm_constants_value_in(planck, 2018, &value, &d) != RM_CONSTANTS_OK) {
+        printf("error %d: %s: %s\n", (int)d.kind, d.argument, d.reason);
+    }
+    return 0;
+}
+```
+<!-- example:output -->
+```text
+planck 2014: 6.62607004e-34 +/- 8.1e-42 J Hz-1
+planck 2022: 6.62607015e-34 (exact)
+change: 1.36 sigma
+error 1: year: the library has no adjustment of this year, see `years()`
+```
