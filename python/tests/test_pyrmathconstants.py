@@ -36,7 +36,7 @@ def rust_public_functions() -> dict[str, list[str]]:
     return found
 
 
-class Coverage(unittest.TestCase):
+class TestCoverage(unittest.TestCase):
     def test_every_rust_function_has_a_typed_documented_python_function(self) -> None:
         funcs = rust_public_functions()
         self.assertGreaterEqual(len(funcs), 50)
@@ -70,59 +70,71 @@ class Coverage(unittest.TestCase):
         self.assertTrue((ROOT / "python/pyrmathconstants/py.typed").exists())
 
 
-class Replay(unittest.TestCase):
+class TestReplay(unittest.TestCase):
+    def _constant(self, r: list[str]) -> None:
+        i = int(r[1])
+        m = rm.measured(i)
+        self.assertEqual((bits(m.value), bits(m.std_dev)), (r[3], r[4]), r[2])
+        self.assertEqual(bits(rm.value(i)), r[3])
+        self.assertEqual(bits(rm.uncertainty(i)), r[4])
+        self.assertEqual(bits(rm.relative_uncertainty(i)), r[5])
+        self.assertEqual(rm.is_exact(i), r[6] == "1")
+        self.assertEqual(rm.unit(i), r[7])
+        self.assertEqual(rm.name(i), r[8])
+        self.assertEqual(rm.key(i), r[2])
+        self.assertEqual(rm.from_key(r[2]), i)
+        self.assertEqual(rm.find(r[2]), i)
+
+    def _year(self, r: list[str]) -> None:
+        i, y = int(r[1]), int(r[2])
+        if r[3] == "err":
+            for f in (rm.value_in, rm.measured_in, rm.is_exact_in):
+                with self.assertRaises(rm.ConstantsError):
+                    f(i, y)
+            return
+        m = rm.measured_in(i, y)
+        self.assertEqual((bits(m.value), bits(m.std_dev)), (r[3], r[4]))
+        self.assertEqual(bits(rm.value_in(i, y)), r[3])
+        self.assertEqual(rm.is_exact_in(i, y), r[5] == "1")
+
+    def _sigma(self, r: list[str]) -> None:
+        i, a, b = int(r[1]), int(r[2]), int(r[3])
+        if r[4] == "err":
+            with self.assertRaises(rm.ConstantsError):
+                rm.change_in_sigma(i, a, b)
+        else:
+            self.assertEqual(bits(rm.change_in_sigma(i, a, b)), r[4])
+
+    def _named(self, r: list[str]) -> None:
+        self.assertEqual(bits(getattr(rm, r[1])()), r[2], r[1])
+        m = getattr(rm, r[1] + "_u")()
+        self.assertEqual((bits(m.value), bits(m.std_dev)), (r[2], r[3]), r[1])
+
     def test_python_equals_rust_bit_for_bit(self) -> None:
         path = os.environ.get("RUST_RESULTS")
         if not path:
             self.skipTest("RUST_RESULTS not set (tools/gate.sh sets it)")
-        rows = [l.split("\t") for l in Path(path).read_text().splitlines() if l]
+        rows = [line.split("\t") for line in Path(path).read_text().splitlines() if line]
+        handlers = {
+            "constant": self._constant,
+            "year": self._year,
+            "sigma": self._sigma,
+            "named": self._named,
+            "year_main": lambda r: self.assertEqual(rm.codata_year(), int(r[1])),
+            "years": lambda r: self.assertEqual(
+                rm.years(), [int(x) for x in r[1].strip("[]").split(",")]
+            ),
+        }
         checks = 0
         for r in rows:
-            if r[0] == "constant":
-                i = int(r[1])
-                m = rm.measured(i)
-                self.assertEqual((bits(m.value), bits(m.std_dev)), (r[3], r[4]), r[2])
-                self.assertEqual(bits(rm.value(i)), r[3])
-                self.assertEqual(bits(rm.uncertainty(i)), r[4])
-                self.assertEqual(bits(rm.relative_uncertainty(i)), r[5])
-                self.assertEqual(rm.is_exact(i), r[6] == "1")
-                self.assertEqual(rm.unit(i), r[7])
-                self.assertEqual(rm.name(i), r[8])
-                self.assertEqual(rm.key(i), r[2])
-                self.assertEqual(rm.from_key(r[2]), i)
-                self.assertEqual(rm.find(r[2]), i)
-            elif r[0] == "year":
-                i, y = int(r[1]), int(r[2])
-                if r[3] == "err":
-                    for f in (rm.value_in, rm.measured_in, rm.is_exact_in):
-                        with self.assertRaises(rm.ConstantsError):
-                            f(i, y)
-                else:
-                    m = rm.measured_in(i, y)
-                    self.assertEqual((bits(m.value), bits(m.std_dev)), (r[3], r[4]))
-                    self.assertEqual(bits(rm.value_in(i, y)), r[3])
-                    self.assertEqual(rm.is_exact_in(i, y), r[5] == "1")
-            elif r[0] == "sigma":
-                i, a, b = int(r[1]), int(r[2]), int(r[3])
-                if r[4] == "err":
-                    with self.assertRaises(rm.ConstantsError):
-                        rm.change_in_sigma(i, a, b)
-                else:
-                    self.assertEqual(bits(rm.change_in_sigma(i, a, b)), r[4])
-            elif r[0] == "named":
-                self.assertEqual(bits(getattr(rm, r[1])()), r[2], r[1])
-                m = getattr(rm, r[1] + "_u")()
-                self.assertEqual((bits(m.value), bits(m.std_dev)), (r[2], r[3]), r[1])
-            elif r[0] == "year_main":
-                self.assertEqual(rm.codata_year(), int(r[1]))
-            elif r[0] == "years":
-                self.assertEqual(rm.years(), [int(x) for x in r[1].strip("[]").split(",")])
+            if r[0] in handlers:
+                handlers[r[0]](r)
             checks += 1
         self.assertGreater(checks, 1000)
 
     def test_oracle_fixtures(self) -> None:
         def table(name: str) -> list[dict[str, str]]:
-            with open(ROOT / "tests/data" / name, newline="") as f:
+            with (ROOT / "tests/data" / name).open(newline="") as f:
                 return list(csv.DictReader(f, delimiter="\t"))
 
         for row in table("named_constants.tsv"):
@@ -146,7 +158,7 @@ class Replay(unittest.TestCase):
             self.assertEqual(rm.key(rm.from_key(row["key"])), row["key"])
 
 
-class Errors(unittest.TestCase):
+class TestErrors(unittest.TestCase):
     def check(self, fn: object, argument: str) -> rm.ConstantsError:
         assert callable(fn)
         with self.assertRaises(rm.ConstantsError) as cm:
@@ -184,7 +196,7 @@ class Errors(unittest.TestCase):
         self.assertEqual(rm.value("speed_of_light"), 299792458.0)
 
 
-class Threads(unittest.TestCase):
+class TestThreads(unittest.TestCase):
     def test_four_threads(self) -> None:
         expected = [rm.measured(i) for i in rm.list()]
 

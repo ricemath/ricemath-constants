@@ -27,9 +27,9 @@ Use `PYRMATHCONSTANTS_LIB=/path/to/libricemath_constants_capi.so` to load anothe
 ```python
 import pyrmathconstants as rm
 
-print(rm.speed_of_light())            # 299792458.0 (m s-1)
-print(rm.measured("electron_mass"))   # Measured(value=9.1093837139e-31, std_dev=2.8e-40)
-print(rm.unit("electron_mass"))       # kg
+print(rm.speed_of_light())  # 299792458.0 (m s-1)
+print(rm.measured("electron_mass"))  # Measured(value=9.1093837139e-31, std_dev=2.8e-40)
+print(rm.unit("electron_mass"))  # kg
 ```
 
 ## Errors
@@ -43,7 +43,9 @@ The error has three fields: `kind` (`invalid_input`, `length`, `overflow`, `null
 try:
     rm.value_in("planck", 2018)
 except rm.ConstantsError as e:
-    print(e.kind, e.name, e.reason)   # invalid_input year the library has no adjustment of this year, see `years()`
+    print(
+        e.kind, e.name, e.reason
+    )  # invalid_input year the library has no adjustment of this year, see `years()`
 ```
 
 ## Functions

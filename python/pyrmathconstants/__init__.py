@@ -107,10 +107,7 @@ _dp = ctypes.POINTER(_Detail)
 
 
 def _bind(fn: str, args: _Args) -> Any:
-    f = getattr(_lib, fn)
-    f.restype = ctypes.c_int32
-    f.argtypes = args + [_dp]
-    return f
+    return ctypes.CFUNCTYPE(ctypes.c_int32, *args, _dp)((fn, _lib))
 
 
 def _check(status: int, detail: _Detail) -> None:
@@ -848,3 +845,68 @@ def faraday_u() -> Measured:
         True
     """
     return _get_pair0("rm_constants_faraday_u")
+
+
+__all__ = [
+    "ConstantsError",
+    "ConstantsOverflowError",
+    "Measured",
+    "atomic_mass_constant",
+    "atomic_mass_constant_u",
+    "avogadro",
+    "avogadro_u",
+    "bohr_magneton",
+    "bohr_magneton_u",
+    "bohr_radius",
+    "bohr_radius_u",
+    "boltzmann",
+    "boltzmann_u",
+    "change_in_sigma",
+    "codata_year",
+    "electron_mass",
+    "electron_mass_u",
+    "elementary_charge",
+    "elementary_charge_u",
+    "faraday",
+    "faraday_u",
+    "find",
+    "fine_structure",
+    "fine_structure_u",
+    "from_key",
+    "gas_constant",
+    "gas_constant_u",
+    "gravitation",
+    "gravitation_u",
+    "is_exact",
+    "is_exact_in",
+    "key",
+    "list",
+    "measured",
+    "measured_in",
+    "name",
+    "neutron_mass",
+    "neutron_mass_u",
+    "planck",
+    "planck_u",
+    "proton_mass",
+    "proton_mass_u",
+    "reduced_planck",
+    "reduced_planck_u",
+    "relative_uncertainty",
+    "rydberg",
+    "rydberg_u",
+    "search",
+    "speed_of_light",
+    "speed_of_light_u",
+    "stefan_boltzmann",
+    "stefan_boltzmann_u",
+    "uncertainty",
+    "unit",
+    "vacuum_permeability",
+    "vacuum_permeability_u",
+    "vacuum_permittivity",
+    "vacuum_permittivity_u",
+    "value",
+    "value_in",
+    "years",
+]
