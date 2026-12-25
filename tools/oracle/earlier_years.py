@@ -11,9 +11,8 @@ The exact rows that a document prints truncated (mu_0, epsilon_0, z_0) are compu
 import sys
 from pathlib import Path
 
-from mpmath import mp, mpf, nstr, pi
+from mpmath import mp, mpf, pi, workprec
 
-mp.prec = 169  # 50 decimal digits
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
@@ -31,10 +30,6 @@ def table(path):
         v = comp[k] if r["form"] == "truncated" else mpf(r["value"])
         out[k] = (v, mpf(r["uncertainty"]))
     return out
-
-
-def fmt(x):
-    return nstr(x, 50, min_fixed=-30, max_fixed=30) if x != 0 else "0.0"
 
 
 def build():
@@ -55,7 +50,8 @@ def build():
 
 def main():
     target = ROOT / "tests" / "data" / "earlier_years.tsv"
-    text = build()
+    with workprec(169):  # 50 decimal digits
+        text = build()
     if "--check" in sys.argv:
         if not target.exists() or target.read_text() != text:
             raise SystemExit("tests/data/earlier_years.tsv differs from tools/oracle/earlier_years.py output")
