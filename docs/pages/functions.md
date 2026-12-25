@@ -26,7 +26,7 @@ The standard uncertainty, in the unit of `unit`; 0 when exact.
 
 uncertainty / |value|, no unit; 0 when exact.
 
-- Units: see `unit`. Valid range: any `Constant`. Errors: none.
+- Units: none (a ratio). Valid range: any `Constant`. Errors: none.
 - Example (tested): `relative_uncertainty(Constant::FineStructureConstant) is about 1.6e-10`
 
 ## `unit`
@@ -35,7 +35,7 @@ uncertainty / |value|, no unit; 0 when exact.
 
 The unit as the document prints it in ASCII; `1` when the number has no unit.
 
-- Units: see `unit`. Valid range: any `Constant`. Errors: none.
+- Units: none (the text is the unit). Valid range: any `Constant`. Errors: none.
 - Example (tested): `unit(Constant::SpeedOfLight) == "m s-1"`
 
 ## `is_exact`
@@ -77,6 +77,19 @@ The key in snake case, as in spec/constants.tsv.
 ## Types
 
 `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`, `UncertainError`, `Propagated`, `Budget` follow spec/uncertainty.md. `Measured::new` returns `BadStdDev` for a negative, infinite or NaN standard deviation.
+
+## `Measured::new`, `Measured::exact`, `Measured::value`, `Measured::std_dev`
+
+`pub fn new(value: f64, std_dev: f64) -> Result<Measured<f64>, UncertainError>`
+`pub const fn exact(value: f64) -> Measured<f64>`
+`pub const fn value(&self) -> f64`
+`pub const fn std_dev(&self) -> f64`
+
+A value with its standard deviation. `exact` has a standard deviation of 0.
+
+- Units: those of the value; the standard deviation has the same unit. Valid range: `std_dev` is 0 or more and finite.
+  Errors: `new` gives `UncertainError::BadStdDev` for a negative, infinite or NaN `std_dev`; the other three have none.
+- Example (tested): `Measured::exact(1.0).std_dev() == 0.0`
 
 ## `speed_of_light`
 
@@ -282,7 +295,7 @@ Exact key.
 
 Writes matches into `out`; gives their number.
 
-- Units: none. Valid range: any text. Errors: `LookupError` names the text.
+- Units: none. Valid range: any text and any `out` (an empty `out` gives 0). Errors: none; the number is at most `out.len()`.
 - Example (tested): `search("neutron mass", &mut out) >= 1`
 
 ## `list`
@@ -291,7 +304,7 @@ Writes matches into `out`; gives their number.
 
 All constants.
 
-- Units: none. Valid range: any text. Errors: `LookupError` names the text.
+- Units: none. Valid range: no argument. Errors: none.
 - Example (tested): `list().count() == 226`
 
 ## `codata_year`
@@ -300,7 +313,7 @@ All constants.
 
 The CODATA year.
 
-- Units: none. Valid range: any text. Errors: `LookupError` names the text.
+- Units: none (a year). Valid range: no argument. Errors: none.
 - Example (tested): `codata_year() == 2022`
 
 ## Earlier adjustments

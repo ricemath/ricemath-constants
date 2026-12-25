@@ -1,5 +1,6 @@
 {
   "title": "ricemath-constants",
+  "version": "0.1.0",
   "upload_type": "software",
   "creators": [{"name": "Rice, Kevin J.", "orcid": ""}],
   "license": "MIT OR Apache-2.0",
