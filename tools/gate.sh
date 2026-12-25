@@ -93,5 +93,7 @@ PYRMATHCONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PY_DIR/rust_results.tsv" PYTHONPAT
     python3 -m unittest discover -s python/tests
 PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m doctest python/pyrmathconstants/__init__.py
 rm -rf "$PY_DIR"
+echo "== Ada library: gprbuild with warnings as errors, tests, fixture replay"
+sh tools/ada_gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'

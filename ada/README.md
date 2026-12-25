@@ -6,9 +6,9 @@ raises `Constants_Error`; its message starts with the kind and then the argument
 ## Functions that the library does not have
 
 The coverage test reads this list. A line that starts with `- absent:` names a public Rust
-function and the reason.
+function in back quotes, then the reason.
 
-- absent: `new` — the type `Uncertain` of the Rust crate is not in the Ada library; the record `Measured_Number` holds a value and a deviation instead.
+No function is absent at present.
 
 ## Tests
 
