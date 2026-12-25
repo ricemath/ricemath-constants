@@ -124,5 +124,17 @@ dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-rest
 RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
     dotnet run --no-build --project csharp/tests
 rm -rf "$CS_DIR"
+echo "== Java package: javac, tests with 4 threads, javadoc"
+command -v javac >/dev/null 2>&1 || { echo "javac is not installed"; exit 1; }
+JAVA_DIR=$(mktemp -d)
+nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$JAVA_DIR/rust_results.tsv"
+javac --release 22 -Xlint:all -Werror -d "$JAVA_DIR/classes" $(find java/src/main/java -name '*.java')
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_DIR/classes" -d "$JAVA_DIR/tests" $(find java/src/test/java -name '*.java')
+RUST_RESULTS="$JAVA_DIR/rust_results.tsv" java --enable-native-access=ALL-UNNAMED \
+    -Dricemath.constants.lib="$PWD/target/debug/libricemath_constants_capi.so" \
+    -cp "$JAVA_DIR/classes:$JAVA_DIR/tests" com.ricemath.constants.tests.Main
+JAVADOC_OUT=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_DIR/doc" $(find java/src/main/java -name '*.java') 2>&1) || { echo "$JAVADOC_OUT"; exit 1; }
+test -z "$JAVADOC_OUT" || { echo "$JAVADOC_OUT"; echo "javadoc: warning"; exit 1; }
+rm -rf "$JAVA_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 printf '\nGATE GREEN\n'
