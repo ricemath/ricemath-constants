@@ -88,7 +88,7 @@ Thomson cross section|thomson_cross_section
 electron magnetic moment|electron_magnetic_moment
 |electron_magnetic_moment_to_bohr_magneton
 |electron_magnetic_moment_to_nuclear_magneton
-anomaly |µe |/µB|electron_magnetic_moment_anomaly
+ae  |electron_magnetic_moment_anomaly
 electron g-factor|electron_g_factor
 muon mass|muon_mass
 |muon_mass_u
@@ -189,7 +189,7 @@ b′ = νmax /T|wien_frequency_displacement_constant
 
 
 # Keys whose unit the old documents write as J s or eV s, for the same quantity as J Hz-1 or eV Hz-1.
-ALIASES = {"planck": "Js", "planck_ev": "eVs"}
+ALIASES = {"planck": "Js", "planck_ev": "eVs", "molar_planck_constant": "Jsmol-1"}
 
 
 def load_2022():
@@ -201,6 +201,8 @@ def load_2022():
 def clean(text):
     text = text.replace("ﬁ", "fi").replace("ﬂ", "fl")
     text = re.sub(r"(\d)\.\.\.", r"\1 . . .", text)
+    text = re.sub(r"(\d) (kg mol−1)", r"\1  \2", text)
+    text = re.sub(r"(K−1) (\d\.\d × 10−\d+)[ ]*$", r"\1  \2", text, flags=re.M)
     return "\n".join(re.sub(r"^(\s*)= ", r"\1", ln) for ln in text.splitlines())
 
 
