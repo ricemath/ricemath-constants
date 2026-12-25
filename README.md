@@ -31,6 +31,10 @@ The `capi/` folder builds a C library with one `rm_constants_` function for each
 
 The `wasm/` folder builds the npm package `@ricemath/constants` (WebAssembly). See wasm/js/README.md.
 
+## MATLAB and Octave
+
+The `matlab/` folder has the package `ricemath.constants` (a MEX file over the C library). See matlab/README.md.
+
 Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
