@@ -31,6 +31,10 @@ The `capi/` folder builds a C library with one `rm_constants_` function for each
 
 The `wasm/` folder builds the npm package `@ricemath/constants` (WebAssembly). See wasm/js/README.md.
 
+## Perl
+
+The `perl/` folder holds the distribution `Math-RiceMath-Constants` over the C library. See perl/README.md.
+
 ## Ada
 
 The `ada/` folder is the Alire crate `ricemath_constants` (`Long_Float`). See ada/README.md.

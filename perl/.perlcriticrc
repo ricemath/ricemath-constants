@@ -1,0 +1,7 @@
+severity = 5
+verbose = 8
+
+[-Subroutines::RequireArgUnpacking]
+[-Subroutines::ProhibitBuiltinHomonyms]
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-InputOutput::RequireBracedFileHandleWithPrint]
