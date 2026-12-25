@@ -13,10 +13,14 @@
 #![no_std]
 
 mod error;
+mod lookup;
+mod named;
 mod table_2022;
 mod uncertain;
 
 pub use error::Error;
+pub use lookup::{LookupError, codata_year, find, from_key, list, search};
+pub use named::*;
 pub use table_2022::Constant;
 pub use uncertain::{
     Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,

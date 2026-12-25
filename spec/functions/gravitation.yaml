@@ -1,0 +1,9 @@
+name: gravitation
+signature: pub const fn gravitation() -> f64
+summary: The SI value of the newtonian gravitation.
+units: m3 kg-1 s-2
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `gravitation_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: gravitation() == value(Constant::NewtonianGravitation)
+test: tests/named_constants.rs and the doc test of the function

@@ -1,0 +1,9 @@
+name: boltzmann
+signature: pub const fn boltzmann() -> f64
+summary: The SI value of the boltzmann constant.
+units: J K-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `boltzmann_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: boltzmann() == value(Constant::BoltzmannConstant)
+test: tests/named_constants.rs and the doc test of the function

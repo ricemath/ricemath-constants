@@ -1,0 +1,9 @@
+name: reduced_planck
+signature: pub const fn reduced_planck() -> f64
+summary: The SI value of the hbar.
+units: J s
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `reduced_planck_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: reduced_planck() == value(Constant::Hbar)
+test: tests/named_constants.rs and the doc test of the function

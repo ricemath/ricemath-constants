@@ -1,0 +1,9 @@
+name: gas_constant_u
+signature: pub fn gas_constant_u() -> Measured<f64>
+summary: The molar gas constant with its standard uncertainty.
+units: J mol-1 K-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: `_u` form of `gas_constant`
+example: gas_constant_u().value() == gas_constant()
+test: tests/named_constants.rs and the doc test of the function

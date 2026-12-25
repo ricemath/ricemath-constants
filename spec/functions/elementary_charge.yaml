@@ -1,0 +1,9 @@
+name: elementary_charge
+signature: pub const fn elementary_charge() -> f64
+summary: The SI value of the elementary charge.
+units: C
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `elementary_charge_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: elementary_charge() == value(Constant::ElementaryCharge)
+test: tests/named_constants.rs and the doc test of the function

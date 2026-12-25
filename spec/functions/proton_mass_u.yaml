@@ -1,0 +1,9 @@
+name: proton_mass_u
+signature: pub fn proton_mass_u() -> Measured<f64>
+summary: The proton mass with its standard uncertainty.
+units: kg
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: `_u` form of `proton_mass`
+example: proton_mass_u().value() == proton_mass()
+test: tests/named_constants.rs and the doc test of the function

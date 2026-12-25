@@ -1,0 +1,9 @@
+name: from_key
+signature: pub fn from_key(key_text: &str) -> Result<Constant, LookupError<'_>>
+summary: Find a constant by exact key.
+units: none
+valid_range: any text
+errors: LookupError names the text; ambiguous symbols name both keys; no input makes the function panic
+forms: plain call only; no real-number input, so no `_u`, `_propagate` or `_with` form
+example: from_key("planck") == Ok(Constant::Planck)
+test: tests/lookup.rs and the doc test of the function

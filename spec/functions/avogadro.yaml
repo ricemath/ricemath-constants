@@ -1,0 +1,9 @@
+name: avogadro
+signature: pub const fn avogadro() -> f64
+summary: The SI value of the avogadro constant.
+units: mol-1
+valid_range: none; the function has no argument
+errors: none; no input makes the function panic
+forms: plain call, and `avogadro_u` gives a `Measured`; there is no argument with an uncertainty, so no `_propagate` or `_with` form
+example: avogadro() == value(Constant::AvogadroConstant)
+test: tests/named_constants.rs and the doc test of the function
