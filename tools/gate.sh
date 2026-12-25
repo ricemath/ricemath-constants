@@ -14,6 +14,8 @@ echo "== release files and validation report"
 python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
+echo "== bibliography register"
+python3 -I tools/bibliography.py --check
 python3 -I tools/gen_go.py --check
 python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_matlab.py --check

@@ -83,7 +83,7 @@ pub fn uncertainty(c: Constant) -> f64 {
 ///
 /// # References
 ///
-/// Defined by this library (derived); see the method section.
+/// Defined by this library (definition); see the method section.
 /// Method: docs/methods/lib.md#relative_uncertainty.
 ///
 /// # Examples

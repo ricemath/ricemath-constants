@@ -148,7 +148,7 @@ pub fn is_exact_in(c: Constant, year: u16) -> Result<bool, Error> {
 ///
 /// # References
 ///
-/// Defined by this library (derived); see the method section.
+/// Defined by this library (definition); see the method section.
 /// Method: docs/methods/years.md#change_in_sigma.
 ///
 /// # Examples
