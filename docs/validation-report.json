@@ -1,0 +1,183 @@
+{
+  "crate": "ricemath-constants",
+  "functions": {
+    "atomic_mass_constant": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "atomic_mass_constant_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "avogadro": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "avogadro_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "bohr_magneton": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "bohr_magneton_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "bohr_radius": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "bohr_radius_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "boltzmann": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "boltzmann_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "change_in_sigma": {
+      "cases": 432,
+      "largest_relative_error": 0.000681019528807636
+    },
+    "electron_mass": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "electron_mass_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "elementary_charge": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "elementary_charge_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "faraday": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "faraday_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "fine_structure": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "fine_structure_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "gas_constant": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "gas_constant_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "gravitation": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "gravitation_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "measured_in": {
+      "cases": 528,
+      "largest_relative_error": 0.0
+    },
+    "neutron_mass": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "neutron_mass_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "planck": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "planck_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "proton_mass": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "proton_mass_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "reduced_planck": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "reduced_planck_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "rydberg": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "rydberg_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "speed_of_light": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "speed_of_light_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "stefan_boltzmann": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "stefan_boltzmann_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "vacuum_permeability": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "vacuum_permeability_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "vacuum_permittivity": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "vacuum_permittivity_u": {
+      "cases": 1,
+      "largest_relative_error": 0.0
+    },
+    "value": {
+      "cases": 53,
+      "largest_relative_error": 1.5746760262484443e-07
+    },
+    "value_in": {
+      "cases": 528,
+      "largest_relative_error": 0.0
+    }
+  },
+  "note": "Largest relative error against the 50-digit fixtures; absolute when the reference is 0.",
+  "total_cases": 1581
+}
