@@ -177,7 +177,7 @@ contains
     character(len=2000) :: line
     character(len=300) :: f(6)
     integer :: u, n, ios, c, st
-    real(dp) :: v, s
+    real(dp) :: v, s, v0, s0
     u = open_rows(path)
     if (u == 0) return
     do
@@ -201,7 +201,11 @@ contains
       else
         call rm_change_in_sigma(c, year_of(f(4)), year_of(f(3)), v, st)
         if (st /= 0) cycle  ! the library may reject a pair; the status is checked in error_cases
-        call near(trim(f(2)) // ' sigma', v, num(f(5)))
+        ! Same bound as tests/earlier_years.rs: f64 rounding of the two values over the uncertainty.
+        call rm_measured_in(c, year_of(f(4)), v0, s0, st)
+        checked = checked + 1
+        if (abs(v - num(f(5))) > 3.0e-16_dp * abs(v0) / s0 + 1.0e-12_dp * abs(num(f(5)))) &
+          call fail(trim(f(2)) // ' sigma: value differs')
       end if
     end do
     close (u)
