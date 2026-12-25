@@ -22,6 +22,7 @@ Why a new library: units-glue converts units and dimensional holds dimensionless
 | `CONSTANTS-CODATA-2022-TABLE-AND-TYPES-RS` | the types and the table of the CODATA 2022 constants (done; rows not read with certainty are in docs/expansion/codata-2022.md) |
 | `CONSTANTS-LOOKUP-SEARCH-AND-NAMED-GETTERS-RS` | search, list and named functions for the common constants (done) |
 | `CONSTANTS-EARLIER-ADJUSTMENTS-2014-AND-2010-RS` | the values of the CODATA 2014 and 2010 adjustments (done; the 2018 adjustment is not in the library) |
+| `CONSTANTS-EXCEL-OFFICE-JS-FUNCTIONS-AND-PAGE` | the Excel functions in excel/ over the npm package (done)|
 
 The Excel XLL add-in (`excel-xll/`) registers one worksheet function `RM.CONSTANTS.<NAME>` for each C function with number or text arguments.
 

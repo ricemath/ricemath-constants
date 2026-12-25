@@ -1,0 +1,747 @@
+{
+  "allowErrorForDataTypeAny": true,
+  "functions": [
+    {
+      "id": "VALUE",
+      "name": "VALUE",
+      "description": "The recommended value of a constant, in the unit of `unit`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNCERTAINTY",
+      "name": "UNCERTAINTY",
+      "description": "The standard uncertainty, in the unit of `unit`; 0 when exact.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELATIVE_UNCERTAINTY",
+      "name": "RELATIVE_UNCERTAINTY",
+      "description": "uncertainty / |value|, no unit; 0 when exact.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_EXACT",
+      "name": "IS_EXACT",
+      "description": "True when the constant has no uncertainty.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEASURED",
+      "name": "MEASURED",
+      "description": "The value with its standard uncertainty, for a calculation with uncertainty.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNIT",
+      "name": "UNIT",
+      "description": "The unit as the document prints it in ASCII; `1` when the number has no unit.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NAME",
+      "name": "NAME",
+      "description": "The name in plain words.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KEY",
+      "name": "KEY",
+      "description": "The key in snake case, as in spec/constants.tsv.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIND",
+      "name": "FIND",
+      "description": "Exact key, then symbol, then name, without regard to case.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Text to look for.",
+          "type": "string"
+        }
+      ],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "FROM_KEY",
+      "name": "FROM_KEY",
+      "description": "Exact key.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Text to look for.",
+          "type": "string"
+        }
+      ],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "SEARCH",
+      "name": "SEARCH",
+      "description": "Writes matches into `out`; gives their number.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Text to look for.",
+          "type": "string"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LIST",
+      "name": "LIST",
+      "description": "All constants.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CODATA_YEAR",
+      "name": "CODATA_YEAR",
+      "description": "The CODATA year.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "YEARS",
+      "name": "YEARS",
+      "description": "The years of the adjustments that the library has.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VALUE_IN",
+      "name": "VALUE_IN",
+      "description": "The value of a constant in the adjustment of `year`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "year",
+          "description": "Year of the adjustment (2010, 2014 or 2022).",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEASURED_IN",
+      "name": "MEASURED_IN",
+      "description": "The value and standard uncertainty of a constant in the adjustment of `year`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "year",
+          "description": "Year of the adjustment (2010, 2014 or 2022).",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_EXACT_IN",
+      "name": "IS_EXACT_IN",
+      "description": "True when the constant is exact in that adjustment (the Planck constant is not exact in 2014 and exact in 2022).",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "year",
+          "description": "Year of the adjustment (2010, 2014 or 2022).",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHANGE_IN_SIGMA",
+      "name": "CHANGE_IN_SIGMA",
+      "description": "(value in `to_year` - value in `from_year`) / uncertainty in `from_year`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "A constant: its index (a number) or its key, symbol or name as text, or a range of them.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "fromYear",
+          "description": "Year of the earlier adjustment.",
+          "type": "number"
+        },
+        {
+          "name": "toYear",
+          "description": "Year of the later adjustment.",
+          "type": "number"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPEED_OF_LIGHT",
+      "name": "SPEED_OF_LIGHT",
+      "description": "The SI value of the speed of light, in m s-1. `speed_of_light_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "SPEED_OF_LIGHT_U",
+      "name": "SPEED_OF_LIGHT_U",
+      "description": "The value and the standard uncertainty of speed_of_light, as two cells: m s-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PLANCK",
+      "name": "PLANCK",
+      "description": "The SI value of the planck, in J Hz-1. `planck_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "PLANCK_U",
+      "name": "PLANCK_U",
+      "description": "The value and the standard uncertainty of planck, as two cells: J Hz-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDUCED_PLANCK",
+      "name": "REDUCED_PLANCK",
+      "description": "The SI value of the hbar, in J s. `reduced_planck_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "REDUCED_PLANCK_U",
+      "name": "REDUCED_PLANCK_U",
+      "description": "The value and the standard uncertainty of reduced_planck, as two cells: J s.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELEMENTARY_CHARGE",
+      "name": "ELEMENTARY_CHARGE",
+      "description": "The SI value of the elementary charge, in C. `elementary_charge_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "ELEMENTARY_CHARGE_U",
+      "name": "ELEMENTARY_CHARGE_U",
+      "description": "The value and the standard uncertainty of elementary_charge, as two cells: C.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOLTZMANN",
+      "name": "BOLTZMANN",
+      "description": "The SI value of the boltzmann constant, in J K-1. `boltzmann_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "BOLTZMANN_U",
+      "name": "BOLTZMANN_U",
+      "description": "The value and the standard uncertainty of boltzmann, as two cells: J K-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AVOGADRO",
+      "name": "AVOGADRO",
+      "description": "The SI value of the avogadro constant, in mol-1. `avogadro_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "AVOGADRO_U",
+      "name": "AVOGADRO_U",
+      "description": "The value and the standard uncertainty of avogadro, as two cells: mol-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAS_CONSTANT",
+      "name": "GAS_CONSTANT",
+      "description": "The SI value of the molar gas constant, in J mol-1 K-1. `gas_constant_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "GAS_CONSTANT_U",
+      "name": "GAS_CONSTANT_U",
+      "description": "The value and the standard uncertainty of gas_constant, as two cells: J mol-1 K-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRAVITATION",
+      "name": "GRAVITATION",
+      "description": "The SI value of the newtonian gravitation, in m3 kg-1 s-2. `gravitation_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "GRAVITATION_U",
+      "name": "GRAVITATION_U",
+      "description": "The value and the standard uncertainty of gravitation, as two cells: m3 kg-1 s-2.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELECTRON_MASS",
+      "name": "ELECTRON_MASS",
+      "description": "The SI value of the electron mass, in kg. `electron_mass_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "ELECTRON_MASS_U",
+      "name": "ELECTRON_MASS_U",
+      "description": "The value and the standard uncertainty of electron_mass, as two cells: kg.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROTON_MASS",
+      "name": "PROTON_MASS",
+      "description": "The SI value of the proton mass, in kg. `proton_mass_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "PROTON_MASS_U",
+      "name": "PROTON_MASS_U",
+      "description": "The value and the standard uncertainty of proton_mass, as two cells: kg.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEUTRON_MASS",
+      "name": "NEUTRON_MASS",
+      "description": "The SI value of the neutron mass, in kg. `neutron_mass_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "NEUTRON_MASS_U",
+      "name": "NEUTRON_MASS_U",
+      "description": "The value and the standard uncertainty of neutron_mass, as two cells: kg.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ATOMIC_MASS_CONSTANT",
+      "name": "ATOMIC_MASS_CONSTANT",
+      "description": "The SI value of the atomic mass constant, in kg. `atomic_mass_constant_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "ATOMIC_MASS_CONSTANT_U",
+      "name": "ATOMIC_MASS_CONSTANT_U",
+      "description": "The value and the standard uncertainty of atomic_mass_constant, as two cells: kg.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FINE_STRUCTURE",
+      "name": "FINE_STRUCTURE",
+      "description": "The SI value of the fine structure constant, in 1. `fine_structure_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "FINE_STRUCTURE_U",
+      "name": "FINE_STRUCTURE_U",
+      "description": "The value and the standard uncertainty of fine_structure, as two cells: 1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VACUUM_PERMITTIVITY",
+      "name": "VACUUM_PERMITTIVITY",
+      "description": "The SI value of the epsilon 0, in F m-1. `vacuum_permittivity_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "VACUUM_PERMITTIVITY_U",
+      "name": "VACUUM_PERMITTIVITY_U",
+      "description": "The value and the standard uncertainty of vacuum_permittivity, as two cells: F m-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VACUUM_PERMEABILITY",
+      "name": "VACUUM_PERMEABILITY",
+      "description": "The SI value of the mu 0, in N A-2. `vacuum_permeability_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "VACUUM_PERMEABILITY_U",
+      "name": "VACUUM_PERMEABILITY_U",
+      "description": "The value and the standard uncertainty of vacuum_permeability, as two cells: N A-2.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STEFAN_BOLTZMANN",
+      "name": "STEFAN_BOLTZMANN",
+      "description": "The SI value of the stefan boltzmann constant, in W m-2 K-4. `stefan_boltzmann_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "STEFAN_BOLTZMANN_U",
+      "name": "STEFAN_BOLTZMANN_U",
+      "description": "The value and the standard uncertainty of stefan_boltzmann, as two cells: W m-2 K-4.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RYDBERG",
+      "name": "RYDBERG",
+      "description": "The SI value of the rydberg constant, in m-1. `rydberg_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "RYDBERG_U",
+      "name": "RYDBERG_U",
+      "description": "The value and the standard uncertainty of rydberg, as two cells: m-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOHR_RADIUS",
+      "name": "BOHR_RADIUS",
+      "description": "The SI value of the bohr radius, in m. `bohr_radius_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "BOHR_RADIUS_U",
+      "name": "BOHR_RADIUS_U",
+      "description": "The value and the standard uncertainty of bohr_radius, as two cells: m.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOHR_MAGNETON",
+      "name": "BOHR_MAGNETON",
+      "description": "The SI value of the bohr magneton, in J T-1. `bohr_magneton_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "BOHR_MAGNETON_U",
+      "name": "BOHR_MAGNETON_U",
+      "description": "The value and the standard uncertainty of bohr_magneton, as two cells: J T-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FARADAY",
+      "name": "FARADAY",
+      "description": "The SI value of the faraday constant, in C mol-1. `faraday_u()` gives a `Measured`.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number"
+      }
+    },
+    {
+      "id": "FARADAY_U",
+      "name": "FARADAY_U",
+      "description": "The value and the standard uncertainty of faraday, as two cells: C mol-1.",
+      "helpUrl": "https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
