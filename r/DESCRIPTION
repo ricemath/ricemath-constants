@@ -1,0 +1,11 @@
+Package: ricemathconstants
+Type: Package
+Title: Recommended Values of the Fundamental Physical Constants
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "noreply@example.com")
+Description: The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. It calls the C library of this repository.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/ricemath/ricemath-constants/tree/main/r

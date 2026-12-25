@@ -1,0 +1,19 @@
+[package]
+name = "ricemath-constants-xll"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Excel XLL add-in of ricemath-constants: one worksheet function RM.CONSTANTS.<NAME> for each C function with number or text arguments."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_constants_xll"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-constants = { path = ".." }
+ricemath-constants-capi = { path = "../capi" }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
