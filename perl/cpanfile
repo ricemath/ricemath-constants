@@ -1,0 +1,9 @@
+requires 'perl', '5.020';
+requires 'FFI::Platypus', '2.00';
+requires 'FFI::CheckLib', '0.28';
+requires 'Exporter';
+requires 'Carp';
+
+on 'test' => sub {
+    requires 'Test::More', '0.98';
+};
