@@ -1,4 +1,3 @@
-# Worker notes: demand-b677fcaa68454f688548aef0aece7ec3
-
-- 2026-12-25T08:30:14Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-25T08:31:15Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-b677fcaa68454f688548aef0aece7ec3.md.
+Plan: excel/ TypeScript package over wasm/js. tools/gen_excel.py reads wasm/js/index.d.ts and writes excel/functions.json, excel/manifest.xml, excel/src/registry.ts (checked in gate).
+Hand-written: excel/src/runtime.ts (broadcast, error map), excel/src/functions.ts, test replay + coverage under Node type stripping.
+eslint is not installed here: gate step stops with a message (rule: do not skip).
