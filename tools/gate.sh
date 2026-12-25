@@ -106,12 +106,17 @@ node wasm/js/test/replay.mjs "$WASM_DIR/rust_results.tsv"
 rm -rf "$WASM_DIR"
 echo "== Excel add-in: generated files, strict TypeScript, eslint, fixtures under Node"
 python3 -I tools/gen_excel.py --check
+# The JS tools folder is linked for this run only; excel/node_modules is never committed.
+RICEMATH_JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools/node_modules}"
+rm -f excel/node_modules
+ln -s "$RICEMATH_JS_TOOLS" excel/node_modules
 (cd excel && tsc -p tsconfig.json)
 [ -x excel/node_modules/.bin/eslint ] || { echo "eslint is not installed"; exit 1; }
 (cd excel && node_modules/.bin/eslint .)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PWD/target/excel_rust_results.tsv"
 node excel/test/replay.ts "$PWD/target/excel_rust_results.tsv"
 node excel/test/coverage.ts
+rm -f excel/node_modules
 echo "== Python package: ruff, mypy, fixtures, 4 threads"
 PY_LIB="$PWD/target/debug/libricemath_constants_capi.so"
 PY_DIR=$(mktemp -d)
