@@ -58,7 +58,7 @@ Rydberg frequency|rydberg_frequency|Rydberg frequency c R_inf
 |rydberg_energy_j|Rydberg energy h c R_inf in J
 |rydberg_energy_ev|Rydberg energy h c R_inf in eV
 Rydberg constant|rydberg_constant|Rydberg constant
-Bohr radius|bohr_radius|Bohr radius
+a0  |bohr_radius|Bohr radius
 Hartree energy|hartree_energy|Hartree energy
 |hartree_energy_ev|Hartree energy in eV
 quantum of circulation|quantum_of_circulation|quantum of circulation pi hbar / me
@@ -240,3 +240,106 @@ standard-state pressure|standard_state_pressure|standard-state pressure
 standard atmosphere|standard_atmosphere|standard atmosphere
 Stefan-Boltzmann constant|__skip|
 """.strip().splitlines()
+
+SYMBOL_MARKS = ("µ", "σ", "γ", "ae  ", "mu      ", "sin2")
+
+
+def norm_unit(text):
+    text = text.replace(MINUS, "-").replace("[", "").replace("]", "")
+    text = re.sub(r"\s+", " ", text).strip()
+    return re.sub(r" ?[ag]$", "", text) if text.endswith((" a", " g", "a", "g")) and "[" in text.__repr__() else text
+
+
+def parse_row(line):
+    """Return (mantissa digits, paren, truncated, exponent, unit, ur) or None."""
+    cells = [c.strip() for c in re.split(r" {2,}", line.strip()) if c.strip()]
+    for i, cell in enumerate(cells):
+        m = CELL.match(cell)
+        if not m:
+            continue
+        rest = cells[i + 1:]
+        unit = m.group(2) or ""
+        ur = None
+        if rest and (rest[-1] == "exact" or CELL.match(rest[-1])):
+            ur = rest[-1]
+            rest = rest[:-1]
+        if rest and not unit:
+            unit = rest[0]
+        return m.group(1), unit, ur
+    return None
+
+
+def decode(text):
+    m = re.match(r"^([−\d][\d ]*(?:\.[\d ]*\d)?)(?:\((\d+)\))?( \. \. \.)?(?: × 10([−\d]\d*))?$", text)
+    mant, paren, trunc, exp = m.groups()
+    return mant.replace(" ", "").replace(MINUS, "-"), paren, bool(trunc), int(exp.replace(MINUS, "-")) if exp else 0
+
+
+def main():
+    if len(sys.argv) > 1:
+        text = Path(sys.argv[1]).read_text()
+    else:
+        text = subprocess.run(["pdftotext", "-layout", "docs/sources/arxiv-2409.03787.pdf", "-"],
+                              capture_output=True, text=True, check=True).stdout
+    lines = text.splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("TABLE XXXIII: The CODATA"))
+    end = next(i for i, l in enumerate(lines) if i > start and l.strip().startswith("The full description of [m]"))
+    pos = start
+    out, skipped = [], []
+    from decimal import Decimal
+    for row in ROWS:
+        parts = row.split("|")
+        anchor, key, name = parts[0], parts[1], parts[2]
+        override = parts[3] if len(parts) > 3 else None
+        found = None
+        i = pos + 1
+        while i < end:
+            line = lines[i]
+            hit = (anchor == "" or (line.startswith(anchor) if anchor.startswith(" ")
+                   else (anchor in line if any(s in anchor for s in SYMBOL_MARKS) else line.strip().startswith(anchor)))) 
+            if hit and parse_row(line):
+                found = i
+                break
+            i += 1
+        if found is None:
+            skipped.append(key)
+            print("NOT FOUND", key, file=sys.stderr)
+            continue
+        pos = found
+        if key == "__skip":
+            continue
+        cell, unit, ur = parse_row(lines[found])
+        if cell.endswith(" \u00d7 10"):
+            above = lines[found - 1].strip()
+            if not re.fullmatch(r"[\u2212]\d+", above):
+                sys.exit(f"{key}: exponent not readable")
+            cell += above
+        mant, paren, trunc, exp = decode(cell)
+        unit = override or norm_unit(unit)
+        value = mant + ("e%d" % exp if exp or True else "")
+        if paren:
+            dec = len(mant.split(".")[1]) if "." in mant else 0
+            u = Decimal(int(paren)).scaleb(exp - dec)
+            utext = format(u, "E").lower().replace("e+", "e")
+            v = Decimal(mant).scaleb(exp)
+            if ur and ur != "exact":
+                urd = Decimal(decode(ur)[0]).scaleb(decode(ur)[3])
+                if abs(u / abs(v) - urd) > urd * Decimal("0.06"):
+                    sys.exit(f"second reading disagrees for {key}: {u / abs(v)} vs {urd}")
+            if ur == "exact":
+                sys.exit(f"{key}: uncertainty and exact together")
+        else:
+            utext = "0"
+            if ur not in (None, "exact"):
+                sys.exit(f"{key}: no uncertainty digits but ur {ur}")
+            if ur is None:
+                sys.exit(f"{key}: no ur cell")
+        out.append((key, name, value, utext, unit or "1", "XXXIII", "truncated" if trunc else "digits"))
+    with open("spec/constants.tsv", "w") as f:
+        f.write("key\tname\tvalue\tuncertainty\tunit\ttable\tform\n")
+        for r in out:
+            f.write("\t".join(r) + "\n")
+    print(len(out), "rows;", len(skipped), "not found")
+
+
+main()
