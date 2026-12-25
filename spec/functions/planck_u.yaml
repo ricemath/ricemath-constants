@@ -1,9 +1,0 @@
-name: planck_u
-signature: pub fn planck_u() -> Measured<f64>
-summary: The planck with its standard uncertainty.
-units: J Hz-1
-valid_range: none; the function has no argument
-errors: none; no input makes the function panic
-forms: `_u` form of `planck`
-example: planck_u().value() == planck()
-test: tests/named_constants.rs and the doc test of the function

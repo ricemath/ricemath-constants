@@ -1,9 +1,0 @@
-name: boltzmann_u
-signature: pub fn boltzmann_u() -> Measured<f64>
-summary: The boltzmann constant with its standard uncertainty.
-units: J K-1
-valid_range: none; the function has no argument
-errors: none; no input makes the function panic
-forms: `_u` form of `boltzmann`
-example: boltzmann_u().value() == boltzmann()
-test: tests/named_constants.rs and the doc test of the function

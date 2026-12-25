@@ -12,7 +12,7 @@ from pathlib import Path
 
 from mpmath import exp, findroot, mp, mpf, pi, sqrt
 
-mp.dps = 50
+mp.prec = 169  # 50 decimal digits
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 

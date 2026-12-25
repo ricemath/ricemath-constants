@@ -1,9 +1,0 @@
-name: bohr_magneton_u
-signature: pub fn bohr_magneton_u() -> Measured<f64>
-summary: The bohr magneton with its standard uncertainty.
-units: J T-1
-valid_range: none; the function has no argument
-errors: none; no input makes the function panic
-forms: `_u` form of `bohr_magneton`
-example: bohr_magneton_u().value() == bohr_magneton()
-test: tests/named_constants.rs and the doc test of the function
