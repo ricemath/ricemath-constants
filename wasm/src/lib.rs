@@ -8,7 +8,7 @@
 //!
 //! The ES module in `wasm/js/` wraps these exports; do not call them from other code.
 #![deny(unsafe_code)]
-#![allow(clippy::cast_possible_truncation)]
+#![allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)] // lengths are bounded by the fixed buffer caps
 
 use core::sync::atomic::{AtomicU8, AtomicU32, Ordering::Relaxed};
 use ricemath_constants as rm;
@@ -135,17 +135,16 @@ fn with_text<R>(len: u32, f: impl FnOnce(&str) -> R) -> Option<R> {
     for (b, cell) in buf.iter_mut().zip(INPUT.iter()).take(len) {
         *b = cell.load(Relaxed);
     }
-    match core::str::from_utf8(&buf[..len]) {
-        Ok(t) => Some(f(t)),
-        Err(_) => {
-            fail(INVALID_INPUT, "text", "the text is not valid UTF-8");
-            None
-        }
+    if let Ok(t) = core::str::from_utf8(&buf[..len]) {
+        Some(f(t))
+    } else {
+        fail(INVALID_INPUT, "text", "the text is not valid UTF-8");
+        None
     }
 }
 
 /// The exports. `unsafe` appears only in the `no_mangle` attributes; there is no `unsafe` block.
-#[allow(unsafe_code)]
+#[allow(unsafe_code, clippy::wildcard_imports)]
 mod exports {
     use super::*;
 
