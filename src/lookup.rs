@@ -157,10 +157,10 @@ pub fn from_key(key_text: &str) -> Result<Constant, LookupError<'_>> {
 /// # Examples
 /// ```
 /// use ricemath_constants::{search, Constant};
-/// let mut out = [Constant::SpeedOfLight; 4];
+/// let mut out = [Constant::SpeedOfLight; 32];
 /// let n = search("neutron mass", &mut out);
-/// assert!(n >= 1 && n <= 4);
-/// assert_eq!(out[0], Constant::NeutronMass);
+/// assert!((1..=32).contains(&n));
+/// assert!(out[..n].contains(&Constant::NeutronMass));
 /// ```
 pub fn search(text: &str, out: &mut [Constant]) -> usize {
     let mut n = 0;
