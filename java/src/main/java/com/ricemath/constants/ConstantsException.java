@@ -4,8 +4,11 @@ package com.ricemath.constants;
 public final class ConstantsException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** The kind of the error. */
     private final ErrorKind kind;
+    /** The rejected argument. */
     private final String argument;
+    /** The rule that failed. */
     private final String reason;
 
     /**
