@@ -1,0 +1,31 @@
+# Repository rules
+
+Read README.md and PLAN.md first. CLAUDE.md points here.
+Keep the crate `no_std`; no unsafe code. Licence: MIT OR Apache-2.0.
+Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
+Read only sources recorded in PROVENANCE.md; record each new source before using it.
+Do not read, download, run or copy Numerical Recipes, GSL or other GPL/LGPL code.
+Write Rust code from the mathematics; never port upstream code.
+Never type fixture values: generate them with tools/oracle/ generators.
+A citation has a source, locator and read value (direct, via or none).
+Write `missing` for any locator that was not read.
+A row names its files and starts with a failing Rust test; keep changes scoped.
+New files belong in folders. Use Rust tests; this crate has no pytest tests.
+Generated reports go in docs/ (for example docs/validation-report.json), never the root.
+Code and comments contain no private paths, hosts, secrets or development branches.
+Do not publish or push. Keep tools/gate.sh green; its final line is GATE GREEN.
+Run builds with nice -n 10 and cargo -j 2, --offline and --locked.
+Run no other project's tests. Pin every CI action by its full commit hash.
+
+## Rules of this library
+
+These rules go before the rules above when the two differ.
+
+Read spec/uncertainty.md and spec/exact.md before the first change. Do not change these two files.
+`f64` only. All transcendental mathematics goes through `libm`. No other dependency.
+No memory allocation: the caller gives the work memory. No file, network, clock or environment access.
+A number that a source measured or chose is data in spec/ with its citation. Never write one from memory.
+Copy no sentence and no page of a source. A fetched document goes to docs/sources/ and is never in the package.
+A function specification is spec/functions/<name>.yaml. Other data files in spec/ end in .tsv or .md, never in .yaml.
+Each language is a folder of this repository. A language task may change its folder, tools/ and the files that it names.
+README.md is for users of the library: plain words, examples that run, nothing about the development work.

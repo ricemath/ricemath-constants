@@ -1,0 +1,31 @@
+[package]
+name = "ricemath-constants"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Physical constants of the CODATA adjustments with their standard uncertainty, unit and an exact flag. no_std."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-constants"
+keywords = ["constants", "physics", "codata", "uncertainty", "no-std"]
+categories = ["science", "mathematics", "no-std"]
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+]
+publish = false
+
+[lib]
+name = "ricemath_constants"
+
+[dependencies]
+libm = { version = "0.2", default-features = false }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
