@@ -4,7 +4,11 @@
 
 #![expect(
     clippy::wildcard_imports,
-    reason = "the example uses the whole public API"
+    clippy::panic,
+    clippy::unwrap_used,
+    clippy::indexing_slicing,
+    clippy::print_stdout,
+    reason = "the example reads fixed fixture columns and prints its result"
 )]
 use ricemath_constants::*;
 

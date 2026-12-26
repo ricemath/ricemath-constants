@@ -1,5 +1,15 @@
 //! The C exports against the Rust functions and the fixtures of `tests/data/`.
 
+#![expect(
+    trivial_casts,
+    trivial_numeric_casts,
+    clippy::std_instead_of_core,
+    clippy::cast_sign_loss,
+    clippy::borrow_as_ptr,
+    clippy::assert_is_empty,
+    reason = "the tests call the C ABI with raw pointers and C character types"
+)]
+
 use core::ffi::c_char;
 use ricemath_constants as rm;
 use ricemath_constants_capi::*;

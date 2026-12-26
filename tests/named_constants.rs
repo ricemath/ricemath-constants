@@ -112,6 +112,7 @@ fn list_and_year() {
 }
 
 #[test]
+#[expect(clippy::float_cmp_const, reason = "the test compares an exact constant")]
 fn named_functions_are_const() {
     const C: f64 = speed_of_light();
     assert_eq!(C, 299_792_458.0);

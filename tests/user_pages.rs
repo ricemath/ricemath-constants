@@ -58,7 +58,7 @@ fn pages() -> Vec<(String, String, &'static [&'static str])> {
 fn collect(path: &Path, out: &mut String) {
     if path.is_dir() {
         let mut entries: Vec<_> = fs::read_dir(path).unwrap().flatten().collect();
-        entries.sort_by_key(std::fs::DirEntry::path);
+        entries.sort_by_key(fs::DirEntry::path);
         for e in entries {
             let name = e.file_name().to_string_lossy().to_string();
             if name == "target"

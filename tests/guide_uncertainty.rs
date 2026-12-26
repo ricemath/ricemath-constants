@@ -2,7 +2,7 @@
 //! example; its output must be the text block that follows the code on the page.
 
 use ricemath_constants::*;
-use std::fmt::Write;
+use core::fmt::Write;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 

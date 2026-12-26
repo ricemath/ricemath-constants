@@ -151,7 +151,6 @@ fn with_text<R>(len: u32, f: impl FnOnce(&str) -> R) -> Option<R> {
 /// The exports. `unsafe` appears only in the `no_mangle` attributes; there is no `unsafe` block.
 #[expect(
     unsafe_code,
-    clippy::wildcard_imports,
     missing_docs,
     reason = "the no_mangle exports are the boundary; the macros write the names"
 )]
