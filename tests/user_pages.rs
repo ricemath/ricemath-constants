@@ -15,7 +15,14 @@ const PAGES: [(&str, &[&str]); 15] = [
     ("go/README.md", &["go"]),
     ("ada/README.md", &["ada/src"]),
     ("perl/README.md", &["perl/lib"]),
-    ("matlab/README.md", &["matlab/+ricemath", "matlab/ricemath_constants_mex.c", "matlab/build.m"]),
+    (
+        "matlab/README.md",
+        &[
+            "matlab/+ricemath",
+            "matlab/ricemath_constants_mex.c",
+            "matlab/build.m",
+        ],
+    ),
     ("excel/README.md", &["excel/src", "excel/functions.json"]),
     ("excel-xll/README.md", &["excel-xll/src"]),
     ("r/README.md", &["r/R", "r/NAMESPACE"]),
@@ -23,7 +30,10 @@ const PAGES: [(&str, &[&str]); 15] = [
     ("csharp/README.md", &["csharp/src"]),
     ("fortran/README.md", &["fortran/src"]),
     ("cobol/README.md", &["cobol/copy", "capi/include"]),
-    ("wasm/js/README.md", &["wasm/js/index.js", "wasm/js/index.d.ts"]),
+    (
+        "wasm/js/README.md",
+        &["wasm/js/index.js", "wasm/js/index.d.ts"],
+    ),
 ];
 
 fn root() -> PathBuf {
@@ -39,10 +49,7 @@ fn pages() -> Vec<(String, String, &'static [&'static str])> {
             out.push((page.to_string(), text, code));
         } else {
             let folder = page.split('/').next().unwrap();
-            assert!(
-                !root().join(folder).is_dir(),
-                "{page} is missing"
-            );
+            assert!(!root().join(folder).is_dir(), "{page} is missing");
         }
     }
     out
@@ -181,10 +188,7 @@ fn each_page_has_the_mark_alone_on_a_line() {
     let list = pages();
     assert!(list.len() >= 10, "{} pages found", list.len());
     for (name, text, _) in &list {
-        assert!(
-            text.lines().any(|l| l == MARK),
-            "{name} has no line {MARK}"
-        );
+        assert!(text.lines().any(|l| l == MARK), "{name} has no line {MARK}");
         assert_eq!(
             text.lines().filter(|l| l.trim() == MARK).count(),
             1,
@@ -228,7 +232,10 @@ fn no_page_says_the_package_is_on_a_registry_when_it_is_not_released() {
     }
     for (name, text, _) in pages() {
         let found = registry_claims(&text);
-        assert!(found.is_empty(), "{name} claims a registry install: {found:?}");
+        assert!(
+            found.is_empty(),
+            "{name} claims a registry install: {found:?}"
+        );
     }
 }
 
@@ -236,8 +243,14 @@ fn no_page_says_the_package_is_on_a_registry_when_it_is_not_released() {
 fn the_checks_catch_a_bad_page() {
     assert!(work_text_problems("Run the gate.").len() == 1);
     assert!(work_text_problems("see CONSTANTS-USER-PAGES-HAVE-MARK").len() == 1);
-    assert!(work_text_problems("`RM-CONSTANTS-INVALID-INPUT` is planned for a later release").len() == 1);
+    assert!(
+        work_text_problems("`RM-CONSTANTS-INVALID-INPUT` is planned for a later release").len()
+            == 1
+    );
     assert!(work_text_problems("the aggregate navigates").is_empty());
     assert_eq!(registry_claims("go get example.org/x").len(), 1);
-    assert_eq!(called_names("use `a.b_c(x)` and `cargo build`"), vec!["b_c"]);
+    assert_eq!(
+        called_names("use `a.b_c(x)` and `cargo build`"),
+        vec!["b_c"]
+    );
 }
