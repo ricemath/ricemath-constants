@@ -124,7 +124,8 @@ PY_LIB="$PWD/target/debug/libricemath_constants_capi.so"
 PY_DIR=$(mktemp -d)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PY_DIR/rust_results.tsv"
 if command -v ruff >/dev/null 2>&1; then (cd python && ruff check .); fi
-if command -v mypy >/dev/null 2>&1; then (cd python && mypy --strict pyrmathconstants tests); fi
+command -v mypy >/dev/null 2>&1 || { echo "GATE FAILED: mypy is missing; install mypy to check the Python types" >&2; exit 1; }
+(cd python && mypy --strict pyrmathconstants tests)
 PYRMATHCONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PY_DIR/rust_results.tsv" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
     python3 -m unittest discover -s python/tests
 PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m doctest python/pyrmathconstants/__init__.py
