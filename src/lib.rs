@@ -11,6 +11,7 @@
 //!
 //! These functions take a constant and no real number, so they have no `_u` or `_propagate` form.
 #![no_std]
+#![forbid(unsafe_code)]
 
 mod error;
 mod lookup;
