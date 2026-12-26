@@ -1,7 +1,5 @@
 # Changelog
 
-## Unreleased
-
 - The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; a task branch is gated on the computer before the merge, so it no longer starts a GitHub run.
 
 ## 0.1.0
