@@ -1,7 +1,5 @@
 //! The adjustments of 2014 and 2010. Reference values come from `tools/oracle/earlier_years.py`.
 
-#![allow(clippy::many_single_char_names)] // the fixture columns are f[0]..f[5]
-
 use ricemath_constants::*;
 
 const FIXTURE: &str = include_str!("data/earlier_years.tsv");

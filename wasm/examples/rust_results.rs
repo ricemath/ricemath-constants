@@ -1,6 +1,11 @@
 //! Prints the results of the Rust crate as lines of text with the bits of each number.
 //! The Node replay (`wasm/js/test/replay.mjs`) compares the WebAssembly results with these lines.
 
+#![expect(
+    clippy::print_stdout,
+    reason = "the example prints its result for the replay"
+)]
+
 use ricemath_constants as rm;
 
 fn bits(v: f64) -> String {

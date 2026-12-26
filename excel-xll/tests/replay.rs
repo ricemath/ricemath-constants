@@ -1,6 +1,24 @@
 //! Replays the fixtures of tests/data/ through the exported worksheet functions (with real XLOPER12 values)
 //! and compares with the Rust crate. Also checks the coverage of the C header, the errors and the registration.
 
+#![expect(
+    unused_qualifications,
+    trivial_casts,
+    clippy::unwrap_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::borrow_as_ptr,
+    clippy::undocumented_unsafe_blocks,
+    clippy::cast_precision_loss,
+    clippy::cognitive_complexity,
+    clippy::std_instead_of_core,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines,
+    clippy::uninlined_format_args,
+    reason = "the test calls the Excel exports with raw pointers and replays whole fixtures"
+)]
+
 use ricemath_constants as rm;
 use ricemath_constants_xll::core::{Arg, ErrorKind, FUNCTIONS, Failure, Out};
 use ricemath_constants_xll::xl::{

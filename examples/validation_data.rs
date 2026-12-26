@@ -2,7 +2,14 @@
 //! `tools/validation_report.py` runs this example and writes docs/validation-report.json.
 //! Output: one line for each function, `name<TAB>cases<TAB>largest relative error`.
 
-#![allow(clippy::wildcard_imports)] // the example uses the whole public API
+#![expect(
+    clippy::wildcard_imports,
+    clippy::panic,
+    clippy::unwrap_used,
+    clippy::indexing_slicing,
+    clippy::print_stdout,
+    reason = "the example reads fixed fixture columns and prints its result"
+)]
 use ricemath_constants::*;
 
 const RELATIONS: &str = include_str!("../tests/data/codata_relations.tsv");

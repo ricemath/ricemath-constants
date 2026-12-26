@@ -1,6 +1,12 @@
 //! The worksheet functions as plain Rust. Each function reads `Arg` values and gives an `Out` or a `Failure`.
 //! A `Failure` has the kind (`#VALUE!` or `#NUM!`), the name of the argument and the reason.
 
+#![expect(
+    clippy::borrow_as_ptr,
+    clippy::indexing_slicing,
+    reason = "the C functions take pointers; the argument counts are fixed by each function"
+)]
+
 use core::ffi::c_char;
 use ricemath_constants_capi as c;
 
@@ -59,6 +65,7 @@ fn failure(kind: ErrorKind, argument: &str, reason: &str) -> Failure {
 }
 
 /// The documentation of one argument.
+#[derive(Debug)]
 pub struct ArgDoc {
     /// The name that Excel shows.
     pub name: &'static str,
@@ -67,6 +74,7 @@ pub struct ArgDoc {
 }
 
 /// One registered worksheet function.
+#[derive(Debug)]
 pub struct Spec {
     /// The name in the worksheet, `RM.CONSTANTS.<NAME>`.
     pub name: &'static str,
@@ -125,7 +133,11 @@ fn whole(x: f64, max: f64, name: &str) -> Result<u32, Failure> {
         ));
     }
     // The range and the whole value are checked above.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the range and the whole value are checked above"
+    )]
     Ok(x as u32)
 }
 

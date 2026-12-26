@@ -8,7 +8,12 @@
 //!
 //! The ES module in `wasm/js/` wraps these exports; do not call them from other code.
 #![deny(unsafe_code)]
-#![allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)] // lengths are bounded by the fixed buffer caps
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    reason = "lengths are bounded by the fixed buffer caps"
+)]
 
 use core::sync::atomic::{AtomicU8, AtomicU32, Ordering::Relaxed};
 use ricemath_constants as rm;
@@ -144,9 +149,16 @@ fn with_text<R>(len: u32, f: impl FnOnce(&str) -> R) -> Option<R> {
 }
 
 /// The exports. `unsafe` appears only in the `no_mangle` attributes; there is no `unsafe` block.
-#[allow(unsafe_code, clippy::wildcard_imports)]
+#[expect(
+    unsafe_code,
+    missing_docs,
+    reason = "the no_mangle exports are the boundary; the macros write the names"
+)]
 mod exports {
-    use super::*;
+    use super::{
+        ARGUMENT_LEN, Constant, INPUT, INPUT_CAP, OUTPUT, OUTPUT_CAP, REASON_LEN, Relaxed, STATUS,
+        begin, constant, from_error, lookup_error, put, put_f64, put_u32, rm, with_text, year,
+    };
 
     /// Address of the input buffer.
     #[unsafe(no_mangle)]

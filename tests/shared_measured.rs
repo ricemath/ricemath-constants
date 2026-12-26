@@ -6,7 +6,7 @@ use ricemath_constants::{Measured, UncertainError, planck_u};
 #[test]
 fn a_shared_measured_value_is_the_type_of_a_u_function() {
     // No conversion: the result of a `_u` function is the shared type.
-    let shared: num_core::measured::Measured<f64> = planck_u();
+    let shared: Measured<f64> = planck_u();
     assert_eq!(shared, Measured::exact(planck_u().value()));
     let again: Measured<f64> = shared;
     assert_eq!(again.std_dev(), 0.0);

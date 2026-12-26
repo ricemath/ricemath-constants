@@ -11,6 +11,11 @@
 //!
 //! These functions take a constant and no real number, so they have no `_u` or `_propagate` form.
 #![no_std]
+#![forbid(unsafe_code)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "a variant is its own index into the table"
+)]
 
 mod error;
 mod lookup;
