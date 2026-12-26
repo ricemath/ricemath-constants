@@ -6,7 +6,10 @@
 //!
 //! `unsafe` is used only here at the C boundary, each time with a `// SAFETY:` comment.
 // A C caller owns the pointers; the exports are plain `extern "C"` functions and check each pointer.
-#![allow(clippy::not_unsafe_ptr_arg_deref, non_camel_case_types)]
+#![expect(
+    clippy::not_unsafe_ptr_arg_deref,
+    reason = "a C caller owns the pointers"
+)]
 
 use core::ffi::c_char;
 use ricemath_constants::Constant;
@@ -31,7 +34,7 @@ pub const REASON_SIZE: usize = 96;
 
 /// The detail of an error. It is written only when an export fails and the pointer is not null.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct rm_constants_detail {
     /// The status kind (the same as the return value).
     pub kind: i32,
@@ -46,9 +49,9 @@ fn put<const N: usize>(dest: &mut [c_char; N], text: &str) {
     for (d, b) in dest.iter_mut().take(N - 1).zip(text.bytes()) {
         // Keep ASCII only, so a cut never splits a character.
         *d = if b.is_ascii() {
-            b as c_char
+            c_char::from_ne_bytes([b])
         } else {
-            b'?' as c_char
+            c_char::from_ne_bytes(*b"?")
         };
         n += 1;
     }
@@ -379,7 +382,9 @@ pub extern "C" fn rm_constants_search(
     };
     for (i, k) in found.iter().take(n).enumerate() {
         // SAFETY: `i < n <= room <= out_len`, `out` is not null when `out_len > 0`, and the C caller promises `out_len` writable items.
-        unsafe { out.add(i).write(*k as u32) };
+        let slot = unsafe { out.add(i) };
+        // SAFETY: `slot` is the item just checked above and is writable.
+        unsafe { slot.write(*k as u32) };
     }
     store(count, n);
     RM_CONSTANTS_OK
@@ -410,7 +415,9 @@ pub extern "C" fn rm_constants_list(
     }
     for (i, k) in ricemath_constants::list().enumerate() {
         // SAFETY: `i < n <= out_len`, `out` is not null here, and the C caller promises `out_len` writable items.
-        unsafe { out.add(i).write(k as u32) };
+        let slot = unsafe { out.add(i) };
+        // SAFETY: `slot` is the item just checked above and is writable.
+        unsafe { slot.write(k as u32) };
     }
     RM_CONSTANTS_OK
 }
@@ -448,7 +455,9 @@ pub extern "C" fn rm_constants_years(
     }
     for (i, y) in ys.iter().enumerate() {
         // SAFETY: `i < ys.len() <= out_len`, `out` is not null here, and the C caller promises `out_len` writable items.
-        unsafe { out.add(i).write(*y) };
+        let slot = unsafe { out.add(i) };
+        // SAFETY: `slot` is the item just checked above and is writable.
+        unsafe { slot.write(*y) };
     }
     RM_CONSTANTS_OK
 }

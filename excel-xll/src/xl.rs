@@ -3,7 +3,14 @@
 //! Written from the public documentation of the add-in interface (structure layout, type codes, the
 //! `xlAutoOpen`, `xlAutoFree12` and `xlfRegister` calls). Excel passes and takes pointers, so the code
 //! here is `unsafe`; each block has a `// SAFETY:` comment. No panic leaves an export.
-#![allow(non_snake_case, clippy::not_unsafe_ptr_arg_deref)]
+#![expect(
+    clippy::not_unsafe_ptr_arg_deref,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::std_instead_of_core,
+    missing_debug_implementations,
+    missing_docs,
+    reason = "Excel fixes the names and the pointer calls; catch_unwind is only in std"
+)]
 
 use crate::core::{Arg, ErrorKind, FUNCTIONS, Failure, Out, Spec};
 use std::panic::{AssertUnwindSafe, catch_unwind};
