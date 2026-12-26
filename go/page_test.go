@@ -25,7 +25,7 @@ func TestPageSections(t *testing.T) {
 			t.Errorf("missing heading %q", h)
 		}
 	}
-	if !strings.HasPrefix(strings.TrimPrefix(page, "<!-- user-page -->\n"), "# ricemath-constants for Go\n\nThis library gives") {
+	if !strings.HasPrefix(page, "# ricemath-constants for Go\n\n**Languages:** ") || !strings.Contains(page, "\n\nThis library gives") {
 		t.Error("the page must start with what the library does")
 	}
 }
