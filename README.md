@@ -10,7 +10,7 @@ The library also runs on small processors without an operating system (tested bu
 It has the adjustments of 2010, 2014 and 2022. A constant is a variant of `Constant`.
 
 - `value`, `uncertainty` and `unit` give the number, its standard uncertainty and its unit.
-- `measured` gives the value with its standard uncertainty.
+- `measured` gives the value with its standard uncertainty. The `Measured` type is shared by the ricemath libraries (`ricemath-core`), so the value goes into another ricemath library with no conversion.
 - `find` and `search` get a constant by a key, a symbol or a name.
 - `value_in` and `change_in_sigma` give the value of an older adjustment and its change.
 

@@ -24,7 +24,7 @@ Run no other project's tests. Pin every CI action by its full commit hash.
 These rules go before the rules above when the two differ.
 
 Read spec/uncertainty.md and spec/exact.md before the first change. Do not change these two files.
-`f64` only. All transcendental mathematics goes through `libm`. No other dependency.
+`f64` only. All transcendental mathematics goes through `libm`. No other dependency. Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency.
 No memory allocation: the caller gives the work memory. No file, network, clock or environment access.
 A number that a source measured or chose is data in spec/ with its citation. Never write one from memory.
 Copy no sentence and no page of a source. A fetched document goes to docs/sources/ and is never in the package.

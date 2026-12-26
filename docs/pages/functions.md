@@ -85,7 +85,7 @@ The key in snake case, as in spec/constants.tsv.
 
 ## Types
 
-`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`, `UncertainError`, `Propagated`, `Budget` follow spec/uncertainty.md. `Measured::new` returns `BadStdDev` for a negative, infinite or NaN standard deviation.
+`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`, `UncertainError`, `Propagated`, `Budget` follow spec/uncertainty.md. The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared by the ricemath libraries (`ricemath-core`). `Measured::new` returns the shared error with `BadStdDev` for a negative, infinite or NaN standard deviation.
 
 ## `Measured::new`, `Measured::exact`, `Measured::value`, `Measured::std_dev`
 
