@@ -234,4 +234,7 @@ JAVADOC_OUT=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_DIR/doc" $(fin
 test -z "$JAVADOC_OUT" || { echo "$JAVADOC_OUT"; echo "javadoc: warning"; exit 1; }
 rm -rf "$JAVA_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
+echo "== user pages: language line, footer, release notes"
+python3 -I tools/gen_pages.py --check
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

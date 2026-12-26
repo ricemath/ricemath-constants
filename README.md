@@ -2,6 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-constants/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-constants/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-constants/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-constants/blob/main/docs/pages/under-construction.md#vb)
 
+
 The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. A program gets a constant by its name, by a key or by a search. The value can go into an uncertainty calculation without retyping.
 
 ## Install
@@ -56,7 +57,6 @@ Sources: 58 of 58 public functions name a source and a method that were checked.
 ## Release notes
 
 - The Rust types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the shared types of `ricemath-core`, so a measured value can go into another ricemath library. `Fraction` is exported, and `Measured::new` returns the shared error. This is for release 0.2.0.
-- The Python type check (`mypy --strict`) passes.
 - Release 0.1.0: the CODATA 2022 table, with `value`, `uncertainty`, `unit`, `is_exact`, `measured`, `name` and `key`; `find`, `search` and 20 named constants; the adjustments of 2010 and 2014 with `value_in` and `change_in_sigma`; a guide page; a C library; an npm package.
 
 See CHANGELOG.md for the full list.
