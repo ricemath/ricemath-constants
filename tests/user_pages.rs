@@ -58,10 +58,15 @@ fn pages() -> Vec<(String, String, &'static [&'static str])> {
 fn collect(path: &Path, out: &mut String) {
     if path.is_dir() {
         let mut entries: Vec<_> = fs::read_dir(path).unwrap().flatten().collect();
-        entries.sort_by_key(|e| e.path());
+        entries.sort_by_key(std::fs::DirEntry::path);
         for e in entries {
             let name = e.file_name().to_string_lossy().to_string();
-            if name == "target" || name == "node_modules" || name.ends_with(".md") {
+            if name == "target"
+                || name == "node_modules"
+                || Path::new(&name)
+                    .extension()
+                    .is_some_and(|x| x.eq_ignore_ascii_case("md"))
+            {
                 continue;
             }
             collect(&e.path(), out);
@@ -241,13 +246,19 @@ fn no_page_says_the_package_is_on_a_registry_when_it_is_not_released() {
 
 #[test]
 fn the_checks_catch_a_bad_page() {
-    assert!(work_text_problems("Run the gate.").len() == 1);
-    assert!(work_text_problems("see CONSTANTS-USER-PAGES-HAVE-MARK").len() == 1);
-    assert!(
-        work_text_problems("`RM-CONSTANTS-INVALID-INPUT` is planned for a later release").len()
-            == 1
+    assert_eq!(work_text_problems("Run the gate.").len(), 1);
+    assert_eq!(
+        work_text_problems("see CONSTANTS-USER-PAGES-HAVE-MARK").len(),
+        1
     );
-    assert!(work_text_problems("the aggregate navigates").is_empty());
+    assert_eq!(
+        work_text_problems("`RM-CONSTANTS-INVALID-INPUT` is planned for a later release").len(),
+        1
+    );
+    assert_eq!(
+        work_text_problems("the aggregate navigates"),
+        Vec::<String>::new()
+    );
     assert_eq!(registry_claims("go get example.org/x").len(), 1);
     assert_eq!(
         called_names("use `a.b_c(x)` and `cargo build`"),
