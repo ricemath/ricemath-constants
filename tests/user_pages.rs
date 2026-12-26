@@ -265,3 +265,53 @@ fn the_checks_catch_a_bad_page() {
         vec!["b_c"]
     );
 }
+
+fn run_check(dir: &Path) -> (bool, String) {
+    let out = std::process::Command::new("python3")
+        .arg("-I")
+        .arg(dir.join("tools/check_pages.py"))
+        .output()
+        .unwrap();
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+#[test]
+fn the_page_check_passes_on_the_repository() {
+    let (ok, err) = run_check(&root());
+    assert!(ok, "{err}");
+}
+
+#[test]
+fn the_page_check_fails_for_a_page_without_the_footer() {
+    let dir = std::env::temp_dir().join(format!("user_pages_{}", std::process::id()));
+    fs::create_dir_all(dir.join("tools")).unwrap();
+    fs::create_dir_all(dir.join("docs/pages")).unwrap();
+    fs::copy(
+        root().join("tools/check_pages.py"),
+        dir.join("tools/check_pages.py"),
+    )
+    .unwrap();
+    for name in [
+        "README.md",
+        "docs/pages/functions.md",
+        "docs/pages/under-construction.md",
+    ] {
+        let text = fs::read_to_string(root().join(name)).unwrap();
+        let cut = text.find("\n---\n**[justanyone").unwrap();
+        // Only README.md loses its footer.
+        let keep = if name == "README.md" {
+            &text[..cut]
+        } else {
+            &text
+        };
+        fs::write(dir.join(name), keep).unwrap();
+    }
+    let (ok, err) = run_check(&dir);
+    fs::remove_dir_all(&dir).unwrap();
+    assert!(!ok, "the check passed a page without the footer");
+    assert!(err.contains("README.md: missing: justanyone.com"), "{err}");
+    assert!(!err.contains("functions.md: missing: justanyone"), "{err}");
+}
