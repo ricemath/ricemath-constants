@@ -1,8 +1,8 @@
 //! The three worked examples of docs/pages/examples.md. Each function here is the code of one
 //! example; its output must be the text block that follows the code on the page.
 
-use ricemath_constants::*;
 use core::fmt::Write;
+use ricemath_constants::*;
 
 const PAGE: &str = include_str!("../docs/pages/examples.md");
 

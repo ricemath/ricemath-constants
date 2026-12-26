@@ -1,8 +1,8 @@
 //! The examples of docs/guide/numbers-with-an-uncertainty.md. Each function is the code of one
 //! example; its output must be the text block that follows the code on the page.
 
-use ricemath_constants::*;
 use core::fmt::Write;
+use ricemath_constants::*;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 

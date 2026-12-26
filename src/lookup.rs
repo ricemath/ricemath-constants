@@ -1,5 +1,8 @@
 //! Search by key, symbol or name, and the list of all constants.
-#![expect(clippy::indexing_slicing, reason = "the loop writes into the caller buffer below its checked length")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "the loop writes into the caller buffer below its checked length"
+)]
 
 use crate::table_2022::Constant;
 use crate::{key, name};

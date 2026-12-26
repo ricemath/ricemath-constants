@@ -1,5 +1,8 @@
 //! Named functions with no argument for the common constants.
-#![expect(clippy::indexing_slicing, reason = "each named function reads a fixed row of the table by its variant")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "each named function reads a fixed row of the table by its variant"
+)]
 
 use crate::Measured;
 use crate::table_2022::{Constant, TABLE};
