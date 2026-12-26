@@ -1,5 +1,7 @@
 # Changelog
 
+- The Python type check (`mypy --strict`) is green, and the gate fails with a message that names mypy when mypy is missing instead of skipping the step.
+
 - The user pages of the 14 languages and docs/pages/functions.md have the line `<!-- user-page -->`, install from the source folder, and are checked by tests/user_pages.rs.
 
 - The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; a task branch is gated on the computer before the merge, so it no longer starts a GitHub run.

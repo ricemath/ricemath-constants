@@ -10,6 +10,7 @@ import os
 import re
 import struct
 import unittest
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -115,7 +116,7 @@ class TestReplay(unittest.TestCase):
         if not path:
             self.skipTest("RUST_RESULTS not set (tools/gate.sh sets it)")
         rows = [line.split("\t") for line in Path(path).read_text().splitlines() if line]
-        handlers = {
+        handlers: dict[str, Callable[[list[str]], None]] = {
             "constant": self._constant,
             "year": self._year,
             "sigma": self._sigma,
