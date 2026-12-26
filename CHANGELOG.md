@@ -1,5 +1,7 @@
 # Changelog
 
+- The crate has lint standard v1: shared lint tables in the workspace, `tools/lint/check_lints.py`, a baseline of the `expect` exceptions, a ruff baseline for Python, and a gate step for them. No result changes.
+
 - Rust API change, for release 0.2.0: `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`num_core::measured`), so a measured value can go into another ricemath library. `Fraction` is exported, and `Measured::new` returns the shared error, which `UncertainError` accepts with `From`. No result changes.
 
 - The Python type check (`mypy --strict`) is green, and the gate fails with a message that names mypy when mypy is missing instead of skipping the step.
