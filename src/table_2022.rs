@@ -4,7 +4,6 @@
     clippy::unreadable_literal,
     reason = "generated names and digits"
 )]
-
 /// A recommended value of the CODATA 2022 adjustment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]

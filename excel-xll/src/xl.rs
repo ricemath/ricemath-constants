@@ -11,6 +11,13 @@
     missing_docs,
     reason = "Excel fixes the names and the pointer calls; catch_unwind is only in std"
 )]
+#![cfg_attr(
+    windows,
+    expect(
+        clippy::borrow_as_ptr,
+        reason = "the Excel callback takes raw pointers to its arguments"
+    )
+)]
 
 use crate::core::{Arg, ErrorKind, FUNCTIONS, Failure, Out, Spec};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -367,7 +374,7 @@ mod host {
         }
     }
 
-    pub fn register_all() -> i32 {
+    pub(crate) fn register_all() -> i32 {
         let Some(call) = callback() else { return 0 };
         let mut dll = Xloper12::empty(0);
         // SAFETY: `call` is the Excel call-back; the result structure is ours.
@@ -395,7 +402,7 @@ mod host {
                 items.push(text(&mut buffers, h));
             }
             let mut ptrs: Vec<*mut Xloper12> = vec![&mut dll];
-            ptrs.extend(items.iter_mut().map(|x| x as *mut Xloper12));
+            ptrs.extend(items.iter_mut().map(core::ptr::from_mut));
             let mut res = Xloper12::empty(0);
             let n = i32::try_from(ptrs.len()).unwrap_or(0);
             // SAFETY: the pointers refer to structures and buffers that live until the end of this loop pass.

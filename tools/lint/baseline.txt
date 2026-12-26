@@ -3,7 +3,7 @@ capi/src/lib.rs 1
 capi/tests/capi.rs 6
 examples/validation_data.rs 5
 excel-xll/src/core.rs 4
-excel-xll/src/xl.rs 5
+excel-xll/src/xl.rs 6
 excel-xll/tests/replay.rs 14
 src/lib.rs 1
 src/lookup.rs 1
