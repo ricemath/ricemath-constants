@@ -1,3 +1,4 @@
+<!-- user-page -->
 # ricemath constants for MATLAB and Octave
 
 This package gives the recommended values of the fundamental physical constants (CODATA).

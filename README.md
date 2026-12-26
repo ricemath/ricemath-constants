@@ -1,10 +1,11 @@
+<!-- user-page -->
 # ricemath-constants
 
 The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. A program gets a constant by its name, by a key or by a search. The value can go into an uncertainty calculation without retyping.
 
 ## Use
 
-Add the crate to `Cargo.toml`. The crate has no standard library and no memory allocation.
+Add the crate to `Cargo.toml` with the path of the source folder: `ricemath-constants = { path = "path/to/ricemath-constants" }`. The crate has no standard library and no memory allocation.
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 It has the adjustments of 2010, 2014 and 2022. A constant is a variant of `Constant`.
 

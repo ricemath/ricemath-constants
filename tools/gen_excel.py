@@ -191,7 +191,8 @@ def build_readme(funcs):
     reasons = "\n".join(f"- `{k}`: {v}" for k, v in NOT_CALLABLE.items()) or \
         "Every public function of the library has an Excel function. There is none that Excel cannot call."
     del named
-    return f"""# ricemath constants for Excel
+    return f"""<!-- user-page -->
+# ricemath constants for Excel
 
 Physical constants of the CODATA adjustments, as Excel functions.
 Each value has its standard uncertainty, its unit and an exact flag.
