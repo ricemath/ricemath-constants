@@ -1,3 +1,4 @@
+<!-- user-page -->
 # ricemath-constants for Go
 
 This library gives the recommended values of the fundamental physical constants (CODATA). Each constant has its value, its standard uncertainty, its unit and a flag that says if it is exact. You get a constant by its name, by its key or by a search. You can use the value in a calculation with uncertainty.
@@ -6,8 +7,11 @@ The library has CODATA 2022. It also has the 2014 and 2010 adjustments, to compa
 
 ## Install
 
+Get the source folder of this library. In your own module, point to the `go/` folder:
+
 ```
-go get github.com/ricemath/ricemath-constants/go
+go mod edit -replace github.com/ricemath/ricemath-constants/go=./path/to/ricemath-constants/go
+go mod edit -require github.com/ricemath/ricemath-constants/go@v0.0.0
 ```
 
 Import the package with the name `constants`. It needs Go 1.24 or later.

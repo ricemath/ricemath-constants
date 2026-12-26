@@ -71,7 +71,8 @@ GENERAL = [
     ("change_in_sigma($c, $from_year, $to_year)", "number", "The change of the constant between two adjustments, in units of the earlier standard uncertainty. It has no unit."),
 ]
 
-HEAD = """# Math::RiceMath::Constants
+HEAD = """<!-- user-page -->
+# Math::RiceMath::Constants
 
 The recommended values of the fundamental physical constants (CODATA), each with its standard
 uncertainty, its unit and a flag that says if it is exact. Perl 5.20 or later.

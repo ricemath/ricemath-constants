@@ -1,10 +1,11 @@
+<!-- user-page -->
 # ricemath-constants
 
 The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. A program gets a constant by its name, by a key or by a search. The value can go into an uncertainty calculation without retyping.
 
 ## Use
 
-Add the crate to `Cargo.toml`. The crate has no standard library and no memory allocation.
+Add the crate to `Cargo.toml` with the path of the source folder: `ricemath-constants = { path = "path/to/ricemath-constants" }`. The crate has no standard library and no memory allocation.
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 It has the adjustments of 2010, 2014 and 2022. A constant is a variant of `Constant`.
 
@@ -27,6 +28,10 @@ assert_eq!(c, 299_792_458.0);
 ## Numbers with an uncertainty
 
 See docs/guide/numbers-with-an-uncertainty.md: the value with its standard deviation, and which constants are exact.
+
+## Errors, uncertainty and the CODATA year
+
+A function that can fail returns `Result<_, Error>`; read the `Err` value to see what was wrong, for example `value_in(Constant::Planck, 2018)` is an error because the library has no adjustment of 2018. `years()` lists the years that the library has. `uncertainty(c)` gives the standard uncertainty of a constant (0 for an exact constant), and `measured(c)` gives the value and its uncertainty together. The main table is CODATA 2022.
 
 ## C
 
@@ -52,7 +57,7 @@ The `ada/` folder is the Alire crate `ricemath_constants` (`Long_Float`). See ad
 
 The `matlab/` folder has the package `ricemath.constants` (a MEX file over the C library). See matlab/README.md.
 
-Status: not released. The functions are being written.
+Status: not released. Use the library from the source folder.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.

@@ -1,3 +1,4 @@
+<!-- user-page -->
 # @ricemath/constants
 
 The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. It runs in Node and in web pages (WebAssembly, no other dependency).
@@ -5,7 +6,7 @@ The recommended values of the fundamental physical constants (CODATA), each with
 ## Install
 
 ```sh
-npm install @ricemath/constants
+npm install ./path/to/ricemath-constants/wasm/js
 ```
 
 The package is an ES module (Node 18 or later, or a browser that supports top-level `await`). It loads `constants.wasm` from its own folder when you import it.

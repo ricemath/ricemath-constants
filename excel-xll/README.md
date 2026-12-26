@@ -1,3 +1,4 @@
+<!-- user-page -->
 # RM Constants for Excel
 
 This add-in gives you the recommended values of the physical constants (CODATA) as worksheet functions.

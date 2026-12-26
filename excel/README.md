@@ -1,3 +1,4 @@
+<!-- user-page -->
 # ricemath constants for Excel
 
 Physical constants of the CODATA adjustments, as Excel functions.
