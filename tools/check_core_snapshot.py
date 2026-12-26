@@ -8,24 +8,25 @@ import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
 
 
-def check(folder):
-    """Return a list of problems (empty when the folder matches SNAPSHOT)."""
-    snap = os.path.join(folder, "SNAPSHOT")
-    if os.path.islink(snap) or not os.path.isfile(snap):
-        return ["SNAPSHOT: missing or linked"]
+def _listed(snap):
+    """Return {path: sha256} from the SNAPSHOT lines."""
     listed = {}
     with open(snap, encoding="utf-8") as handle:
         for line in handle:
             parts = line.rstrip("\n").split(" ", 2)
             if parts[0] == "file" and len(parts) == 3:
-                sha, path = parts[1].split(" ")[0], parts[2]
-                listed[path] = sha
-    problems = []
-    found = set()
+                listed[parts[2]] = parts[1]
+    return listed
+
+
+def _scan(folder):
+    """Return (regular files found, problems for linked entries)."""
+    found, problems = set(), []
     for root, dirs, files in os.walk(folder, followlinks=False):
         for name in dirs + files:
             full = os.path.join(root, name)
@@ -34,18 +35,47 @@ def check(folder):
                 problems.append(f"{rel}: linked file")
             elif os.path.isfile(full) and rel != "SNAPSHOT":
                 found.add(rel)
-    for rel in sorted(found - set(listed)):
-        problems.append(f"{rel}: extra file")
+    return found, problems
+
+
+def _compare(folder, listed, found):
+    """Return problems for extra, missing and changed files."""
+    problems = [f"{rel}: extra file" for rel in sorted(found - set(listed))]
     for rel in sorted(listed):
         full = os.path.join(folder, rel)
         if rel not in found:
             if not os.path.islink(full):
                 problems.append(f"{rel}: missing file")
-            continue
-        with open(full, "rb") as handle:
-            if hashlib.sha256(handle.read()).hexdigest() != listed[rel]:
-                problems.append(f"{rel}: changed file")
+        elif hashlib.sha256(Path(full).read_bytes()).hexdigest() != listed[rel]:
+            problems.append(f"{rel}: changed file")
     return problems
+
+
+def check(folder):
+    """Return a list of problems (empty when the folder matches SNAPSHOT)."""
+    snap = os.path.join(folder, "SNAPSHOT")
+    if os.path.islink(snap) or not os.path.isfile(snap):
+        return ["SNAPSHOT: missing or linked"]
+    found, problems = _scan(folder)
+    return problems + _compare(folder, _listed(snap), found)
+
+
+def _change_changed(d):
+    with Path(d, "src/lib.rs").open("ab") as handle:
+        handle.write(b"x")
+
+
+def _change_extra(d):
+    Path(d, "extra.txt").write_text("x")
+
+
+def _change_missing(d):
+    Path(d, "src/rules.rs").unlink()
+
+
+def _change_linked(d):
+    Path(d, "NOTICE").unlink()
+    os.symlink("LICENSE-MIT", os.path.join(d, "NOTICE"))
 
 
 def self_test(folder):
@@ -53,13 +83,8 @@ def self_test(folder):
     base = os.path.join("target", "core_snapshot_selftest")
     if os.path.isdir(base):
         shutil.rmtree(base)
-    cases = {
-        "changed": lambda d: open(os.path.join(d, "src/lib.rs"), "ab").write(b"x"),
-        "extra": lambda d: open(os.path.join(d, "extra.txt"), "w").write("x"),
-        "missing": lambda d: os.remove(os.path.join(d, "src/rules.rs")),
-        "linked": lambda d: (os.remove(os.path.join(d, "NOTICE")),
-                             os.symlink("LICENSE-MIT", os.path.join(d, "NOTICE"))),
-    }
+    cases = {"changed": _change_changed, "extra": _change_extra,
+             "missing": _change_missing, "linked": _change_linked}
     expect = {"changed": "src/lib.rs", "extra": "extra.txt", "missing": "src/rules.rs",
               "linked": "NOTICE"}
     if check(folder):
