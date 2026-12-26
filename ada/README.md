@@ -1,3 +1,4 @@
+<!-- user-page -->
 # ricemath_constants (Ada)
 
 This library gives the CODATA physical constants to your Ada program. Each constant has a value, a
@@ -9,7 +10,7 @@ yours and does not read files.
 
 The library is the Alire crate `ricemath_constants`. It uses Ada 2022.
 
-1. Add the crate to your project: `alr with ricemath_constants`.
+1. Add the crate from the source folder: `alr with ricemath_constants --use=./path/to/ricemath-constants/ada`.
 2. Write `with Ricemath_Constants;` in your units.
 3. Build as usual with `alr build`.
 
