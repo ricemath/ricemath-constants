@@ -99,7 +99,6 @@ A value with its standard deviation. `exact` has a standard deviation of 0.
 - Units: those of the value; the standard deviation has the same unit. Valid range: `std_dev` is 0 or more and finite.
   Errors: `new` gives `UncertainError::BadStdDev` for a negative, infinite or NaN `std_dev`; the other three have none.
 - Example (tested): `Measured::exact(1.0).std_dev() == 0.0`
-- Sources: defined by this library; method: [uncertain.md#measurednew](../methods/uncertain.md#measurednew) | defined by this library; method: [uncertain.md#measuredexact](../methods/uncertain.md#measuredexact) | defined by this library; method: [uncertain.md#measuredvalue-and-measuredstd_dev](../methods/uncertain.md#measuredvalue-and-measuredstd_dev)
 
 ## `speed_of_light`
 

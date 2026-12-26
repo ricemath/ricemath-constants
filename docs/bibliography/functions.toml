@@ -97,19 +97,6 @@ kind = "definition"
 method = "docs/methods/years.md#change_in_sigma"
 note = "Difference of two stored values divided by an uncertainty; the section states the equation and the definition."
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue-and-measuredstd_dev"
-note = "The plain accessors value and std_dev return a stored field."
-
 ["speed_of_light"]
 kind = "constants"
 method = "docs/methods/named.md#speed_of_light"
