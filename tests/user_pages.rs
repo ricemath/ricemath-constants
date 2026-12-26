@@ -15,7 +15,7 @@ const PAGES: [(&str, &[&str]); 15] = [
     ("go/README.md", &["go"]),
     ("ada/README.md", &["ada/src"]),
     ("perl/README.md", &["perl/lib"]),
-    ("matlab/README.md", &["matlab/+ricemath", "matlab/ricemath_constants_mex.c"]),
+    ("matlab/README.md", &["matlab/+ricemath", "matlab/ricemath_constants_mex.c", "matlab/build.m"]),
     ("excel/README.md", &["excel/src", "excel/functions.json"]),
     ("excel-xll/README.md", &["excel-xll/src"]),
     ("r/README.md", &["r/R", "r/NAMESPACE"]),
@@ -202,12 +202,14 @@ fn each_page_names_only_functions_of_its_code() {
         }
         assert!(!source.is_empty(), "{name}: no code found in {code:?}");
         let source = normal(&source);
-        for fname in called_names(&text) {
-            assert!(
-                source.contains(&normal(&fname)),
-                "{name} names `{fname}(`, which is not in the code of the language"
-            );
-        }
+        let missing: Vec<String> = called_names(&text)
+            .into_iter()
+            .filter(|f| !source.contains(&normal(f)))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "{name} names {missing:?}, which are not in the code of the language"
+        );
     }
 }
 

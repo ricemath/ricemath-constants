@@ -29,6 +29,10 @@ assert_eq!(c, 299_792_458.0);
 
 See docs/guide/numbers-with-an-uncertainty.md: the value with its standard deviation, and which constants are exact.
 
+## Errors, uncertainty and the CODATA year
+
+A function that can fail returns `Result<_, Error>`; read the `Err` value to see what was wrong, for example `value_in(Constant::Planck, 2018)` is an error because the library has no adjustment of 2018. `years()` lists the years that the library has. `uncertainty(c)` gives the standard uncertainty of a constant (0 for an exact constant), and `measured(c)` gives the value and its uncertainty together. The main table is CODATA 2022.
+
 ## C
 
 The `capi/` folder builds a C library with one `rm_constants_` function for each function above. See docs/c-api.md.
@@ -53,7 +57,7 @@ The `ada/` folder is the Alire crate `ricemath_constants` (`Long_Float`). See ad
 
 The `matlab/` folder has the package `ricemath.constants` (a MEX file over the C library). See matlab/README.md.
 
-Status: not released. The functions are being written.
+Status: not released. Use the library from the source folder.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
