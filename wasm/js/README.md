@@ -71,6 +71,14 @@ TypeScript types are in `index.d.ts`.
 
 MIT OR Apache-2.0, at your option.
 
+## Release notes
+
+### 0.1.0
+
+- First release for JavaScript and TypeScript: all the constants of CODATA 2022 with value, uncertainty, unit and exact flag.
+- Lookup by key and search; the adjustments of 2014 and 2010; `changeInSigma`.
+- TypeScript types in `index.d.ts`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

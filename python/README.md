@@ -116,6 +116,14 @@ with its unit and an example. The 20 named functions have a `_u` form that retur
 | `faraday()` | `float` | The value of the Faraday constant, in C mol-1. |
 | `faraday_u()` | `Measured` | The value and standard uncertainty of the Faraday constant, both in C mol-1. |
 
+## Release notes
+
+### 0.1.0
+
+- First release for Python: all the constants of CODATA 2022 with value, uncertainty, unit and exact flag.
+- Lookup by key and search; the adjustments of 2014 and 2010; `change_in_sigma`.
+- The 20 named functions with their `_u` forms.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

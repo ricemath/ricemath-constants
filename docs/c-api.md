@@ -134,6 +134,12 @@ cc -std=c99 -I ricemath-constants-capi-<version>-<target>/include example.c \
 For the shared library, use `-L .../lib -lricemath_constants_capi` and put `lib/` on `LD_LIBRARY_PATH`
 (`DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows).
 
+## Release notes
+
+### 0.1.0
+
+- First release of the C library: one `rm_constants_` function for each public function of the Rust crate, and the header `ricemath_constants.h`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
