@@ -27,7 +27,7 @@ Use the uncertain call when your result must say how well it is known. Use the p
 
 ## What `std_dev` means
 
-`std_dev` is the standard uncertainty: one standard deviation of the measured value. It is never negative. A `std_dev` of 0 marks an exact number. `Measured::exact(x)` makes such a number, and `Measured::new(x, s)` makes a measured one. `Measured::new` refuses a negative, infinite or NaN `s`.
+`std_dev` is the standard uncertainty: one standard deviation of the measured value. It is never negative. A `std_dev` of 0 marks an exact number. `Measured::exact(x)` makes such a number, and `Measured::new(x, s)` makes a measured one. The `Measured` type is shared by the ricemath libraries (`ricemath-core`). `Measured::new` refuses a negative, infinite or NaN `s`.
 
 ## Example: plain and uncertain side by side
 

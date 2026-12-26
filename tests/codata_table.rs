@@ -50,7 +50,7 @@ fn measured_new_refuses_a_bad_std_dev() {
     for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert_eq!(
             Measured::new(1.0, bad),
-            Err(UncertainError::BadStdDev { input: "" })
+            Err(num_core::measured::UncertainError::BadStdDev { input: "" })
         );
     }
     assert_eq!(Measured::new(f64::NAN, 0.0).unwrap().std_dev(), 0.0);

@@ -4,6 +4,8 @@ set -eu
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_spec_functions.py
 echo "== generated table and fixtures are current"
 python3 -I tools/gen_table.py --check
