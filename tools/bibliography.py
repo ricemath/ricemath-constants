@@ -350,6 +350,9 @@ def rustdoc(root: Path, mod: str, works: dict, funcs: dict) -> str:
 
 
 def functions_page(text: str, works: dict, funcs: dict) -> str:
+    cut = text.find("\n---\n**[justanyone")
+    foot = "" if cut < 0 else text[cut + 1:]
+    text = text if cut < 0 else text[:cut]
     parts = re.split(r"(?m)^(?=## )", text)
     out = []
     for p in parts:
@@ -374,7 +377,7 @@ def functions_page(text: str, works: dict, funcs: dict) -> str:
             else:
                 p += "\n\n"
         out.append(p)
-    return "".join(out).rstrip("\n") + "\n"
+    return "".join(out).rstrip("\n") + "\n" + ("\n" + foot if foot else "")
 
 
 def main(argv: list[str]) -> int:
