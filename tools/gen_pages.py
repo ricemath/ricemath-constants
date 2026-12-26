@@ -1,7 +1,7 @@
 """Write or check the language line and the footer of each user page.
 
-  gen_pages.py          rewrite the pages that no other generator writes
-  gen_pages.py --check  fail when a page has another language line or footer
+gen_pages.py          rewrite the pages that no other generator writes
+gen_pages.py --check  fail when a page has another language line or footer
 """
 
 import pathlib
@@ -31,20 +31,26 @@ LANGUAGES = (
     ("Swift", "swift/README.md", "swift"),
     ("Visual Basic", "vb/README.md", "vb"),
 )
-OTHER_PAGES = ("docs/pages/functions.md", "docs/pages/under-construction.md", "excel-xll/README.md")
+OTHER_PAGES = (
+    "docs/pages/functions.md",
+    "docs/pages/under-construction.md",
+    "excel-xll/README.md",
+)
 GENERATED = ("excel/README.md", "perl/README.md")
-FOOTER = f"""---
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.
-
-{MARK}
-"""
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. "
+    f"Licensed under the [MIT licence]({BASE}LICENSE-MIT) "
+    f"or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n"
+    f"{MARK}\n"
+)
 
 
 def page_of(page: str) -> str:
     """Return the page of a language: docs/<name>.md wins over <folder>/README.md."""
-    folder = page.split("/")[0]
+    folder = page.split("/", maxsplit=1)[0]
     if folder in ("perl", "ada", "matlab", "excel") and (ROOT / f"docs/{folder}.md").is_file():
         return f"docs/{folder}.md"
     return page
@@ -71,9 +77,11 @@ def all_pages() -> list[str]:
 
 def fixed(text: str, line: str) -> str:
     """Return the page with one language line below the title and the footer at the end."""
-    lines = [x for x in text.split("\n") if x.strip() != MARK and not x.startswith("**Languages:**")]
+    lines = [
+        x for x in text.split("\n") if x.strip() != MARK and not x.startswith("**Languages:**")
+    ]
     body = "\n".join(lines)
-    start = body.find("\n---\n**[justanyone.com]")
+    start = body.find("\n---\n**[justanyone")
     if start >= 0:
         body = body[:start]
     rows = body.split("\n")

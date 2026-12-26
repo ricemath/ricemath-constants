@@ -4,6 +4,7 @@
 
 
 
+
 This library gives the recommended values of the fundamental physical constants (CODATA). Each constant has its value, its standard uncertainty, its unit and a flag that says if it is exact. You get a constant by its name, by its key or by a search. You can use the value in a calculation with uncertainty.
 
 The library has CODATA 2022. It also has the 2014 and 2010 adjustments, to compare them. It uses only the Go standard library.

@@ -4,6 +4,7 @@
 
 
 
+
 Each function takes a `Constant`. No input makes a function panic. Doc tests run the examples. For the value with its standard deviation, see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 ## `value`
@@ -409,7 +410,6 @@ The years of the adjustments that the library has.
 - Units: none (a count of standard uncertainties). Valid range: both years in `years()`; `c` in both; `c` not exact in `from_year`.
   Errors: `OutOfRange` names `from_year`, `to_year` or `c`; an exact `from_year` value names `from_year`.
 - Example (tested): `change_in_sigma(Constant::Planck, 2010, 2014)` is finite
-- Sources: defined by this library; method: [years.md#change_in_sigma](../methods/years.md#change_in_sigma)
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
