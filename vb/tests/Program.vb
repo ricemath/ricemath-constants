@@ -24,6 +24,10 @@ Module Program
         Return BitConverter.DoubleToInt64Bits(v).ToString("x16", CultureInfo.InvariantCulture)
     End Function
 
+    Private Function Pascal(snake As String) As String
+        Return String.Concat(snake.Split("_"c).Select(Function(w) Char.ToUpperInvariant(w(0)) & w.Substring(1)))
+    End Function
+
     Private Function Root() As String
         Dim dir As DirectoryInfo = New DirectoryInfo(AppContext.BaseDirectory)
         While dir IsNot Nothing AndAlso Not File.Exists(Path.Combine(dir.FullName, "vb", "README.md"))
@@ -95,7 +99,7 @@ Module Program
                     ' array form
                     Check(String.Join(",", Codata.Years()) = r(1).Trim("["c, "]"c).Replace(" ", ""), "years")
                 Case "named"
-                    Dim v As Double = CDbl(GetType(Codata).GetMethod(r(1).Replace("_", "")).Invoke(Nothing, Nothing))
+                    Dim v As Double = CDbl(GetType(Codata).GetMethod(Pascal(r(1))).Invoke(Nothing, Nothing))
                     Check(Bits(v) = r(2), r(1))
             End Select
         Next
