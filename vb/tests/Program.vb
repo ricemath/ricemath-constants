@@ -109,7 +109,7 @@ Module Program
         steps.Add(Tuple.Create("rejected", CType(AddressOf Rejected, Action)))
         For Each s As Tuple(Of String, Action) In steps
             Try
-                s.Item2()
+                s.Item2.Invoke()
             Catch e As Exception
                 failures += 1
                 Console.Error.WriteLine("FAIL: " & s.Item1 & " crashed: " & e.ToString())
