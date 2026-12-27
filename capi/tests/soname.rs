@@ -1,7 +1,6 @@
 //! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(target_os = "linux")]
 #![expect(
-    clippy::unwrap_used,
     clippy::expect_used,
     reason = "a test stops with a message when a tool is missing"
 )]
