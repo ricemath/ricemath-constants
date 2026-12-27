@@ -17,12 +17,21 @@ and 2010 are there too (`value_in`, `measured_in`, `is_exact_in`, `change_in_sig
 
 ## Install
 
-The package calls a C library. You need a C compiler and the compiled library
-`libricemath_constants_capi.a`. Tell the install where the library and its header are, then install
-the folder `r`:
+The package calls a C library. You need these tools:
+
+- R, version 4.0 or later
+- a C compiler (for example gcc or clang)
+- Rust, with `cargo`
+
+The steps below work in a fresh copy of the repository. They build the C library in the folder
+`capi`, then install the folder `r`. The install needs the path of the library and of its header:
 
 ```
-RICEMATH_CAPI_INCLUDE=/path/to/capi/include RICEMATH_CAPI_LIB=/path/to/libricemath_constants_capi.a \
+git clone https://github.com/ricemath/ricemath-constants.git
+cd ricemath-constants
+cargo build --release -p ricemath-constants-capi
+RICEMATH_CAPI_INCLUDE="$PWD/capi/include" \
+RICEMATH_CAPI_LIB="$PWD/target/release/libricemath_constants_capi.a" \
     R CMD INSTALL r
 ```
 
