@@ -73,6 +73,74 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+echo "== crates.io package: tests run from the unpacked package, with no python3, node or git"
+python3 -I - <<'EOF2'
+"""Unpack the .crate file in a new folder and run `cargo test` there with a thin PATH."""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ROOT = os.getcwd()
+PATCH = 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+CRATE_GLOB = os.path.join(ROOT, "target", "package", "ricemath-constants-*.crate")
+for old in glob.glob(CRATE_GLOB):
+    os.remove(old)
+pack = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+                       "--config", PATCH, "-p", "ricemath-constants"],
+                      capture_output=True, text=True)
+if pack.returncode != 0:
+    sys.exit("package test: cargo package failed:\n" + pack.stdout + pack.stderr)
+crates = glob.glob(CRATE_GLOB)
+if len(crates) != 1:
+    sys.exit(f"package test: expected exactly one .crate file, found {len(crates)}")
+tmp = tempfile.mkdtemp(prefix="package-test-")
+try:
+    bin_dir = os.path.join(tmp, "bin")
+    os.mkdir(bin_dir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            sys.exit(f"package test: {tool} not found")
+        os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        script = os.path.join(bin_dir, tool)
+        with open(script, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(script, 0o755)
+    unpack = os.path.join(tmp, "unpacked")
+    os.mkdir(unpack)
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(unpack, filter="data")
+    dirs = glob.glob(os.path.join(unpack, "ricemath-constants-*"))
+    if len(dirs) != 1:
+        sys.exit("package test: the .crate file has no single top folder")
+    pkg = dirs[0]
+    vendor = os.path.join(pkg, "vendor", "generated")
+    os.makedirs(vendor)
+    shutil.copytree(os.path.join(ROOT, "vendor", "generated", "num-core"),
+                    os.path.join(vendor, "num-core"))
+    env = {"PATH": bin_dir, "HOME": os.environ.get("HOME", tmp),
+           "CARGO_TARGET_DIR": os.path.join(ROOT, "target", "package-test"),
+           "CARGO_NET_OFFLINE": "true", "RUSTUP_AUTO_INSTALL": "0"}
+    for name in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
+        if name in os.environ:
+            env[name] = os.environ[name]
+    run = subprocess.run(["cargo", "test", "--offline", "--config", PATCH],
+                         cwd=pkg, env=env, capture_output=True, text=True)
+    if run.returncode != 0:
+        sys.exit("package test: cargo test failed in the unpacked package:\n" + run.stdout + run.stderr)
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("package test: no test ran in the unpacked package")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+EOF2
 echo "== lint standard v1: tables, exceptions, ruff"
 python3 -I tools/lint/check_lints.py
 command -v ruff >/dev/null 2>&1 || { echo "gate: ruff is not installed" >&2; exit 1; }

@@ -12,7 +12,7 @@ categories = ["science", "mathematics", "no-std"]
 include = [
     "/src/**", "/tests/data/**", "/tests/codata_relations.rs", "/tests/codata_table.rs",
     "/tests/earlier_years.rs", "/tests/named_constants.rs", "/tests/shared_measured.rs",
-    "/tests/package_includes.rs", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml", "/spec/aliases.tsv",
 ]
