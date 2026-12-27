@@ -41,7 +41,7 @@ import tempfile
 
 ALLOWED = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
-           "CITATION.cff"}
+           "CITATION.cff", "spec/aliases.tsv"}
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 try:

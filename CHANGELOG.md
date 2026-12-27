@@ -1,5 +1,7 @@
 # Changelog
 
+- The crate package includes spec/aliases.tsv, which src/lookup.rs reads with `include_str!`, so the unpacked package builds; tests/package_includes.rs fails when an `include_str!` or `include_bytes!` file of src/ is missing from the include list of Cargo.toml.
+
 - The R page gives the full install: clone, build the C library with `cargo build --release`, then `R CMD INSTALL r`, with the tools each step needs. A new test in r/tests/testthat/ runs the R examples of r/README.md in order and fails when one stops.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the language line links them, and tools/gate.sh runs the `gate.sh` of each folder when it exists.
 
