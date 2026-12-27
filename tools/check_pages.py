@@ -22,7 +22,12 @@ FOLDERS = {
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
 }
+PREPARING = "<!-- package: in preparation -->"
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
@@ -33,7 +38,20 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    is_readme = label.endswith("README.md") and label != "README.md"
+    is_language = is_readme or label == "docs/c-api.md"
+    if is_language and PREPARING not in text and "\n## Functions" not in text:
+        out.append(f"{label}: missing: ## Functions (or the line {PREPARING})")
     return out
+
+
+def self_test() -> None:
+    """Check that a language page needs function text unless the package is in preparation."""
+    page = "\n".join(["# X", MARK, *PARTS, "## Release notes", ""])
+    assert not faults("kotlin/README.md", PREPARING + "\n" + page), "preparing page fails"
+    assert faults("kotlin/README.md", page), "page without functions passes"
+    assert not faults("kotlin/README.md", page + "\n## Functions\n"), "page with functions fails"
+    print("check_pages self-test: ok")
 
 
 def main() -> None:
@@ -57,4 +75,7 @@ def main() -> None:
     print(f"user pages: ok, {len(pages)} pages")
 
 
-main()
+if "--self-test" in sys.argv:
+    self_test()
+else:
+    main()
