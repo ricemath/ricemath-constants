@@ -18,6 +18,9 @@ python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
 echo "== third-party licence texts in NOTICE and its copies"
 python3 -I tools/third_party_notices.py --check
+for f in NOTICE LICENSE-MIT LICENSE-APACHE; do
+  cmp -s "$f" "wasm/js/$f" || { echo "wasm/js/$f differs from the root $f"; exit 1; }
+done
 echo "== bibliography register"
 python3 -I tools/bibliography.py --check
 python3 -I tools/gen_go.py --check
