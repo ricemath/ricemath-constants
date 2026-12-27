@@ -101,7 +101,11 @@ fn missing_from_include(manifest: &str, root: &Path) -> Vec<String> {
         let Ok(source) = fs::read_to_string(&file) else {
             continue;
         };
-        let dir = file.parent().unwrap_or(root).strip_prefix(root).unwrap_or(Path::new(""));
+        let dir = file
+            .parent()
+            .unwrap_or(root)
+            .strip_prefix(root)
+            .unwrap_or(Path::new(""));
         for rel in included_paths(&source, dir) {
             if !include_takes(&entries, &rel) && !missing.contains(&rel) {
                 missing.push(rel);
@@ -116,7 +120,10 @@ fn every_include_str_file_of_src_is_in_the_package() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap_or_default();
     let missing = missing_from_include(&manifest, root);
-    assert!(missing.is_empty(), "not in the include list of Cargo.toml: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "not in the include list of Cargo.toml: {missing:?}"
+    );
 }
 
 #[test]
@@ -124,9 +131,15 @@ fn removing_aliases_from_the_include_list_is_caught() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap_or_default();
     let broken = manifest.replace(", \"/spec/aliases.tsv\"", "");
-    assert_ne!(broken, manifest, "test setup: the entry must exist in Cargo.toml");
+    assert_ne!(
+        broken, manifest,
+        "test setup: the entry must exist in Cargo.toml"
+    );
     let missing = missing_from_include(&broken, root);
-    assert!(missing.iter().any(|m| m == "spec/aliases.tsv"), "missing list: {missing:?}");
+    assert!(
+        missing.iter().any(|m| m == "spec/aliases.tsv"),
+        "missing list: {missing:?}"
+    );
 }
 
 #[test]
