@@ -1,6 +1,10 @@
 //! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(target_os = "linux")]
-#![expect(clippy::unwrap_used, clippy::expect_used, reason = "a test stops with a message when a tool is missing")]
+#![expect(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "a test stops with a message when a tool is missing"
+)]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,7 +15,9 @@ fn target_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("CARGO_TARGET_DIR") {
         return PathBuf::from(dir);
     }
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target")
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("target")
 }
 
 fn build_shared_library() -> PathBuf {
