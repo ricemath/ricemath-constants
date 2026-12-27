@@ -1,5 +1,0 @@
-CONSTANTS-R-PAGE-INSTALLS-AND-ITS-EXAMPLES-RUN: the R page installs the package as written, and its examples run
-
-The Install section of r/README.md lists the tools, then the clone, the cargo build of the C library and R CMD INSTALL r. A new test in r/tests/testthat/test-readme.R runs the ```r blocks of the page in order in one environment.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
