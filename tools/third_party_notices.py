@@ -104,7 +104,7 @@ def main() -> int:
     for copy in COPIES:
         target = ROOT / copy
         if target.is_file() and target.read_text(encoding="utf-8") != new:
-            print(f"{copy} differs from NOTICE; run python3 -I tools/third_party_notices.py --write")
+            print(f"{copy} differs from NOTICE; run the --write mode of this tool")
             return 1
     return 0
 
