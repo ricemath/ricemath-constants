@@ -10,7 +10,9 @@ repository = "https://github.com/ricemath/ricemath-constants"
 keywords = ["constants", "physics", "codata", "uncertainty", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/data/**", "/tests/codata_relations.rs", "/tests/codata_table.rs",
+    "/tests/earlier_years.rs", "/tests/named_constants.rs", "/tests/shared_measured.rs",
+    "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml", "/spec/aliases.tsv",
 ]
