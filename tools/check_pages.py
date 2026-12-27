@@ -38,7 +38,8 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
-    is_language = label.endswith("README.md") and label != "README.md" or label == "docs/c-api.md"
+    is_readme = label.endswith("README.md") and label != "README.md"
+    is_language = is_readme or label == "docs/c-api.md"
     if is_language and PREPARING not in text and "\n## Functions" not in text:
         out.append(f"{label}: missing: ## Functions (or the line {PREPARING})")
     return out
