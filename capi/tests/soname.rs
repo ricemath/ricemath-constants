@@ -69,9 +69,8 @@ fn program_linked_with_the_full_path_needs_only_the_short_name() {
     // Given a program that uses no symbol of the library, when it is linked, then --no-as-needed keeps the library in NEEDED.
     let status = Command::new("cc")
         .arg(&source)
-        .arg(&library)
         .arg("-Wl,--no-as-needed")
-        .arg("-Wl,-rpath,/nonexistent-build-folder")
+        .arg(&library)
         .arg("-o")
         .arg(&binary)
         .status()
