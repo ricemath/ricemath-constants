@@ -131,7 +131,9 @@ cc -std=c99 -I ricemath-constants-capi-<version>-<target>/include example.c \
    ricemath-constants-capi-<version>-<target>/lib/libricemath_constants_capi.a -lm -ldl -lpthread -o example
 ```
 
-For the shared library, use `-L .../lib -lricemath_constants_capi` and put `lib/` on `LD_LIBRARY_PATH`
+For the shared library, use `-L .../lib -lricemath_constants_capi`. The program finds the library through the
+name it was built with (its SONAME on Linux, its install name `@rpath/...` on macOS): add an rpath with
+`-Wl,-rpath,.../lib`, or install the library in a standard folder. Otherwise set `LD_LIBRARY_PATH`
 (`DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows).
 
 ## Release notes

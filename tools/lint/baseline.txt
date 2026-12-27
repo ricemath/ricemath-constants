@@ -1,6 +1,7 @@
 # Lint exceptions: path and count. A new exception adds its line.
 capi/src/lib.rs 1
 capi/tests/capi.rs 6
+capi/tests/soname.rs 1
 examples/validation_data.rs 5
 excel-xll/src/core.rs 4
 excel-xll/src/xl.rs 6
