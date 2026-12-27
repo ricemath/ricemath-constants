@@ -44,3 +44,4 @@ The folder matlab/ is the MATLAB and Octave package; tools/gen_matlab.py writes 
 The folder csharp/ is the C# package `RiceMath.Constants` (`LibraryImport` over the C library); its tests are a console program that tools/gate.sh runs with `dotnet`.
 The folder ada/ is the Ada library (Alire crate `ricemath_constants`); tools/gate.sh runs tools/ada_gate.sh. Its page ada/README.md is for users only; tests/ada_page.rs compiles its example and names no work of the repository.
 The folder java/ is the Java package `com.ricemath.constants` (Foreign Function and Memory API, Java 22 or later, no JNI); its tests are plain Java programs that tools/gate.sh runs with `java --enable-native-access=ALL-UNNAMED`.
+The folders kotlin/, php/, swift/ and vb/ are for the packages of those languages: each has its package, its tests, its page and its own `gate.sh` (tools/gate.sh runs it when it exists); a task of one language changes only its folder and its generator in tools/.

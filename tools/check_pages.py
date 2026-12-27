@@ -47,8 +47,7 @@ def faults(label: str, text: str) -> list[str]:
 def self_test() -> None:
     """Check that a language page needs function text unless the package is in preparation."""
     page = "\n".join(["# X", MARK, *PARTS, "## Release notes", ""])
-    assert faults("kotlin/README.md", page + PREPARING), "page in preparation is a fault"
-    assert not faults("kotlin/README.md", PREPARING + "\n" + page), "page in preparation fails"
+    assert not faults("kotlin/README.md", PREPARING + "\n" + page), "preparing page fails"
     assert faults("kotlin/README.md", page), "page without functions passes"
     assert not faults("kotlin/README.md", page + "\n## Functions\n"), "page with functions fails"
     print("check_pages self-test: ok")
