@@ -1,0 +1,5 @@
+module CRiceMathConstants [system] {
+    header "../../../capi/include/ricemath_constants.h"
+    link "ricemath_constants_capi"
+    export *
+}
