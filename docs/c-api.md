@@ -16,7 +16,7 @@ cc -std=c99 -Icapi/include example.c target/release/libricemath_constants_capi.a
 
 Cargo makes a static library (`libricemath_constants_capi.a`), a shared library
 (`libricemath_constants_capi.so`, `.dylib` or `.dll`) and a Rust library. The static link needs `-lpthread -ldl -lm`
-on Linux. `tools/gen_capi.py` writes the header from the exports; `tools/gate.sh` fails when the header is not current.
+on Linux. `tools/gen_capi.py` writes the header from the exports.
 
 ## Rules for all functions
 
@@ -75,8 +75,6 @@ The 20 names are `speed_of_light`, `planck`, `reduced_planck`, `elementary_charg
 `bohr_magneton` and `faraday`. The adjustment of 2018 is not in the library.
 
 ## Example
-
-`tools/gate.sh` builds this program, runs it and compares its output with the block after it.
 
 <!-- example:start -->
 ```c
@@ -141,6 +139,12 @@ For the shared library, use `-L .../lib -lricemath_constants_capi` and put `lib/
 ### 0.1.0
 
 - First release of the C library: one `rm_constants_` function for each public function of the Rust crate, and the header `ricemath_constants.h`.
+
+## Technical notes
+
+`tools/gate.sh` fails when the header is not current.
+
+`tools/gate.sh` builds the example program, runs it and compares its output with the block in the Example section.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
