@@ -87,14 +87,25 @@ def notice() -> str:
     return "\n".join(line.rstrip() for line in lines) + "\n"
 
 
+COPIES = ("go/NOTICE", "wasm/js/NOTICE", "python/NOTICE")
+
+
 def main() -> int:
-    """Write or check NOTICE."""
+    """Write or check NOTICE and its tracked copies."""
     path, new = ROOT / "NOTICE", notice()
     if "--write" in sys.argv:
         path.write_text(new, encoding="utf-8")
-    elif path.read_text(encoding="utf-8") != new:
+        for copy in COPIES:
+            (ROOT / copy).write_text(new, encoding="utf-8")
+        return 0
+    if path.read_text(encoding="utf-8") != new:
         print("NOTICE is old; run python3 -I tools/third_party_notices.py --write")
         return 1
+    for copy in COPIES:
+        target = ROOT / copy
+        if target.is_file() and target.read_text(encoding="utf-8") != new:
+            print(f"{copy} differs from NOTICE; run python3 -I tools/third_party_notices.py --write")
+            return 1
     return 0
 
 

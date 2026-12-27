@@ -1,7 +1,8 @@
 ricemath-constants 0.1.0
 Copyright (c) 2026 Kevin J. Rice
 Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
-No third-party code is included. The crate uses the crate libm.
+No third-party code is included in the source. The crate uses the crate libm, which is MIT only;
+its licence text is in the last section of this file.
 
 ==== Licence texts of the code that compiled packages contain ====
 

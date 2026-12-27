@@ -1,5 +1,7 @@
 # Changelog
 
+- The NOTICE file has the licence text of each crate that a compiled package contains (now libm, MIT only), written by `tools/third_party_notices.py`; the gate checks it with `--check`. The wheel, the npm package and the Go package carry NOTICE with the licence files.
+
 - The user pages have a language line, a footer with the mark `<!-- user-page -->` and release notes; README.md has Install, Quick start, Functions and Release notes; docs/pages/under-construction.md lists the languages with no package yet; tools/check_pages.py checks the pages in the gate.
 
 - The crate has lint standard v1: shared lint tables in the workspace, `tools/lint/check_lints.py`, a baseline of the `expect` exceptions, a ruff baseline for Python, and a gate step for them. No result changes.
