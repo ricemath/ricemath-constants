@@ -12,7 +12,7 @@ categories = ["science", "mathematics", "no-std"]
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/spec/aliases.tsv",
 ]
 publish = false
 
