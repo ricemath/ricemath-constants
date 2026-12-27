@@ -1,5 +1,7 @@
 # Changelog
 
+- The R page gives the full install: clone, build the C library with `cargo build --release`, then `R CMD INSTALL r`, with the tools each step needs. A new test in r/tests/testthat/ runs the R examples of r/README.md in order and fails when one stops.
+
 - The shared C library names itself as `libricemath_constants_capi.so` (Linux) and `@rpath/libricemath_constants_capi.dylib` (macOS), so a program finds it where it is installed, not in the build folder; the release check tests this and runs the library from a new folder.
 
 - The NOTICE file has the licence text of each crate that a compiled package contains (now libm, MIT only), written by `tools/third_party_notices.py`; the gate checks it with `--check`. The wheel, the npm package and the Go package carry NOTICE with the licence files.
