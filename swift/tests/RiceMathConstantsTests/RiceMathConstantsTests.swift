@@ -37,7 +37,7 @@ final class RiceMathConstantsTests: XCTestCase {
         return nil
     }
 
-    static let named: [(String, () throws -> Double, () throws -> Measured)] = [
+    static var named: [(String, () throws -> Double, () throws -> Measured)] { [
         ("speed_of_light", Codata.speedOfLight, Codata.speedOfLightU),
         ("planck", Codata.planck, Codata.planckU),
         ("reduced_planck", Codata.reducedPlanck, Codata.reducedPlanckU),
@@ -58,7 +58,7 @@ final class RiceMathConstantsTests: XCTestCase {
         ("bohr_radius", Codata.bohrRadius, Codata.bohrRadiusU),
         ("bohr_magneton", Codata.bohrMagneton, Codata.bohrMagnetonU),
         ("faraday", Codata.faraday, Codata.faradayU),
-    ]
+    ] }
 
     // MARK: coverage
 
