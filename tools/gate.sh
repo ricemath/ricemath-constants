@@ -194,7 +194,11 @@ python3 -I tools/gen_excel.py --check
 # The JS tools folder is linked for this run only; excel/node_modules is never committed.
 RICEMATH_JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools/node_modules}"
 rm -f excel/node_modules
-ln -s "$RICEMATH_JS_TOOLS" excel/node_modules
+if [ -d "$RICEMATH_JS_TOOLS/node_modules" ]; then
+    ln -s "$RICEMATH_JS_TOOLS/node_modules" excel/node_modules
+else
+    ln -s "$RICEMATH_JS_TOOLS" excel/node_modules
+fi
 (cd excel && tsc -p tsconfig.json)
 [ -x excel/node_modules/.bin/eslint ] || { echo "eslint is not installed"; exit 1; }
 (cd excel && node_modules/.bin/eslint .)

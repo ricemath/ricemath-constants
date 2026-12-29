@@ -1,5 +1,7 @@
 # Changelog
 
+- The GitHub check runs in the shared tool image.
+
 - The gate and the platform workflow (native, Alpine and emulated jobs) test the unpacked crate package; the include list of Cargo.toml leaves out the tests of the repository (documents, lint, generators, Ada, workflows), which still run in tools/gate.sh.
 
 - The crate package includes spec/aliases.tsv, which src/lookup.rs reads with `include_str!`, so the unpacked package builds; tests/package_includes.rs fails when an `include_str!` or `include_bytes!` file of src/ is missing from the include list of Cargo.toml.
