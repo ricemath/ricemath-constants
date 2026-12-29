@@ -17,6 +17,8 @@ jobs:
           toolchain: 1.100.1
           components: clippy, rustfmt
       - name: Gate
+        env:
+          RICEMATH_ARM64: '1'
         run: tools/gate.sh
       - name: Tag matches the version of Cargo.toml
         run: v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"; test "${GITHUB_REF_NAME}" = "v${v}"
