@@ -191,6 +191,13 @@ fn gate_workflows_enable_arm64_for_releases() {
         "      - name: Gate\n        env:\n          RICEMATH_ARM64: '1'\n        run: tools/gate.sh"
     ));
     let ci = root_file(".github/workflows/ci.yml");
+    assert!(ci.contains("runs-on: ubuntu-24.04"));
+    assert!(ci.contains("image: ghcr.io/ricemath/ricemath-gate@sha256:"));
+    assert!(ci.contains("- run: bash .github/workflows/gate-setup.sh\n      - name: Gate"));
+    let gate = root_file("tools/gate.sh");
+    assert!(gate.contains("if [ -d \"$RICEMATH_JS_TOOLS/node_modules\" ]; then"));
+    assert!(gate.contains("ln -s \"$RICEMATH_JS_TOOLS/node_modules\" excel/node_modules"));
+    assert!(gate.contains("ln -s \"$RICEMATH_JS_TOOLS\" excel/node_modules"));
     assert!(ci.contains(
         "      - name: Gate\n        env:\n          RICEMATH_ARM64: ${{ (startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/release/')) && '1' || '0' }}\n        run: tools/gate.sh"
     ));
