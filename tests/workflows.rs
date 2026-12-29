@@ -137,3 +137,61 @@ fn only_a_tag_publishes_and_callers_do_not_publish() {
         cr.contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')")
     );
 }
+
+fn arm64_gate(flag: Option<&str>) -> std::process::Output {
+    let gate = root_file("tools/gate.sh");
+    let start = gate.find("echo \"== ARM64:").expect("ARM64 title");
+    let rest = gate.get(start..).expect("ARM64 block");
+    let end = rest.find("echo \"== C library:").expect("next gate step");
+    let block = rest.get(..end).expect("ARM64 block end");
+    let last = gate.lines().last().expect("gate final line");
+    // Stub expensive tools while executing the actual ARM64 shell block.
+    let script = format!(
+        "set -eu\ncommand() {{ test \"${{RICEMATH_ARM64:-}}\" = 1; }}\n\
+         rustup() {{ echo aarch64-unknown-linux-gnu; }}\n\
+         nice() {{ printf '%s\\n' \"$*\"; }}\n\
+         {block}\necho later-gate-steps\n{last}\n"
+    );
+    let mut cmd = std::process::Command::new("sh");
+    cmd.args(["-c", &script]).env_remove("RICEMATH_ARM64");
+    if let Some(value) = flag {
+        cmd.env("RICEMATH_ARM64", value);
+    }
+    cmd.output().expect("run ARM64 block")
+}
+
+#[test]
+fn arm64_gate_skips_unless_flag_is_exactly_one_and_continues() {
+    for flag in [None, Some(""), Some("0"), Some("true"), Some("01")] {
+        let out = arm64_gate(flag);
+        assert!(out.status.success(), "{flag:?}: {:?}", out.stderr);
+        let text = String::from_utf8(out.stdout).expect("shell output");
+        assert!(text.contains("ARM64 tests: not run here, they run in the release gate"));
+        assert!(!text.contains("cargo test"), "ran ARM64 tests: {flag:?}");
+        assert!(text.ends_with("later-gate-steps\n\nGATE GREEN\n"));
+    }
+}
+
+#[test]
+fn arm64_gate_runs_existing_command_when_enabled() {
+    let out = arm64_gate(Some("1"));
+    assert!(out.status.success(), "{:?}", out.stderr);
+    let text = String::from_utf8(out.stdout).expect("shell output");
+    assert!(text.contains(
+        "-n 10 cargo test --offline --locked -j 2 -p ricemath-constants --target aarch64-unknown-linux-gnu"
+    ));
+    assert!(!text.contains("ARM64 tests: not run here"));
+    assert!(text.ends_with("later-gate-steps\n\nGATE GREEN\n"));
+}
+
+#[test]
+fn gate_workflows_enable_arm64_for_releases() {
+    let release = root_file(".github/workflows/release.yml");
+    assert!(release.contains(
+        "      - name: Gate\n        env:\n          RICEMATH_ARM64: '1'\n        run: tools/gate.sh"
+    ));
+    let ci = root_file(".github/workflows/ci.yml");
+    assert!(ci.contains(
+        "      - name: Gate\n        env:\n          RICEMATH_ARM64: ${{ (startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/release/')) && '1' || '0' }}\n        run: tools/gate.sh"
+    ));
+}

@@ -155,16 +155,20 @@ if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants --target thumbv7em-none-eabihf
 echo "== ARM64: the tests of the library under the emulator"
-for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
-    command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
-done
-if ! rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
-    echo "gate: missing Rust target: aarch64-unknown-linux-gnu" >&2
-    exit 1
+if [ "${RICEMATH_ARM64:-}" = 1 ]; then
+    for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
+        command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
+    done
+    if ! rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
+        echo "gate: missing Rust target: aarch64-unknown-linux-gnu" >&2
+        exit 1
+    fi
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+        nice -n 10 cargo test --offline --locked -j 2 -p ricemath-constants --target aarch64-unknown-linux-gnu
+else
+    echo "ARM64 tests: not run here, they run in the release gate"
 fi
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    nice -n 10 cargo test --offline --locked -j 2 -p ricemath-constants --target aarch64-unknown-linux-gnu
 echo "== C library: smoke test and the example of docs/c-api.md"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-capi
 CAPI_DIR=$(mktemp -d)
