@@ -12,12 +12,13 @@ ADA_MAINTAINERS = 'maintainers = ["Kevin J. Rice <info@ricemath.com>"]'
 
 
 def main() -> int:
-    root = Path(".")
+    """Return 0 when the fields are final, 1 when one differs."""
     problems = []
-    go_mod = (root / "go" / "go.mod").read_text(encoding="utf-8").splitlines()
-    if not go_mod or go_mod[0] != f"module {GO_MODULE}":
-        problems.append(f"go/go.mod first line is {go_mod[0] if go_mod else ''!r}, want module {GO_MODULE}")
-    ada = (root / "ada" / "alire.toml").read_text(encoding="utf-8").splitlines()
+    go_mod = Path("go/go.mod").read_text(encoding="utf-8").splitlines()
+    first = go_mod[0] if go_mod else ""
+    if first != f"module {GO_MODULE}":
+        problems.append(f"go/go.mod first line is {first!r}, want module {GO_MODULE}")
+    ada = Path("ada/alire.toml").read_text(encoding="utf-8").splitlines()
     if ADA_AUTHORS not in ada:
         problems.append(f"ada/alire.toml has no line {ADA_AUTHORS!r}")
     if ADA_MAINTAINERS not in ada:
