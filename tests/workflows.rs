@@ -386,3 +386,24 @@ fn a_job_with_an_uninstalled_tool_is_found() {
     let job = "  t:\n    steps:\n      - run: cpanm Foo\n      - run: python -m pytest\n      - run: javac A.java\n";
     assert_eq!(job_problems(job).len(), 3);
 }
+
+#[test]
+fn c_release_matrix_has_arm_windows_and_the_x86_64_levels() {
+    let all = workflows();
+    let cr = &all.iter().find(|w| w.0 == "c-release.yml").expect("file").1;
+    assert!(cr.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n            shared: dll\n            static: lib"));
+    assert!(cr.contains("-arch=$arch") && cr.contains("$arch = 'arm64'"));
+    assert_eq!(cr.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(
+            cr.matches(&format!("level: {level}\n")).count(),
+            2,
+            "{level}"
+        );
+    }
+    assert_eq!(cr.matches("rustflags: -C target-cpu=x86-64-v").count(), 4);
+    assert_eq!(cr.matches("-C target-feature=-fma").count(), 4);
+    assert!(!cr.contains("target-cpu=native"));
+    assert!(cr.contains("package=\"${package}-${LEVEL}\""));
+    assert!(cr.contains("-eq 10"));
+}
