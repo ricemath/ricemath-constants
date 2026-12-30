@@ -118,8 +118,8 @@ error 1: year: the library has no adjustment of this year, see `years()`
 
 ## Use a release archive
 
-A version tag (`v*` or `c-v*`) makes the workflow `.github/workflows/c-release.yml` build one archive for each of five
-targets: `ricemath-constants-capi-<version>-<target>.tar.gz` (Linux and macOS) or `.zip` (Windows). A start by hand
+A version tag (`v*` or `c-v*`) makes the workflow `.github/workflows/c-release.yml` build one archive for each of six
+targets and four more for the x86-64 levels: `ricemath-constants-capi-<version>-<target>.tar.gz` (Linux and macOS) or `.zip` (Windows). A start by hand
 builds the archives but publishes nothing. Download an archive and `SHA256SUMS.txt` from the release, then check them
 with `sha256sum -c SHA256SUMS.txt`.
 
@@ -136,6 +136,23 @@ For the shared library, use `-L .../lib -lricemath_constants_capi`. The program 
 name it was built with (its SONAME on Linux, its install name `@rpath/...` on macOS): add an rpath with
 `-Wl,-rpath,.../lib`, or install the library in a standard folder. Otherwise set `LD_LIBRARY_PATH`
 (`DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows).
+
+### Which archive to take
+
+Take the normal archive (first row): it runs on every processor of its target and is the recommended one. The level
+archives are built for newer x86-64 processors with `-C target-cpu=<level> -C target-feature=-fma` (never `native`; no
+fused multiply-add, so no result bit changes). Before packing, the workflow replays the fixtures on the library; the
+bits equal the baseline. A build machine without v4 builds the v4 archive and does not run it; the release text says so.
+
+| Archive ending | Processor | Use |
+| --- | --- | --- |
+| `<target>` (six targets, Windows on ARM included) | any of the target | normal, recommended |
+| `x86_64-unknown-linux-gnu-x86-64-v3`, `x86_64-pc-windows-msvc-x86-64-v3` | AVX2, BMI2 | optional |
+| `x86_64-unknown-linux-gnu-x86-64-v4`, `x86_64-pc-windows-msvc-x86-64-v4` | AVX-512 (F, BW, CD, DQ, VL) | optional |
+
+To see the level of a processor: on Linux, `grep -ow 'avx2\|avx512f' /proc/cpuinfo | sort -u` (avx2 means v3 or
+better, avx512f means v4 candidate); on Windows, `IsProcessorFeaturePresent` 40 (AVX2) and 41 (AVX-512F), or the
+processor name in System Information.
 
 ## Release notes
 

@@ -1,0 +1,1 @@
+- The C archives also have Windows on ARM and the x86-64-v3 and x86-64-v4 levels (Linux and Windows). The normal archives keep their names. See docs/c-api.md.
