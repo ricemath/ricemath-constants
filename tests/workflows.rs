@@ -277,3 +277,112 @@ fn gate_workflows_enable_arm64_for_releases() {
         "      - name: Gate\n        env:\n          RICEMATH_ARM64: ${{ (startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/release/')) && '1' || '0' }}\n        run: tools/gate.sh"
     ));
 }
+
+/// Names `LIB_*` that a text uses but does not define (in an `env:` line `NAME: value`).
+fn undefined_lib_names(text: &str) -> Vec<String> {
+    let mut used = Vec::new();
+    for part in text.split("LIB_").skip(1) {
+        let name: String = part
+            .chars()
+            .take_while(|c| c.is_ascii_uppercase() || *c == '_' || c.is_ascii_digit())
+            .collect();
+        if !name.is_empty() {
+            used.push(format!("LIB_{name}"));
+        }
+    }
+    used.sort();
+    used.dedup();
+    used.retain(|n| !text.contains(&format!("{n}: ")));
+    used
+}
+
+/// The jobs of a workflow: the text from each 2-space job header to the next one.
+fn jobs(text: &str) -> Vec<&str> {
+    let mut starts: Vec<usize> = Vec::new();
+    let mut pos = 0;
+    let mut in_jobs = false;
+    for line in text.split_inclusive('\n') {
+        if line.starts_with("jobs:") {
+            in_jobs = true;
+        } else if in_jobs
+            && line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.trim_end().ends_with(':')
+        {
+            starts.push(pos);
+        }
+        pos += line.len();
+    }
+    starts.push(text.len());
+    starts
+        .windows(2)
+        .filter_map(|w| text.get(w[0]..w[1]))
+        .collect()
+}
+
+/// Problems of one job: a tool that is called but not installed by an earlier step.
+fn job_problems(job: &str) -> Vec<String> {
+    let mut bad = Vec::new();
+    let code: Vec<&str> = job
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .collect();
+    let code = code.join("\n");
+    let first = |needle: &str| code.find(needle);
+    if let Some(at) = first("-m pytest") {
+        if !code
+            .get(..at)
+            .is_some_and(|b| b.contains("pip install pytest"))
+        {
+            bad.push("pytest is not installed in an earlier step".to_string());
+        }
+    }
+    if let Some(at) = first("cpanm ") {
+        let before = code.get(..at).unwrap_or("");
+        let installs = before.contains("install cpanminus") || before.contains("cpanminus");
+        if !installs || !code.contains("PERL5LIB") || !code.contains("GITHUB_ENV") {
+            bad.push("cpanm has no install step or no PERL5LIB in GITHUB_ENV".to_string());
+        }
+    }
+    let uses_java = code.lines().any(|l| {
+        ["javac ", "java ", "mvn "].iter().any(|t| {
+            l.trim_start().trim_start_matches("- run: ").starts_with(t)
+                || l.contains(&format!("&& {t}"))
+        })
+    });
+    if uses_java && !code.contains("actions/setup-java@") {
+        bad.push("java tool without a setup-java step".to_string());
+    }
+    bad
+}
+
+#[test]
+fn every_lib_name_that_is_used_is_defined() {
+    for (name, text) in workflows() {
+        let missing = undefined_lib_names(&text);
+        assert!(missing.is_empty(), "{name}: undefined {missing:?}");
+    }
+}
+
+#[test]
+fn an_undefined_lib_name_is_found_and_named() {
+    let text = "env:\n  LIB_A: x\nrun: echo \"$LIB_A $LIB_B\"\n";
+    assert_eq!(undefined_lib_names(text), vec!["LIB_B".to_string()]);
+}
+
+#[test]
+fn every_job_installs_the_tools_that_it_calls() {
+    for (name, text) in workflows() {
+        for job in jobs(&text) {
+            let head = job.lines().next().unwrap_or("").trim().to_string();
+            let bad = job_problems(job);
+            assert!(bad.is_empty(), "{name} {head} {bad:?}");
+        }
+    }
+}
+
+#[test]
+fn a_job_with_an_uninstalled_tool_is_found() {
+    let job = "  t:\n    steps:\n      - run: cpanm Foo\n      - run: python -m pytest\n      - run: javac A.java\n";
+    assert_eq!(job_problems(job).len(), 3);
+}
