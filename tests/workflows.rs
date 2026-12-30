@@ -121,7 +121,11 @@ fn names_are_those_of_this_repository() {
 #[test]
 fn only_a_tag_publishes_and_callers_do_not_publish() {
     let all = workflows();
-    let rel = &all.iter().find(|w| w.0 == "release-ci.yml").expect("file").1;
+    let rel = &all
+        .iter()
+        .find(|w| w.0 == "release-ci.yml")
+        .expect("file")
+        .1;
     assert!(rel.contains("tags: ['v*']") && rel.contains("workflow_dispatch"));
     assert!(!rel.contains("publish") && !rel.contains("contents: write"));
     let wh = &all.iter().find(|w| w.0 == "wheels.yml").expect("file").1;
@@ -173,11 +177,11 @@ fn publish_version_step_rejects_a_wheel_of_another_version() {
         .split("name: The version of each wheel is the version of the tag\n        run: |\n")
         .nth(1)
         .expect("version step");
-    let body: String = run
-        .lines()
-        .take_while(|l| l.starts_with("          "))
-        .map(|l| format!("{}\n", l.trim_start()))
-        .collect();
+    let mut body = String::new();
+    for l in run.lines().take_while(|l| l.starts_with("          ")) {
+        body.push_str(l.trim_start());
+        body.push('\n');
+    }
     let dir = std::env::temp_dir().join(format!("wheels-version-{}", std::process::id()));
     let dist = dir.join("dist");
     fs::create_dir_all(&dist).expect("dist");
@@ -192,8 +196,11 @@ fn publish_version_step_rejects_a_wheel_of_another_version() {
             .status()
             .expect("sh")
     };
-    assert!(run_step("py-v0.1.0").success() == false, "other version must fail");
-    assert!(run_step("py-v0.2.0").success(), "matching version must pass");
+    assert!(!run_step("py-v0.1.0").success(), "other version must fail");
+    assert!(
+        run_step("py-v0.2.0").success(),
+        "matching version must pass"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 

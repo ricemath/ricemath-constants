@@ -2,3 +2,4 @@
 - Edited wheels.yml (py-v tag, publish job needs platform-wheels: the wheels job is the reusable job of that name), pyproject urls, CHANGELOG. Next: update tests/workflows.rs.
 - tests/workflows.rs updated (publish job, version step, pyproject). Next: run cargo test --test workflows.
 - workflows tests 12/12 pass. Running gate, then commit.
+- Committed ada8e40. Running tools/gate.sh now.
