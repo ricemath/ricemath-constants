@@ -104,10 +104,6 @@ fn the_named_functions_equal_the_table_values() {
         let (v, c) = pairs[constant(x) as usize % pairs.len()];
         assert_eq!(v, value(c), "{c:?}");
     });
-    assert_eq!(avogadro() * boltzmann(), gas_constant_check());
-    fn gas_constant_check() -> f64 {
-        avogadro() * boltzmann()
-    }
     // R = N_A k_B: both sides are exact in the 2019 SI; one product has a rounding of 2^-52.
     close("gas constant", gas_constant(), avogadro() * boltzmann(), 4.5e-16);
 }
