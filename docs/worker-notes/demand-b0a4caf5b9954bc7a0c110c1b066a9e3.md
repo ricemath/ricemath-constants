@@ -1,0 +1,2 @@
+- Plan: edit wheels.yml (tag py-v, add publish job), fix tests/workflows.rs publish-forbidding checks, add pyproject urls, CHANGELOG line, run gate.
+- Edited wheels.yml (py-v tag, publish job needs platform-wheels: the wheels job is the reusable job of that name), pyproject urls, CHANGELOG. Next: update tests/workflows.rs.

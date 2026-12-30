@@ -1,5 +1,7 @@
 # Changelog
 
+- The wheels workflow publishes pyrmathconstants to PyPI from a tag py-v<version> (trusted publishing, environment pypi), after the wheels are built and tested; the version of each wheel must match the tag.
+
 - The GitHub check runs in the shared tool image.
 
 - The gate and the platform workflow (native, Alpine and emulated jobs) test the unpacked crate package; the include list of Cargo.toml leaves out the tests of the repository (documents, lint, generators, Ada, workflows), which still run in tools/gate.sh.
