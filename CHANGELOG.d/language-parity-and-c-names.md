@@ -1,0 +1,1 @@
+- Each language folder is checked against the functions of the C header; `docs/language-coverage.md` lists the functions that a language cannot have, with the reason, and the header is checked against the names of the C library.
