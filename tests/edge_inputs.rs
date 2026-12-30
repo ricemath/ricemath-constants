@@ -83,7 +83,7 @@ fn plain_functions_with_a_text_and_lists_of_wrong_length() {
 fn plain_functions_without_an_argument() {
     assert!(list().count() > 0);
     assert!(codata_year() > 0);
-    assert!(!years().is_empty());
+    assert_ne!(years().len(), 0);
     let all = [
         ("speed_of_light", speed_of_light()),
         ("speed_of_light_u", speed_of_light_u().value()),

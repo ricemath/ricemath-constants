@@ -28,9 +28,13 @@ fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; 
 
 /// A random constant of the table, chosen by a random number in `0..1`.
 fn constant(x: f64) -> Constant {
-    let all: Vec<Constant> = list().collect();
-    let index = (x * all.len() as f64) as usize;
-    all[index.min(all.len() - 1)]
+    let mut left = x * 226.0;
+    list()
+        .find(|_| {
+            left -= 1.0;
+            left < 0.0
+        })
+        .unwrap_or(Constant::Planck)
 }
 
 fn close(what: &str, got: f64, want: f64, tolerance: f64) {
