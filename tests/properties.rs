@@ -105,5 +105,10 @@ fn the_named_functions_equal_the_table_values() {
         assert_eq!(v, value(c), "{c:?}");
     });
     // R = N_A k_B: both sides are exact in the 2019 SI; one product has a rounding of 2^-52.
-    close("gas constant", gas_constant(), avogadro() * boltzmann(), 4.5e-16);
+    close(
+        "gas constant",
+        gas_constant(),
+        avogadro() * boltzmann(),
+        4.5e-16,
+    );
 }
