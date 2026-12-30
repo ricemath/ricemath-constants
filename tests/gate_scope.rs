@@ -1,4 +1,4 @@
-//! The self-test of tools/gate_scope.py: the rules that leave out the steps of other languages.
+//! The self-test of `tools/gate_scope.py`: the rules that leave out the steps of other languages.
 
 use std::path::Path;
 use std::process::Command;
