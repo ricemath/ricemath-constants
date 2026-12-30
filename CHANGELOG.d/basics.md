@@ -1,0 +1,1 @@
+- Repository basics are checked in the gate (tools/check_basics.py); the workflows write a parts list (SBOM), a build proof and a pkg-config file for the C archives.
