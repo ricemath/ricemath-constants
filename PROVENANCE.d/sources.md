@@ -1,0 +1,1 @@
+Source files: the PDF of each source in docs/sources/ is not in git. The table above keeps the citation, the link, the fetch date and the SHA-256 of each file. A tool that needs a PDF fetches it from the link and checks the SHA-256 (tools/check_basics.py does this check for each file that is present).

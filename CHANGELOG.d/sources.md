@@ -1,0 +1,1 @@
+- The PDF files of docs/sources/ are out of git; PROVENANCE.md keeps the citation, the link and the SHA-256 of each file.

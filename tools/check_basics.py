@@ -3,6 +3,7 @@
 Standard library only, no network. Usage: check_basics.py [--self-test]
 """
 
+import hashlib
 import json
 import re
 import subprocess
@@ -13,7 +14,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NEEDED = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "CITATION.cff", ".zenodo.json", "deny.toml")
+NEEDED = (
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE",
+    "CITATION.cff",
+    ".zenodo.json",
+    "deny.toml",
+)
 JUNK = re.compile(
     r"(^|/)octave-workspace$|\.egg-info/|(^|/)commit[-_]msg|\.(probe|orig|rej|swp|pyc|class|o|so|dll)$"
     r"|(^|/)(gate-logs|gate-output|mutants\.out)/|(^|/)[\w-]*gate[\w-]*\.(log|out)$",
@@ -70,9 +78,13 @@ def files(root: Path) -> list[str]:
     out = [f"{name}: missing" for name in NEEDED if not (root / name).is_file()]
     if not read(root, ".gitattributes").startswith("* text=auto eol=lf\n"):
         out.append(".gitattributes: the first line is not `* text=auto eol=lf`")
-    if not re.search(r'channel\s*=\s*"\d+\.\d+\.\d+"', read(root, "rust-toolchain.toml")):
+    if not re.search(
+        r'channel\s*=\s*"\d+\.\d+\.\d+"', read(root, "rust-toolchain.toml")
+    ):
         out.append("rust-toolchain.toml: the channel is not one exact version")
-    return out + [f"{name}: left-over file" for name in tracked(root) if JUNK.search(name)]
+    return out + [
+        f"{name}: left-over file" for name in tracked(root) if JUNK.search(name)
+    ]
 
 
 def versions(root: Path) -> list[str]:
@@ -80,9 +92,13 @@ def versions(root: Path) -> list[str]:
     want, out = package(root)["version"], []
     for pattern, line in VERSIONS.items():
         for path in sorted(root.glob(pattern)):
-            found = re.search(line, path.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL)
+            found = re.search(
+                line, path.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL
+            )
             if found and found[1][0] != "$" and found[1] != want:
-                out.append(f"{path.relative_to(root)}: version {found[1]}, the crate has {want}")
+                out.append(
+                    f"{path.relative_to(root)}: version {found[1]}, the crate has {want}"
+                )
     log = read(root, "CHANGELOG.md") or read(root, "CHANGELOG.d/_frame.md")
     if not re.search(rf"^#+ .*{re.escape(want)}\b", log, re.MULTILINE):
         out.append(f"CHANGELOG.md: no section for {want}")
@@ -95,8 +111,13 @@ def workflows(root: Path) -> list[str]:
     for path in sorted((root / ".github/workflows").glob("*.y*ml")):
         text = path.read_text(encoding="utf-8")
         uses = [x for x in USES.findall(text) if not x.startswith("./")]
-        out += [f"{path.name}: no full commit id: {x}" for x in uses if not PINNED.search(x)]
-        out += [f"{path.name}: retired runner: {x}" for x in sorted(set(RETIRED.findall(text)))]
+        out += [
+            f"{path.name}: no full commit id: {x}" for x in uses if not PINNED.search(x)
+        ]
+        out += [
+            f"{path.name}: retired runner: {x}"
+            for x in sorted(set(RETIRED.findall(text)))
+        ]
     return out
 
 
@@ -109,9 +130,14 @@ def user_pages(root: Path) -> dict[str, str]:
         *root.glob("docs/guide/*.md"),
     ]
     pages = {
-        str(p.relative_to(root)): CODE.sub("", read(root, str(p.relative_to(root)))) for p in paths
+        str(p.relative_to(root)): CODE.sub("", read(root, str(p.relative_to(root))))
+        for p in paths
     }
-    return {name: text for name, text in pages.items() if name == "README.md" or MARK in text}
+    return {
+        name: text
+        for name, text in pages.items()
+        if name == "README.md" or MARK in text
+    }
 
 
 def links(root: Path) -> list[str]:
@@ -139,7 +165,9 @@ def words(root: Path) -> list[str]:
     )
     pages = {n: t for n, t in user_pages(root).items() if n != "cobol/README.md"}
     return [
-        f"{n}: not for a user: {x}" for n, t in pages.items() for x in sorted(set(bad.findall(t)))
+        f"{n}: not for a user: {x}"
+        for n, t in pages.items()
+        for x in sorted(set(bad.findall(t)))
     ]
 
 
@@ -148,7 +176,9 @@ def packed(root: Path) -> list[str]:
     folders = {"test": "tests", "example": "examples", "bench": "benches"}
     cargo = tomllib.loads(read(root, "Cargo.toml"))
     named = [
-        x.get("path", f"{d}/{x['name']}.rs") for k, d in folders.items() for x in cargo.get(k, [])
+        x.get("path", f"{d}/{x['name']}.rs")
+        for k, d in folders.items()
+        for x in cargo.get(k, [])
     ]
     if not named:
         return []
@@ -166,7 +196,33 @@ def packed(root: Path) -> list[str]:
     ]
 
 
-CHECKS: tuple[Callable[[Path], list[str]], ...] = (files, versions, workflows, links, words, packed)
+def sources(root: Path) -> list[str]:
+    """Check that no source PDF is in git and that the register keeps the SHA-256 of each."""
+    out = [
+        f"{n}: a source PDF is in git"
+        for n in tracked(root)
+        if re.fullmatch(r"docs/sources/[^/]+\.pdf", n)
+    ]
+    register = read(root, "PROVENANCE.d/_frame.md")
+    for row in re.findall(
+        r"\|[^\n]*?\b([0-9a-f]{64})\b[^\n]*?\|\s*(docs/sources/[\w.-]+\.pdf)\s*\|",
+        register,
+    ):
+        path = root / row[1]
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() != row[0]:
+            out.append(f"{row[1]}: SHA-256 differs from the register")
+    return out
+
+
+CHECKS: tuple[Callable[[Path], list[str]], ...] = (
+    files,
+    versions,
+    workflows,
+    links,
+    words,
+    packed,
+    sources,
+)
 
 
 def self_test() -> list[str]:
@@ -176,6 +232,7 @@ def self_test() -> list[str]:
         "python/pyproject.toml": 'version = "0.9.0"\n',
         "README.md": "[a](docs/none.md) DEMO-ADD-ONE-MORE\n",
         "docs/commit-msg.txt": "x\n",
+        "docs/sources/a.pdf": "x\n",
         ".github/workflows/a.yml": "runs-on: macos-13\n  - uses: actions/checkout@v4\n",
         ".zenodo.json": json.dumps({"version": "1.0.0"}),
     }
@@ -184,6 +241,7 @@ def self_test() -> list[str]:
         ".gitattributes",
         "rust-toolchain",
         "left-over",
+        "a source PDF is in git",
         "version 0.9.0",
         "no section for 1.0.0",
         "full commit id",
