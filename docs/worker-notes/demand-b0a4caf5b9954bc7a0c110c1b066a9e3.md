@@ -12,3 +12,4 @@
 - Fixed rustfmt/clippy in tests/workflows.rs; workflows 12/12 pass. Gate run 1 timed out at 420s with no error so far; rerunning longer.
 - 2026-12-30T02:19:08Z launcher: no commit for 60 s; 618 s elapsed. Files changed so far: .github/workflows/wheels.yml, CHANGELOG.md, docs/worker-notes/demand-b0a4caf5b9954bc7a0c110c1b066a9e3.md, python/pyproject.toml, tests/workflows.rs.
 - 2026-12-30T02:20:24Z launcher: no commit for 74 s; 694 s elapsed. Files changed so far: .github/workflows/wheels.yml, CHANGELOG.md, docs/worker-notes/demand-b0a4caf5b9954bc7a0c110c1b066a9e3.md, python/pyproject.toml, tests/workflows.rs.
+- 2026-12-30T02:21:42Z launcher: no commit for 60 s; 772 s elapsed. Files changed so far: .github/workflows/wheels.yml, CHANGELOG.md, docs/worker-notes/demand-b0a4caf5b9954bc7a0c110c1b066a9e3.md, python/pyproject.toml, tests/workflows.rs.
