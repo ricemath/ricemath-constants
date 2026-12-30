@@ -1,7 +1,19 @@
 #!/bin/sh
 # All checks are offline. Run from any directory.
 set -eu
+step() { printf '\n== %s\n' "$1"; }
 cd "$(dirname "$0")/.."
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE sh -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_core_snapshot.py
@@ -10,30 +22,31 @@ python3 -I tools/check_spec_functions.py
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
-echo "== generated table and fixtures are current"
+step "Made files: generated table and fixtures are current"
 python3 -I tools/gen_table.py --check
 python3 -I tools/oracle/codata_relations.py --check
 python3 -I tools/oracle/named_constants.py --check
 python3 -I tools/oracle/earlier_years.py --check
-echo "== release files and validation report"
+step "Made files: release files and validation report"
 python3 -I tools/check_release_files.py
 python3 -I tools/validation_report.py --check
 python3 -I tools/gen_capi.py --check
-echo "== third-party licence texts in NOTICE and its copies"
+step "Made files: third-party licence texts in NOTICE and its copies"
 python3 -I tools/third_party_notices.py --check
 for f in NOTICE LICENSE-MIT LICENSE-APACHE; do
   cmp -s "$f" "wasm/js/$f" || { echo "wasm/js/$f differs from the root $f"; exit 1; }
 done
-echo "== bibliography register"
+step "Made files: bibliography register"
 python3 -I tools/bibliography.py --check
+step "Made files: generators of the languages"
 python3 -I tools/gen_go.py --check
 python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_cobol.py --check
-echo "== exact numbers"
+step "Made files: exact numbers"
 python3 -I tools/test_check_exact_numbers.py
 python3 -I tools/check_exact_numbers.py
-echo "== crates.io package: file list and size"
+step "crate package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
 import os
@@ -76,7 +89,7 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
-echo "== crates.io package: tests run from the unpacked package, with no python3, node or git"
+step "crate package: tests run from the unpacked package, with no python3, node or git"
 python3 -I - <<'EOF2'
 """Unpack the .crate file in a new folder and run `cargo test` there with a thin PATH."""
 import glob
@@ -144,20 +157,22 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 EOF2
-echo "== lint standard v1: tables, exceptions, ruff"
+step "Lint: lint standard v1, tables, exceptions, ruff"
 python3 -I tools/lint/check_lints.py
 command -v ruff >/dev/null 2>&1 || { echo "gate: ruff is not installed" >&2; exit 1; }
 ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo fmt --all --check
+step "cargo clippy: the whole workspace"
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
+step "cargo test: the whole workspace"
 nice -n 10 cargo test --offline --locked -j 2 --workspace
-echo "== microcontroller: the library builds without the standard library"
+step "no_std: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
     exit 1
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants --target thumbv7em-none-eabihf
-echo "== ARM64: the tests of the library under the emulator"
+step "ARM64: the tests of the library under the emulator"
 if [ "${RICEMATH_ARM64:-}" = 1 ]; then
     for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
         command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
@@ -172,7 +187,7 @@ if [ "${RICEMATH_ARM64:-}" = 1 ]; then
 else
     echo "ARM64 tests: not run here, they run in the release gate"
 fi
-echo "== C library: smoke test and the example of docs/c-api.md"
+step "C library: smoke test and the example of docs/c-api.md"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-capi
 CAPI_DIR=$(mktemp -d)
 trap 'rm -rf "$CAPI_DIR"' EXIT
@@ -184,7 +199,7 @@ $CAPI_CC capi/tests/smoke.c "$CAPI_LIB" -lpthread -ldl -lm -o "$CAPI_DIR/smoke"
 $CAPI_CC "$CAPI_DIR/example.c" "$CAPI_LIB" -lpthread -ldl -lm -o "$CAPI_DIR/example"
 "$CAPI_DIR/example" > "$CAPI_DIR/example.actual"
 diff "$CAPI_DIR/example.expected" "$CAPI_DIR/example.actual"
-echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
+step "WebAssembly: package build, JavaScript types, fixtures under Node"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-wasm --target wasm32-unknown-unknown --release
 WASM_DIR=$(mktemp -d)
 cp target/wasm32-unknown-unknown/release/ricemath_constants_wasm.wasm wasm/js/constants.wasm
@@ -192,7 +207,7 @@ nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --exa
 (cd wasm/js && tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts)
 node wasm/js/test/replay.mjs "$WASM_DIR/rust_results.tsv"
 rm -rf "$WASM_DIR"
-echo "== Excel add-in: generated files, strict TypeScript, eslint, fixtures under Node"
+step "Excel: add-in generated files, strict TypeScript, eslint, fixtures under Node"
 python3 -I tools/gen_excel.py --check
 # The JS tools folder is linked for this run only; excel/node_modules is never committed.
 RICEMATH_JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools/node_modules}"
@@ -209,7 +224,7 @@ nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --exa
 node excel/test/replay.ts "$PWD/target/excel_rust_results.tsv"
 node excel/test/coverage.ts
 rm -f excel/node_modules
-echo "== Python package: ruff, mypy, fixtures, 4 threads"
+step "Python: package ruff, mypy, fixtures, 4 threads"
 PY_LIB="$PWD/target/debug/libricemath_constants_capi.so"
 PY_DIR=$(mktemp -d)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$PY_DIR/rust_results.tsv"
@@ -220,21 +235,21 @@ PYRMATHCONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PY_DIR/rust_results.tsv" PYTHONPAT
     python3 -m unittest discover -s python/tests
 PYRMATHCONSTANTS_LIB="$PY_LIB" PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 python3 -m doctest python/pyrmathconstants/__init__.py
 rm -rf "$PY_DIR"
-echo "== Ada library: gprbuild with warnings as errors, tests, fixture replay"
+step "Ada: library gprbuild with warnings as errors, tests, fixture replay"
 sh tools/ada_gate.sh
-echo "== Go package: gofmt, vet, golangci-lint, build, tests with the race detector"
+step "Go: package gofmt, vet, golangci-lint, build, tests with the race detector"
 for GO_TOOL in go gofmt golangci-lint; do
     command -v "$GO_TOOL" >/dev/null 2>&1 || { echo "$GO_TOOL is not installed"; exit 1; }
 done
 GO_UNFORMATTED=$(cd go && gofmt -l .)
 test -z "$GO_UNFORMATTED" || { echo "gofmt would change: $GO_UNFORMATTED"; exit 1; }
 (cd go && go vet ./... && golangci-lint run -c .golangci.yml ./... && go build ./... && go test -race -count=1 ./...)
-echo "== Fortran package: fpm build and tests against the C library"
+step "Fortran: package fpm build and tests against the C library"
 command -v gfortran >/dev/null 2>&1 || { echo "gfortran is not installed"; exit 1; }
 command -v fpm >/dev/null 2>&1 || { echo "fpm is not installed"; exit 1; }
 FORTRAN_LIB_DIR="$PWD/target/debug"
 (cd fortran && fpm test --link-flag "-L$FORTRAN_LIB_DIR -Wl,-rpath,$FORTRAN_LIB_DIR")
-echo "== Perl package: perl -c, perlcritic, podchecker, prove"
+step "Perl: package perl -c, perlcritic, podchecker, prove"
 for tool in perl perlcritic podchecker prove; do
     command -v "$tool" >/dev/null 2>&1 || { echo "$tool is not installed"; exit 1; }
 done
@@ -249,7 +264,7 @@ for file in $(find perl/lib -name '*.pm'); do perl -Iperl/lib -c "$file"; podche
 perlcritic --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL
 (cd perl && RICEMATH_CONSTANTS_LIB="$PY_LIB" RUST_RESULTS="$PERL_DIR/rust_results.tsv" prove -l t)
 rm -rf "$PERL_DIR"
-echo "== Excel XLL add-in: Windows build, exports, registration data, fixtures replay"
+step "XLL: add-in Windows build, exports, registration data, fixtures replay"
 command -v x86_64-w64-mingw32-objdump >/dev/null 2>&1 || { echo "x86_64-w64-mingw32-objdump is not installed"; exit 1; }
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu --release
 nice -n 10 cargo clippy --offline --locked -j 2 -p ricemath-constants-xll --target x86_64-pc-windows-gnu -- -D warnings
@@ -259,7 +274,7 @@ for sym in xlAutoOpen xlAutoClose xlAutoFree12 xlAddInManagerInfo12 rm_xll_value
     printf '%s\n' "$XLL_EXPORTS" | grep -q "[[:space:]]$sym\$" || { echo "XLL export missing: $sym"; exit 1; }
 done
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-constants-xll
-echo "== MATLAB and Octave package: MEX build, tests under Octave"
+step "MATLAB: package for MATLAB and Octave, MEX build, tests under Octave"
 command -v octave >/dev/null 2>&1 || { echo "octave is not installed"; exit 1; }
 command -v mkoctfile >/dev/null 2>&1 || { echo "mkoctfile is not installed"; exit 1; }
 MAT_DIR=$(mktemp -d)
@@ -268,7 +283,7 @@ octave --no-gui --norc --eval "addpath('$PWD/matlab'); build('$PWD/$CAPI_LIB', '
 RICEMATH_ROOT="$PWD" RUST_RESULTS="$MAT_DIR/rust_results.tsv" \
     octave --no-gui --norc --eval "addpath('$MAT_DIR'); addpath('$PWD/matlab'); run('$PWD/matlab/tests/test_constants.m')"
 rm -rf "$MAT_DIR"
-echo "== COBOL binding: GnuCOBOL 3 or later, fixtures replayed through the C library"
+step "COBOL: binding GnuCOBOL 3 or later, fixtures replayed through the C library"
 command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
 COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
 test "${COBC_MAJOR:-0}" -ge 3 || { echo "cobc is older than GnuCOBOL 3"; exit 1; }
@@ -281,7 +296,7 @@ cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/example" cobol/ex
 "$COBOL_DIR/example" > "$COBOL_DIR/example.actual"
 diff cobol/example/example.expected "$COBOL_DIR/example.actual"
 rm -rf "$COBOL_DIR"
-echo "== C# package: build, format, tests with 4 threads"
+step "C#: package build, format, tests with 4 threads"
 command -v dotnet >/dev/null 2>&1 || { echo "dotnet is not installed"; exit 1; }
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 CS_DIR=$(mktemp -d)
@@ -292,7 +307,7 @@ dotnet format csharp/src/RiceMath.Constants.csproj --verify-no-changes --no-rest
 RICEMATH_CONSTANTS_LIB="$PWD/target/debug/libricemath_constants_capi.so" RUST_RESULTS="$CS_DIR/rust_results.tsv" \
     dotnet run --no-build --project csharp/tests
 rm -rf "$CS_DIR"
-echo "== R package: install over the C library, testthat, fixtures replayed"
+step "R: package install over the C library, testthat, fixtures replayed"
 export PATH="$HOME/.local/rlang/bin:$PATH"
 command -v Rscript >/dev/null 2>&1 || { echo "Rscript (R) is not installed"; exit 1; }
 Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || { echo "the R package testthat is not installed"; exit 1; }
@@ -305,7 +320,7 @@ RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIB="$PWD/target/debug/l
 RUST_RESULTS="$R_DIR/rust_results.tsv" RICEMATH_ROOT="$PWD" R_LIBS="$R_DIR/lib" \
     Rscript -e 'library(testthat); library(ricemathconstants); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 rm -rf "$R_DIR"
-echo "== Java package: javac, tests with 4 threads, javadoc"
+step "Java: package javac, tests with 4 threads, javadoc"
 command -v javac >/dev/null 2>&1 || { echo "javac is not installed"; exit 1; }
 JAVA_DIR=$(mktemp -d)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$JAVA_DIR/rust_results.tsv"
@@ -317,22 +332,24 @@ RUST_RESULTS="$JAVA_DIR/rust_results.tsv" java --enable-native-access=ALL-UNNAME
 JAVADOC_OUT=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_DIR/doc" $(find java/src/main/java -name '*.java') 2>&1) || { echo "$JAVADOC_OUT"; exit 1; }
 test -z "$JAVADOC_OUT" || { echo "$JAVADOC_OUT"; echo "javadoc: warning"; exit 1; }
 rm -rf "$JAVA_DIR"
+step "cargo doc: the whole workspace"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
-echo "== user pages: language line, footer, release notes"
+step "Made files: user pages, language line, footer, release notes"
 python3 -I tools/gen_pages.py --check
-echo "== Kotlin package tests"
+step "Kotlin: package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
-echo "== PHP package tests"
+step "PHP: package tests"
 if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
-echo "== Swift package tests"
+step "Swift: package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
-echo "== Visual Basic package tests"
+step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "Made files: check of the pages"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
