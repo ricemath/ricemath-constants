@@ -323,11 +323,17 @@ fn jobs(text: &str) -> Vec<&str> {
 /// Problems of one job: a tool that is called but not installed by an earlier step.
 fn job_problems(job: &str) -> Vec<String> {
     let mut bad = Vec::new();
-    let code: Vec<&str> = job.lines().filter(|l| !l.trim_start().starts_with('#')).collect();
+    let code: Vec<&str> = job
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .collect();
     let code = code.join("\n");
     let first = |needle: &str| code.find(needle);
     if let Some(at) = first("-m pytest") {
-        if !code.get(..at).is_some_and(|b| b.contains("pip install pytest")) {
+        if !code
+            .get(..at)
+            .is_some_and(|b| b.contains("pip install pytest"))
+        {
             bad.push("pytest is not installed in an earlier step".to_string());
         }
     }
@@ -338,9 +344,12 @@ fn job_problems(job: &str) -> Vec<String> {
             bad.push("cpanm has no install step or no PERL5LIB in GITHUB_ENV".to_string());
         }
     }
-    let uses_java = code
-        .lines()
-        .any(|l| ["javac ", "java ", "mvn "].iter().any(|t| l.trim_start().starts_with(t) || l.contains(&format!("&& {t}"))));
+    let uses_java = code.lines().any(|l| {
+        ["javac ", "java ", "mvn "].iter().any(|t| {
+            l.trim_start().trim_start_matches("- run: ").starts_with(t)
+                || l.contains(&format!("&& {t}"))
+        })
+    });
     if uses_java && !code.contains("actions/setup-java@") {
         bad.push("java tool without a setup-java step".to_string());
     }

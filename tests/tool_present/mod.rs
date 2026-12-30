@@ -5,7 +5,7 @@
 use std::process::{Command, Stdio};
 
 /// True when `program` starts. Call it first in a test and return when it gives false.
-pub fn tool_present(program: &str, arg: &str) -> bool {
+pub(crate) fn tool_present(program: &str, arg: &str) -> bool {
     let starts = Command::new(program)
         .arg(arg)
         .stdout(Stdio::null())
