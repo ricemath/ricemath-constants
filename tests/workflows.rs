@@ -121,21 +121,96 @@ fn names_are_those_of_this_repository() {
 #[test]
 fn only_a_tag_publishes_and_callers_do_not_publish() {
     let all = workflows();
-    for n in ["release-ci.yml", "wheels.yml"] {
-        let t = &all.iter().find(|w| w.0 == n).expect("file").1;
-        assert!(
-            t.contains("tags: ['v*']") && t.contains("workflow_dispatch"),
-            "{n}"
-        );
-        assert!(
-            !t.contains("publish") && !t.contains("contents: write"),
-            "{n}"
-        );
-    }
+    let rel = &all
+        .iter()
+        .find(|w| w.0 == "release-ci.yml")
+        .expect("file")
+        .1;
+    assert!(rel.contains("tags: ['v*']") && rel.contains("workflow_dispatch"));
+    assert!(!rel.contains("publish") && !rel.contains("contents: write"));
+    let wh = &all.iter().find(|w| w.0 == "wheels.yml").expect("file").1;
+    assert!(wh.contains("tags: ['py-v*']") && wh.contains("workflow_dispatch"));
+    assert!(!wh.contains("contents: write"));
     let cr = &all.iter().find(|w| w.0 == "c-release.yml").expect("file").1;
     assert!(
         cr.contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v')")
     );
+}
+
+/// The text of the job `publish` in wheels.yml: from its header line to the end of the file.
+fn publish_job() -> String {
+    let all = workflows();
+    let wh = &all.iter().find(|w| w.0 == "wheels.yml").expect("file").1;
+    let start = wh.find("\n  publish:\n").expect("job publish");
+    wh.get(start + 1..).expect("job text").to_string()
+}
+
+#[test]
+fn only_the_publish_job_has_id_token_and_runs_only_for_py_tags() {
+    // release.yml keeps its own trusted publishing for the crate; this checks only wheels.yml.
+    let all = workflows();
+    let job = publish_job();
+    assert_eq!(job.matches("id-token: write").count(), 1);
+    assert!(job.contains("needs: platform-wheels"));
+    assert!(job.contains("if: startsWith(github.ref, 'refs/tags/py-v')"));
+    assert!(job.contains("environment: pypi"));
+    let wh = &all.iter().find(|w| w.0 == "wheels.yml").expect("file").1;
+    assert_eq!(wh.matches("id-token: write").count(), 1);
+}
+
+#[test]
+fn publish_job_is_false_on_a_manual_run() {
+    let job = publish_job();
+    let cond = job
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("if: "))
+        .expect("condition");
+    // A manual run has github.ref = refs/heads/<branch>, which does not start with refs/tags/py-v.
+    assert_eq!(cond, "startsWith(github.ref, 'refs/tags/py-v')");
+    assert!(!"refs/heads/dev-001".starts_with("refs/tags/py-v"));
+}
+
+#[test]
+fn publish_version_step_rejects_a_wheel_of_another_version() {
+    let job = publish_job();
+    let run = job
+        .split("name: The version of each wheel is the version of the tag\n        run: |\n")
+        .nth(1)
+        .expect("version step");
+    let mut body = String::new();
+    for l in run.lines().take_while(|l| l.starts_with("          ")) {
+        body.push_str(l.trim_start());
+        body.push('\n');
+    }
+    let dir = std::env::temp_dir().join(format!("wheels-version-{}", std::process::id()));
+    let dist = dir.join("dist");
+    fs::create_dir_all(&dist).expect("dist");
+    fs::write(dist.join("pyrmathconstants-0.2.0-py3-none-any.whl"), b"").expect("wheel");
+    let script = dir.join("step.sh");
+    fs::write(&script, format!("set -eu\n{body}")).expect("script");
+    let run_step = |tag: &str| {
+        std::process::Command::new("sh")
+            .arg(&script)
+            .current_dir(&dir)
+            .env("GITHUB_REF_NAME", tag)
+            .status()
+            .expect("sh")
+    };
+    assert!(!run_step("py-v0.1.0").success(), "other version must fail");
+    assert!(
+        run_step("py-v0.2.0").success(),
+        "matching version must pass"
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn pyproject_names_the_repository_and_keeps_the_version() {
+    let text = root_file("python/pyproject.toml");
+    assert!(text.contains("[project.urls]"));
+    assert!(text.contains("Homepage = \"https://ricemath.com\""));
+    assert!(text.contains("Repository = \"https://github.com/ricemath/ricemath-constants\""));
+    assert!(text.contains("version = \"0.1.0\""));
 }
 
 fn arm64_gate(flag: Option<&str>) -> std::process::Output {
