@@ -16,6 +16,8 @@ jobs:
         with:
           toolchain: 1.100.1
           components: clippy, rustfmt
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-constants-capi
       - name: Gate
         env:
           RICEMATH_ARM64: '1'

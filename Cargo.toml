@@ -16,7 +16,6 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml", "/spec/aliases.tsv",
 ]
-publish = false
 
 [workspace]
 members = [".", "capi", "wasm", "excel-xll"]
