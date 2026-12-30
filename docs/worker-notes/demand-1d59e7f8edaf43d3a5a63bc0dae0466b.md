@@ -1,0 +1,2 @@
+- Plan: restore publish = false in Cargo.toml [package], add doc sentence, flip test assertion at tests/release_versions.rs:154, CHANGELOG line, run gate.
+- Edits made: Cargo.toml publish=false, test flipped, doc sentence, CHANGELOG line. Running gate.
