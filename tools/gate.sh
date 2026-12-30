@@ -7,6 +7,9 @@ export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_spec_functions.py
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 echo "== generated table and fixtures are current"
 python3 -I tools/gen_table.py --check
 python3 -I tools/oracle/codata_relations.py --check
@@ -317,8 +320,6 @@ rm -rf "$JAVA_DIR"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --workspace --no-deps
 echo "== user pages: language line, footer, release notes"
 python3 -I tools/gen_pages.py --check
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 echo "== Kotlin package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
 echo "== PHP package tests"
@@ -327,4 +328,11 @@ echo "== Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 echo "== Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

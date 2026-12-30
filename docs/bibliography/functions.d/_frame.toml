@@ -296,4 +296,3 @@ note = "Constant::FaradayConstant; reads the stored table row."
 ["faraday_u"]
 kind = "same-as"
 of = "faraday"
-

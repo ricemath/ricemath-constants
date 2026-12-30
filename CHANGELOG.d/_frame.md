@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released
+
+<!-- parts -->
+
 ## 0.1.0
 
 - The types and the CODATA 2022 table: `Constant`, `value`, `uncertainty`, `relative_uncertainty`, `unit`, `is_exact`, `measured`, `name`, `key`.

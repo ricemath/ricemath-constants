@@ -4,8 +4,9 @@ Usage: python3 -I tools/bibliography.py [--check | --write] [--root DIR]
 
 Reads docs/bibliography/works.toml, functions.toml, first-gaps.txt, docs/missing-citations.txt
 and docs/methods/*.md. --write makes docs/bibliography/works.bib, docs/pages/bibliography.md,
-the `# References` part of the rustdoc, the `- Sources:` lines of docs/pages/functions.md and
-the counts line of README.md. --check reports each fault with the name and what to write.
+the `# References` part of the rustdoc and the `- Sources:` lines of docs/pages/functions.md.
+--check writes the two files that are not in git and compares the others; it reports each fault
+with the name and what to write.
 """
 import re
 import sys
@@ -20,7 +21,7 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
-START, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def slug(heading: str) -> str:
@@ -55,7 +56,7 @@ def load(root: Path):
     funcs = tomllib.loads((root / "docs/bibliography/functions.toml").read_text())
     gaps = {}
     for line in (root / "docs/missing-citations.txt").read_text().splitlines():
-        if line.strip():
+        if line.strip() and line[0] != "#":
             name, _, reason = line.partition("\t")
             gaps[name] = reason
     first = {n.strip() for n in (root / "docs/bibliography/first-gaps.txt").read_text().splitlines() if n.strip()}
@@ -173,7 +174,10 @@ def check(root: Path) -> list[str]:
     if not errs:
         for path, text in outputs(root, works, funcs, gaps, public).items():
             f = root / path
-            if not f.is_file() or f.read_text() != text:
+            if path in MADE:
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(text)
+            elif not f.is_file() or f.read_text() != text:
                 errs.append(f"{path}: differs from what --write gives; run python3 -I tools/bibliography.py --write")
     return errs
 
@@ -242,11 +246,6 @@ def uses(funcs: dict) -> dict:
     return u
 
 
-def counts(funcs, gaps, public):
-    done = sum(1 for n in public if (e := entry_for(funcs, n)) and is_complete(funcs, n, e) and n not in gaps)
-    return done, len(public)
-
-
 def outputs(root, works, funcs, gaps, public) -> dict:
     out = {}
     out["docs/bibliography/works.bib"] = "\n".join(starmap(bibtex, works.items()))
@@ -270,15 +269,6 @@ def outputs(root, works, funcs, gaps, public) -> dict:
     page = root / "docs/pages/functions.md"
     if page.is_file():
         out["docs/pages/functions.md"] = functions_page(page.read_text(), works, funcs)
-    done, total = counts(funcs, gaps, public)
-    line = (f"{START}\nSources: {done} of {total} public functions name a source and a method that were checked. "
-            f"See [the bibliography](docs/pages/bibliography.md).\n{END}")
-    readme = (root / "README.md").read_text()
-    if START in readme:
-        readme = re.sub(re.escape(START) + ".*?" + re.escape(END), lambda _: line, readme, flags=re.DOTALL)
-    else:
-        readme = readme.rstrip("\n") + "\n\n" + line + "\n"
-    out["README.md"] = readme
     return out
 
 

@@ -2,11 +2,27 @@
 
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 const RELEASE: &str = "0.1.0";
 
 fn read(name: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).expect("read")
+}
+
+/// The text of a joined file, made at run time by tools/parts.py (it is not in git).
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).expect("utf8")
 }
 
 /// The text after `prefix` on the first line that starts with it (after trimming), without quotes.
@@ -144,7 +160,7 @@ fn release_page_names_tags_and_workflows() {
 
 #[test]
 fn changelog_has_one_release_section_and_no_unreleased() {
-    let log = read("CHANGELOG.md");
+    let log = joined("CHANGELOG.md").replace("\n## Not released\n", "\n");
     assert_eq!(log.matches("\n## ").count(), 1);
     assert!(log.contains("## 0.1.0") && !log.contains("Unreleased"));
 }

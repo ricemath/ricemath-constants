@@ -166,11 +166,25 @@ fn direct_ref_without_locator_fails() {
 fn stale_written_file_fails() {
     fails_with(
         "stale",
-        "docs/pages/bibliography.md",
-        "A sample paper",
-        "Changed",
+        "src/lib.rs",
+        "/// # References",
+        "/// # Changed",
         "differs from what --write gives",
     );
+}
+
+#[test]
+fn made_files_are_written_and_not_compared() {
+    let root = sample("made");
+    fs::write(root.join("docs/pages/bibliography.md"), "old\n").unwrap();
+    fs::remove_file(root.join("docs/bibliography/works.bib")).unwrap();
+    let (ok, out) = run(&root, "--check");
+    let page = fs::read_to_string(root.join("docs/pages/bibliography.md")).unwrap();
+    let bib = root.join("docs/bibliography/works.bib").is_file();
+    let readme = fs::read_to_string(root.join("README.md")).unwrap();
+    let _ = fs::remove_dir_all(&root);
+    assert!(ok && bib && page.contains("# Bibliography"), "{out}");
+    assert!(!readme.contains("Sources:"), "{readme}");
 }
 
 #[test]
