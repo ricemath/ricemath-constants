@@ -5,6 +5,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -88,6 +90,9 @@ fn page_has_all_sections() {
 
 #[test]
 fn example_output_is_real() {
+    if !tool_present::tool_present("gnatmake", "--version") {
+        return;
+    }
     let page = read("ada/README.md");
     let got = run_example(&block(&page, "ada", 0), "real");
     assert_eq!(got, block(&page, "text", 0));
@@ -137,6 +142,9 @@ fn page_is_for_users_only() {
 
 #[test]
 fn error_reading_matches_the_library() {
+    if !tool_present::tool_present("gnatmake", "--version") {
+        return;
+    }
     let page = read("ada/README.md");
     let shown = block(&page, "text", 1);
     assert_eq!(shown.trim(), "<kind> <argument name>: <reason>");

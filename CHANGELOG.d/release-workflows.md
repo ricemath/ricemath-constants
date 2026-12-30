@@ -1,0 +1,1 @@
+- The tests that need gnatmake print SKIP when it is missing (tests/tool_present); with RICEMATH_REPO_TESTS=1 (set by the gate) they fail. A test of the workflows checks LIB_ names and the tools that each job installs.

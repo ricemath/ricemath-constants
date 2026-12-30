@@ -15,6 +15,7 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   unset SKYBUILD_REVIEW_BASE
 fi
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
