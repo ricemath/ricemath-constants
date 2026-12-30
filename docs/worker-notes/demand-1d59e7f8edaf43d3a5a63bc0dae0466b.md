@@ -2,3 +2,4 @@
 - Edits made: Cargo.toml publish=false, test flipped, doc sentence, CHANGELOG line. Running gate.
 - 2026-12-30T04:12:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, docs/release-0.1.0.md, docs/worker-notes/demand-1d59e7f8edaf43d3a5a63bc0dae0466b.md, tests/release_versions.rs.
 - 2026-12-30T04:13:26Z launcher: no commit for 60 s; 155 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, docs/release-0.1.0.md, docs/worker-notes/demand-1d59e7f8edaf43d3a5a63bc0dae0466b.md, tests/release_versions.rs.
+- 2026-12-30T04:14:32Z launcher: no commit for 60 s; 221 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, docs/release-0.1.0.md, docs/worker-notes/demand-1d59e7f8edaf43d3a5a63bc0dae0466b.md, tests/release_versions.rs.
