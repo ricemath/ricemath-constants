@@ -215,14 +215,14 @@ fn pyproject_names_the_repository_and_keeps_the_version() {
 
 fn arm64_gate(flag: Option<&str>) -> std::process::Output {
     let gate = root_file("tools/gate.sh");
-    let start = gate.find("echo \"== ARM64:").expect("ARM64 title");
+    let start = gate.find("step \"ARM64:").expect("ARM64 title");
     let rest = gate.get(start..).expect("ARM64 block");
-    let end = rest.find("echo \"== C library:").expect("next gate step");
+    let end = rest.find("step \"C library:").expect("next gate step");
     let block = rest.get(..end).expect("ARM64 block end");
     let last = gate.lines().last().expect("gate final line");
     // Stub expensive tools while executing the actual ARM64 shell block.
     let script = format!(
-        "set -eu\ncommand() {{ test \"${{RICEMATH_ARM64:-}}\" = 1; }}\n\
+        "set -eu\nstep() {{ printf '\\n== %s\\n' \"$1\"; }}\ncommand() {{ test \"${{RICEMATH_ARM64:-}}\" = 1; }}\n\
          rustup() {{ echo aarch64-unknown-linux-gnu; }}\n\
          nice() {{ printf '%s\\n' \"$*\"; }}\n\
          {block}\necho later-gate-steps\n{last}\n"
