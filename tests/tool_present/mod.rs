@@ -1,6 +1,6 @@
 //! Shared by the tests that need a program outside the repository.
 //! When the program does not start, the test prints `SKIP: NAME is not installed` and ends.
-//! With RICEMATH_REPO_TESTS=1 (set by tools/gate.sh) a missing program is an error.
+//! With `RICEMATH_REPO_TESTS=1` (set by tools/gate.sh) a missing program is an error.
 
 use std::process::{Command, Stdio};
 
