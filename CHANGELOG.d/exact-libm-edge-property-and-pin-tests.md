@@ -1,0 +1,1 @@
+- New tests pin the plain calls (tests/plain_api.rs), try edge inputs (tests/edge_inputs.rs), check laws (tests/properties.rs) and check that each plain function is in each list (tests/api_names.rs). The libm version is exact: `=0.2.16`. No fault was found in src/; no result changed.

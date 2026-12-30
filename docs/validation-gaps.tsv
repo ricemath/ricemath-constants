@@ -1,0 +1,15 @@
+# function	reason
+uncertainty	reads one table field: exact, compared bit for bit in tests/plain_api.rs
+unit	gives a text
+is_exact	gives a flag from the table: compared in tests/properties.rs
+name	gives a text
+key	gives a text
+measured	reads table fields: value and uncertainty compared in tests/properties.rs
+relative_uncertainty	one division of two table fields: law in tests/properties.rs
+find	gives a constant from a text: round trip in tests/properties.rs
+from_key	gives a constant from a text: round trip in tests/properties.rs
+search	fills a list of constants: no numeric result
+list	gives the constants: no numeric result
+codata_year	gives a whole number: compared in tests/properties.rs
+years	gives a list of whole numbers: order checked in tests/properties.rs
+is_exact_in	gives a flag from the table: compared in tests/properties.rs

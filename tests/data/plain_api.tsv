@@ -1,0 +1,70 @@
+value(Constant::Planck)	6.62607015e-34
+value(Constant::ElectronMass)	9.1093837139e-31
+uncertainty(Constant::ElectronMass)	2.8e-40
+relative_uncertainty(Constant::ElectronMass)	3.0737534919376406e-10
+relative_uncertainty(Constant::Planck)	0.0
+unit(Constant::ElectronMass)	"kg"
+is_exact(Constant::Planck)	true
+is_exact(Constant::NewtonianGravitation)	false
+measured(Constant::ProtonMass)	Measured { value: 1.67262192595e-27, std_dev: 5.2e-37 }
+name(Constant::ProtonMass)	"proton mass"
+key(Constant::ProtonMass)	"proton_mass"
+find("m_e")	Ok(ElectronMass)
+find("nothing")	Err(NotFound { text: "nothing" })
+from_key("planck")	Ok(Planck)
+from_key("Planck")	Err(NotFound { text: "Planck" })
+with(&[Constant::Planck; 4], |out| search("neutron", out))	(4, [ElectronNeutronMassRatio, ElectronNeutronMagneticMomentRatio, MuonNeutronMassRatio, TauNeutronMassRatio])
+with(&[Constant::Planck; 0], |out| search("neutron", out))	(0, [])
+list().count()	226
+codata_year()	2022
+years()	[2010, 2014, 2022]
+value_in(Constant::ElectronMass, 2010)	Ok(9.10938291e-31)
+value_in(Constant::ElectronMass, 2014)	Ok(9.10938356e-31)
+value_in(Constant::ElectronMass, 2022)	Ok(9.1093837139e-31)
+value_in(Constant::ElectronMass, 2018)	Err(OutOfRange { input: "year", rule: "the library has no adjustment of this year, see `years()`" })
+measured_in(Constant::ElectronMass, 2014)	Ok(Measured { value: 9.10938356e-31, std_dev: 1.1e-38 })
+is_exact_in(Constant::Planck, 2014)	Ok(false)
+is_exact_in(Constant::Planck, 2022)	Ok(true)
+change_in_sigma(Constant::ElectronMass, 2010, 2014)	Ok(1.6249999995465505)
+change_in_sigma(Constant::ProtonMass, 2014, 2022)	Ok(1.3309523717728224)
+change_in_sigma(Constant::Planck, 2022, 2014)	Err(OutOfRange { input: "from_year", rule: "the constant is exact in that year, so it has no uncertainty to divide by" })
+speed_of_light()	299792458.0
+speed_of_light_u()	Measured { value: 299792458.0, std_dev: 0.0 }
+planck()	6.62607015e-34
+planck_u()	Measured { value: 6.62607015e-34, std_dev: 0.0 }
+reduced_planck()	1.0545718176461565e-34
+reduced_planck_u()	Measured { value: 1.0545718176461565e-34, std_dev: 0.0 }
+elementary_charge()	1.602176634e-19
+elementary_charge_u()	Measured { value: 1.602176634e-19, std_dev: 0.0 }
+boltzmann()	1.380649e-23
+boltzmann_u()	Measured { value: 1.380649e-23, std_dev: 0.0 }
+avogadro()	6.02214076e23
+avogadro_u()	Measured { value: 6.02214076e23, std_dev: 0.0 }
+gas_constant()	8.31446261815324
+gas_constant_u()	Measured { value: 8.31446261815324, std_dev: 0.0 }
+gravitation()	6.6743e-11
+gravitation_u()	Measured { value: 6.6743e-11, std_dev: 1.5e-15 }
+electron_mass()	9.1093837139e-31
+electron_mass_u()	Measured { value: 9.1093837139e-31, std_dev: 2.8e-40 }
+proton_mass()	1.67262192595e-27
+proton_mass_u()	Measured { value: 1.67262192595e-27, std_dev: 5.2e-37 }
+neutron_mass()	1.67492750056e-27
+neutron_mass_u()	Measured { value: 1.67492750056e-27, std_dev: 8.5e-37 }
+atomic_mass_constant()	1.66053906892e-27
+atomic_mass_constant_u()	Measured { value: 1.66053906892e-27, std_dev: 5.2e-37 }
+fine_structure()	0.0072973525643
+fine_structure_u()	Measured { value: 0.0072973525643, std_dev: 1.1e-12 }
+vacuum_permittivity()	8.8541878188e-12
+vacuum_permittivity_u()	Measured { value: 8.8541878188e-12, std_dev: 1.4e-21 }
+vacuum_permeability()	1.25663706127e-6
+vacuum_permeability_u()	Measured { value: 1.25663706127e-6, std_dev: 2e-16 }
+stefan_boltzmann()	5.6703744191844294e-8
+stefan_boltzmann_u()	Measured { value: 5.6703744191844294e-8, std_dev: 0.0 }
+rydberg()	10973731.568157
+rydberg_u()	Measured { value: 10973731.568157, std_dev: 1.2e-5 }
+bohr_radius()	5.29177210544e-11
+bohr_radius_u()	Measured { value: 5.29177210544e-11, std_dev: 8.2e-21 }
+bohr_magneton()	9.2740100657e-24
+bohr_magneton_u()	Measured { value: 9.2740100657e-24, std_dev: 2.9e-33 }
+faraday()	96485.33212331001
+faraday_u()	Measured { value: 96485.33212331001, std_dev: 0.0 }
