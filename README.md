@@ -52,9 +52,7 @@ See docs/guide/numbers-with-an-uncertainty.md for the value with its standard de
 
 Each function has its unit, its range, its errors and its sources on [the page of the functions](docs/pages/functions.md). The other languages are in the line at the top of this page.
 
-<!-- bibliography:start -->
-Sources: 58 of 58 public functions name a source and a method that were checked. See [the bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-constants/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Release notes
 
