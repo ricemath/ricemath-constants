@@ -15,8 +15,8 @@ The library has CODATA 2022. It also has the 2014 and 2010 adjustments, to compa
 Get the source folder of this library. In your own module, point to the `go/` folder:
 
 ```
-go mod edit -replace github.com/ricemath/ricemath-constants/go=./path/to/ricemath-constants/go
-go mod edit -require github.com/ricemath/ricemath-constants/go@v0.0.0
+go mod edit -replace ricemath.com/constants=./path/to/ricemath-constants/go
+go mod edit -require ricemath.com/constants@v0.0.0
 ```
 
 Import the package with the name `constants`. It needs Go 1.24 or later.
@@ -30,7 +30,7 @@ import (
 	"errors"
 	"fmt"
 
-	constants "github.com/ricemath/ricemath-constants/go"
+	constants "ricemath.com/constants"
 )
 
 func main() {

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	constants "github.com/ricemath/ricemath-constants/go"
+	constants "ricemath.com/constants"
 )
 
 // Example is the program on README.md; its output is the output shown there.

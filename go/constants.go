@@ -1,9 +1,3 @@
-// Package constants gives the recommended values of the fundamental physical constants (CODATA),
-// each with its standard uncertainty, its unit and a flag that says if it is exact.
-//
-// Every function gives a value and an error. A rejected input gives an *Error that carries its
-// kind (ErrNotFound, ErrAmbiguous or ErrOutOfRange, found with errors.Is) and the name of the
-// argument (found with errors.As).
 package constants
 
 import (
