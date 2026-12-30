@@ -3,3 +3,4 @@
 - tests/workflows.rs updated (publish job, version step, pyproject). Next: run cargo test --test workflows.
 - workflows tests 12/12 pass. Running gate, then commit.
 - Committed ada8e40. Running tools/gate.sh now.
+- 2026-12-30T02:12:00Z launcher: no commit for 60 s; 190 s elapsed. Files changed so far: .github/workflows/wheels.yml, CHANGELOG.md, docs/worker-notes/demand-b0a4caf5b9954bc7a0c110c1b066a9e3.md, python/pyproject.toml, tests/workflows.rs.
