@@ -150,6 +150,7 @@ fn changelog_has_one_release_section_and_no_unreleased() {
 }
 
 #[test]
-fn crate_is_publishable() {
-    assert!(!read("Cargo.toml").contains("publish = false"));
+fn crate_is_guarded_on_the_development_branch() {
+    // The release copy on main removes this line; the development branch keeps it.
+    assert!(read("Cargo.toml").contains("publish = false"));
 }

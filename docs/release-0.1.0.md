@@ -6,6 +6,8 @@ A person publishes the first release, one registry after the other. This page gi
 
 The crate `ricemath-constants` depends on `ricemath-core` 0.1.3 (alias `num_core`). Today the repository takes it from `vendor/generated/num-core/` with `[patch.crates-io]`, and crates.io has only 0.1.0 to 0.1.2 of `ricemath-core`. So `cargo package --offline --locked -p ricemath-constants` and `cargo publish` fail ("failed to select a version for the requirement `ricemath-core = "^0.1.3"`"). Publish `ricemath-core` 0.1.3 first, then drop the patch. The registries that use the C library (C archives, PyPI) do not wait for this.
 
+The line `publish = false` in the root `Cargo.toml` guards the development branch; the release copy on `main` removes this line, and nothing else removes it.
+
 ## Order
 
 | Step | Registry | Tag | Command |
