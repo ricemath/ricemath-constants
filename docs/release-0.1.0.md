@@ -35,7 +35,7 @@ The tags `py-v0.1.0` and `go/v0.1.0` start `gate`; `py-v0.1.0` also starts `whee
 - C archives: download the archive of the release, unpack it, compile the example against the header and run it.
 - PyPI: in a new virtual environment, `pip install pyrmathconstants==0.1.0` and `python -c "import pyrmathconstants"`.
 - npm: in a new folder, `npm install @ricemath/constants@0.1.0` and import it in Node.
-- Go: in a new module, `go get github.com/ricemath/ricemath-constants/go@v0.1.0` and run a program.
+- Go: in a new module, `go get ricemath.com/constants@v0.1.0` and run a program.
 
 ## When one registry fails
 

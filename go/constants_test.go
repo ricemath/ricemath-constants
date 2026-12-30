@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	c "github.com/ricemath/ricemath-constants/go"
-	"github.com/ricemath/ricemath-constants/go/internal/fixture"
+	c "ricemath.com/constants"
+	"ricemath.com/constants/internal/fixture"
 )
 
 const data = "../tests/data/"
@@ -51,7 +51,7 @@ func TestModuleHeader(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(b)
-	if !strings.Contains(text, "module github.com/ricemath/ricemath-constants/go\n") || !strings.Contains(text, "\ngo 1.24\n") {
+	if !strings.Contains(text, "module ricemath.com/constants\n") || !strings.Contains(text, "\ngo 1.24\n") {
 		t.Errorf("go.mod header is wrong:\n%s", text)
 	}
 }
@@ -66,7 +66,7 @@ func TestStdlibOnly(t *testing.T) {
 		}
 		for _, imp := range af.Imports {
 			p, _ := strconv.Unquote(imp.Path.Value)
-			own := strings.HasPrefix(p, "github.com/ricemath/ricemath-constants/go")
+			own := strings.HasPrefix(p, "ricemath.com/constants")
 			if p == "C" || (!own && strings.Contains(strings.Split(p, "/")[0], ".")) {
 				t.Errorf("%s imports %s", f, p)
 			}

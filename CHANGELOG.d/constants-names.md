@@ -1,0 +1,1 @@
+- The Go module is `ricemath.com/constants`; the Ada package lists Kevin J. Rice as author and maintainer with the contact address.

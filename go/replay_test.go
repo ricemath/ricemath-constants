@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	c "github.com/ricemath/ricemath-constants/go"
-	"github.com/ricemath/ricemath-constants/go/internal/fixture"
+	c "ricemath.com/constants"
+	"ricemath.com/constants/internal/fixture"
 )
 
 func TestRelationsMatchOracle(t *testing.T) {
