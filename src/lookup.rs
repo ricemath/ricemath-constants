@@ -1,8 +1,4 @@
 //! Search by key, symbol or name, and the list of all constants.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "the loop writes into the caller buffer below its checked length"
-)]
 
 use crate::table_2022::Constant;
 use crate::{key, name};
@@ -188,7 +184,8 @@ pub fn search(text: &str, out: &mut [Constant]) -> usize {
             break;
         }
         if contains(key(c), text) || contains(name(c), text) || has_alias(c, text) {
-            out[n] = c;
+            let Some(slot) = out.get_mut(n) else { break };
+            *slot = c;
             n += 1;
         }
     }

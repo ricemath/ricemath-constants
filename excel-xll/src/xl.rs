@@ -5,22 +5,12 @@
 //! here is `unsafe`; each block has a `// SAFETY:` comment. No panic leaves an export.
 #![expect(
     clippy::not_unsafe_ptr_arg_deref,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::std_instead_of_core,
-    missing_debug_implementations,
-    missing_docs,
-    reason = "Excel fixes the names and the pointer calls; catch_unwind is only in std"
-)]
-#![cfg_attr(
-    windows,
-    expect(
-        clippy::borrow_as_ptr,
-        reason = "the Excel callback takes raw pointers to its arguments"
-    )
+    reason = "Excel requires safe C exports that dereference the host-owned XLOPER12 pointers"
 )]
 
 use crate::core::{Arg, ErrorKind, FUNCTIONS, Failure, Out, Spec};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 
 /// Type code: number.
 pub const XLTYPE_NUM: u32 = 0x0001;
@@ -63,9 +53,15 @@ pub union XlValue {
     pub reserve: [u64; 2],
 }
 
+impl core::fmt::Debug for XlValue {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("XlValue").finish_non_exhaustive()
+    }
+}
+
 /// The XLOPER12 structure of the add-in interface.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Xloper12 {
     /// The value.
     pub val: XlValue,
@@ -92,25 +88,29 @@ pub fn read_arg(p: *const Xloper12) -> Arg {
     }
     // SAFETY: Excel (or the test) passes a pointer to a valid XLOPER12 for each argument.
     let x = unsafe { &*p };
-    // SAFETY: each union field is read only after the type code names it.
-    unsafe {
-        match x.xltype & 0x0FFF {
-            XLTYPE_NUM => Arg::Num(x.val.num),
-            XLTYPE_INT => Arg::Num(f64::from(x.val.w)),
-            XLTYPE_BOOL => Arg::Bool(x.val.w != 0),
-            XLTYPE_MISSING | XLTYPE_NIL => Arg::Missing,
-            XLTYPE_STR => {
-                let s = x.val.str_;
-                if s.is_null() {
-                    return Arg::Other;
-                }
-                // The first unit is the length; the units follow it.
-                let n = usize::from(*s);
-                let units = core::slice::from_raw_parts(s.add(1), n);
-                String::from_utf16(units).map_or(Arg::Other, Arg::Text)
+    match x.xltype & 0x0FFF {
+        // SAFETY: the numeric type tag identifies the initialized union field.
+        XLTYPE_NUM => Arg::Num(unsafe { x.val.num }),
+        // SAFETY: the integer type tag identifies the initialized union field.
+        XLTYPE_INT => Arg::Num(f64::from(unsafe { x.val.w })),
+        // SAFETY: the logical type tag identifies the initialized union field.
+        XLTYPE_BOOL => Arg::Bool(unsafe { x.val.w } != 0),
+        XLTYPE_MISSING | XLTYPE_NIL => Arg::Missing,
+        XLTYPE_STR => {
+            // SAFETY: the text type tag identifies the initialized union field.
+            let s = unsafe { x.val.str_ };
+            if s.is_null() {
+                return Arg::Other;
             }
-            _ => Arg::Other,
+            // SAFETY: Excel text starts with its initialized UTF-16 length.
+            let n = usize::from(unsafe { *s });
+            // SAFETY: Excel stores the text units immediately after the length.
+            let start = unsafe { s.add(1) };
+            // SAFETY: Excel owns the following n initialized UTF-16 units for this call.
+            let units = unsafe { core::slice::from_raw_parts(start, n) };
+            String::from_utf16(units).map_or(Arg::Other, Arg::Text)
         }
+        _ => Arg::Other,
     }
 }
 
@@ -166,7 +166,7 @@ fn invoke(symbol: &str, args: &[*const Xloper12]) -> *mut Xloper12 {
 }
 
 /// An exported worksheet function, by number of arguments.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub enum Export {
     /// No argument.
     A0(extern "system" fn() -> *mut Xloper12),
@@ -180,24 +180,28 @@ pub enum Export {
 
 macro_rules! export_fn {
     ($s:ident, 0) => {
+        #[doc = concat!("Excel worksheet export `", stringify!($s), "`.")]
         #[unsafe(no_mangle)]
         pub extern "system" fn $s() -> *mut Xloper12 {
             invoke(stringify!($s), &[])
         }
     };
     ($s:ident, 1) => {
+        #[doc = concat!("Excel worksheet export `", stringify!($s), "`.")]
         #[unsafe(no_mangle)]
         pub extern "system" fn $s(a: *const Xloper12) -> *mut Xloper12 {
             invoke(stringify!($s), &[a])
         }
     };
     ($s:ident, 2) => {
+        #[doc = concat!("Excel worksheet export `", stringify!($s), "`.")]
         #[unsafe(no_mangle)]
         pub extern "system" fn $s(a: *const Xloper12, b: *const Xloper12) -> *mut Xloper12 {
             invoke(stringify!($s), &[a, b])
         }
     };
     ($s:ident, 3) => {
+        #[doc = concat!("Excel worksheet export `", stringify!($s), "`.")]
         #[unsafe(no_mangle)]
         pub extern "system" fn $s(
             a: *const Xloper12,
@@ -253,13 +257,13 @@ pub extern "system" fn xlAutoFree12(p: *mut Xloper12) {
     // SAFETY: `p` came from `reply`, which made it with `Box::into_raw`; Excel gives it back once.
     let x = unsafe { Box::from_raw(p) };
     if x.xltype & 0x0FFF == XLTYPE_STR {
-        // SAFETY: the type code says text; `text_units` made the units with the length in the first one.
-        unsafe {
-            let s = x.val.str_;
-            if !s.is_null() {
-                let n = usize::from(*s) + 1;
-                drop(Box::from_raw(core::ptr::slice_from_raw_parts_mut(s, n)));
-            }
+        // SAFETY: the type tag identifies the initialized text pointer field.
+        let s = unsafe { x.val.str_ };
+        if !s.is_null() {
+            // SAFETY: text_units stored the length in the first initialized unit.
+            let n = usize::from(unsafe { *s }) + 1;
+            // SAFETY: text_units allocated exactly n units and Excel returns them once.
+            drop(unsafe { Box::from_raw(core::ptr::slice_from_raw_parts_mut(s, n)) });
         }
     }
 }
@@ -289,6 +293,7 @@ pub extern "system" fn xlAutoClose() -> i32 {
 pub const CATEGORY: &str = "RM Constants";
 
 /// The text arguments of the registration call of one function (the others are fixed).
+#[derive(Debug)]
 pub struct RegisterCall {
     /// The exported symbol.
     pub procedure: String,
@@ -378,7 +383,7 @@ mod host {
         let Some(call) = callback() else { return 0 };
         let mut dll = Xloper12::empty(0);
         // SAFETY: `call` is the Excel call-back; the result structure is ours.
-        if unsafe { call(XL_GET_NAME, 0, core::ptr::null_mut(), &mut dll) } != 0 {
+        if unsafe { call(XL_GET_NAME, 0, core::ptr::null_mut(), &raw mut dll) } != 0 {
             return 0;
         }
         for spec in FUNCTIONS {
@@ -401,21 +406,35 @@ mod host {
             for h in &r.arg_help {
                 items.push(text(&mut buffers, h));
             }
-            let mut ptrs: Vec<*mut Xloper12> = vec![&mut dll];
+            let mut ptrs: Vec<*mut Xloper12> = vec![&raw mut dll];
             ptrs.extend(items.iter_mut().map(core::ptr::from_mut));
             let mut res = Xloper12::empty(0);
             let n = i32::try_from(ptrs.len()).unwrap_or(0);
             // SAFETY: the pointers refer to structures and buffers that live until the end of this loop pass.
-            unsafe { call(XLF_REGISTER, n, ptrs.as_mut_ptr(), &mut res) };
+            unsafe { call(XLF_REGISTER, n, ptrs.as_mut_ptr(), &raw mut res) };
             if res.xltype & XLBIT_XL_FREE != 0 {
-                let mut p: *mut Xloper12 = &mut res;
+                let mut p: *mut Xloper12 = &raw mut res;
                 // SAFETY: the result belongs to Excel, which releases it with `xlFree`.
-                unsafe { call(XL_FREE, 1, &mut p, &mut Xloper12::empty(0)) };
+                unsafe {
+                    call(
+                        XL_FREE,
+                        1,
+                        &raw mut p,
+                        core::ptr::from_mut(&mut Xloper12::empty(0)),
+                    )
+                };
             }
         }
-        let mut p: *mut Xloper12 = &mut dll;
+        let mut p: *mut Xloper12 = &raw mut dll;
         // SAFETY: the name text belongs to Excel, which releases it with `xlFree`.
-        unsafe { call(XL_FREE, 1, &mut p, &mut Xloper12::empty(0)) };
+        unsafe {
+            call(
+                XL_FREE,
+                1,
+                &raw mut p,
+                core::ptr::from_mut(&mut Xloper12::empty(0)),
+            )
+        };
         1
     }
 }
