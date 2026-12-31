@@ -2,3 +2,4 @@ Resolve the retained npm packaging review and merge conflicts while preserving b
 Read the project rules, package generators, workflow tests, and uncertainty specifications before edits.
 Check the installed npm archive, workflow safety, and relevant generated files with focused tests.
 Leave full gate execution to the merge tests; do not publish or write git metadata.
+Resolved both conflict blocks by keeping npm and Perl/workflow additions; the build script is present, so added a regression test for its workflow and gate callers.

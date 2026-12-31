@@ -27,12 +27,10 @@ vb/**/obj/
 /docs/pages/bibliography.md
 # Fetched source documents: kept on disk for the extract tools, never in git or in the package.
 /docs/sources/*.pdf
-<<<<<<< HEAD
 
 # npm build output; the Wasm module is shipped in the archive only.
 /wasm/js/constants.wasm
 /wasm/js/*.tgz
-=======
 # Perl distribution build products.
 /perl/Makefile
 /perl/Makefile.old
@@ -42,4 +40,3 @@ vb/**/obj/
 /perl/pm_to_blib
 /perl/Math-RiceMath-Constants-*/
 /perl/Math-RiceMath-Constants-*.tar.gz
->>>>>>> e383ae03d7cf359dc769c5506f7bea95f19eb9de
