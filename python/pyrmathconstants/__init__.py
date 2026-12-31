@@ -18,7 +18,8 @@ import ctypes
 import os
 import sys
 from pathlib import Path
-from typing import Any, NamedTuple
+import typing
+from typing import Any
 
 __version__ = "0.1.0"
 
@@ -79,7 +80,7 @@ def _error(kind: str, name: str, reason: str) -> ConstantsError:
     return ConstantsError(kind, name, reason)
 
 
-class Measured(NamedTuple):
+class Measured(typing.NamedTuple):
     """A value with its standard uncertainty, in the unit of the constant."""
 
     value: float
