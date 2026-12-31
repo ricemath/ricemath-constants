@@ -15,7 +15,7 @@ fn target_dirs() -> Vec<PathBuf> {
     let base = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("target"));
-    let triple = format!("{}-{}-{}", std::env::consts::ARCH, std::env::consts::OS, std::env::consts::FAMILY);
+    let triple = env!("TARGET");
     let mut dirs = Vec::new();
     for target in [base.clone(), root.join("target")] {
         for profile in ["debug", "release"] {
