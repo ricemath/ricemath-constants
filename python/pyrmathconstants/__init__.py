@@ -923,22 +923,27 @@ __all__ = [
 ]
 
 
+def _batch_output(out: Any) -> memoryview:
+    """Validate and flatten the caller's writable native double buffer."""
+    view: Any = memoryview(out)
+    if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d"):
+        raise _error("invalid_input", "out", "must be a writable contiguous native double buffer")
+    return view.cast("B").cast("d")
+
+
 # Batch inputs are constant references and integer years; out is a writable double buffer.
 def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
     """One C call; all failed rows become NaN, and the raised error has an index."""
     constants = builtins.list(c)
     n = len(constants)
-    view: Any = memoryview(out)
-    if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d"):
-        raise _error("invalid_input", "out", "must be a writable contiguous native double buffer")
-    view = view.cast("B").cast("d")
+    view = _batch_output(out)
     columns = [(name, builtins.list(values)) for name, values in year_columns]
-    for name, values in [("out", view), *columns]:
+    for name, values in (("out", view), *columns):
         if len(values) != n:
             raise _error("length", name, "all slice lengths must equal c length")
     conversion = None
     arrays = []
-    for name, values, ctype in [("c", constants, _u32), *[(name, values, _u16) for name, values in columns]]:
+    for name, values, ctype in (("c", constants, _u32), *((name, values, _u16) for name, values in columns)):
         converted = []
         for i, v in enumerate(values):
             try:
