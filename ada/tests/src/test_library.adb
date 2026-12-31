@@ -11,6 +11,8 @@ use all type Ricemath_Constants_Table.Constant_Id;
 
 procedure Test_Library is
 
+   Test_Failure : exception;
+
    Checks : Natural := 0;
 
    procedure Check (Ok : Boolean; Text : String) is
@@ -18,7 +20,7 @@ procedure Test_Library is
       Checks := Checks + 1;
       if not Ok then
          Ada.Text_IO.Put_Line ("FAILED: " & Text);
-         raise Program_Error with Text;
+         raise Test_Failure with Text;
       end if;
    end Check;
 
@@ -67,7 +69,7 @@ procedure Test_Library is
 
 begin
    Check (All_Ids'Length = Ricemath_Constants_Table.Count, "list has every constant");
-   Check (Codata_Year = 2022 and Years = [2010, 2014, 2022], "years");
+   Check (Codata_Year = 2022 and then Years = [2010, 2014, 2022], "years");
    Check (Find ("c") = C_Speed_Of_Light, "symbol c");
    Check (Find ("PLANCK") = C_Planck, "key without case");
    Check (From_Key ("planck") = C_Planck, "exact key");

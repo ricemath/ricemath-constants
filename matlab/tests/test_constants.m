@@ -7,22 +7,6 @@ root = getenv('RICEMATH_ROOT');
 rc = 'ricemath.constants';
 checks = 0;
 
-function bits = hexof(x)
-  bits = num2hex(x);
-end
-
-function id = error_id(f)
-  id = '';
-  try
-    f();
-  catch err
-    id = err.identifier;
-    if isempty(strfind(err.message, ':'))
-      error('test: message of %s has no argument name', id);
-    end
-  end
-end
-
 % --- coverage: each C function has an .m file or is named on the README page
 header = fileread(fullfile(root, 'capi/include/ricemath_constants.h'));
 c_names = regexp(header, 'int32_t rm_constants_(\w+)\(', 'tokens');
@@ -33,7 +17,7 @@ for i = 1:numel(c_names)
   if exist(fullfile(root, 'matlab/+ricemath/+constants', [n '.m']), 'file') ~= 2
     assert(~isempty(strfind(readme, ['`' n '`'])), ['no .m file and no reason on the page: ' n]);
   end
-  checks++;
+  checks = checks + 1;
 end
 
 % --- every .m file has the help text parts
@@ -44,7 +28,7 @@ for i = 1:numel(files)
   for part = {'Inputs:', 'Outputs:', 'Errors:', 'Example:'}
     assert(~isempty(strfind(text, part{1})), [files(i).name ' lacks ' part{1}]);
   end
-  checks++;
+  checks = checks + 1;
 end
 
 % --- replay of the Rust results, bit for bit
@@ -94,7 +78,7 @@ for li = 1:numel(lines)
     case 'years'
       assert(isequal(ricemath.constants.years(), str2num(strrep(strrep(r{2}, '[', ''), ']', ''))));  %#ok<ST2NM>
   end
-  checks++;
+  checks = checks + 1;
 end
 assert(checks > 1000, 'too few replay rows');
 

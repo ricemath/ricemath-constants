@@ -282,7 +282,7 @@ MAT_DIR=$(mktemp -d)
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$MAT_DIR/rust_results.tsv"
 octave --no-gui --norc --eval "addpath('$PWD/matlab'); build('$PWD/$CAPI_LIB', '$MAT_DIR')" >/dev/null
 RICEMATH_ROOT="$PWD" RUST_RESULTS="$MAT_DIR/rust_results.tsv" \
-    octave --no-gui --norc --eval "addpath('$MAT_DIR'); addpath('$PWD/matlab'); run('$PWD/matlab/tests/test_constants.m')"
+    octave --no-gui --norc --eval "addpath('$MAT_DIR'); addpath('$PWD/matlab'); addpath('$PWD/matlab/tests'); run('$PWD/matlab/tests/test_constants.m')"
 rm -rf "$MAT_DIR"
 step "COBOL: binding GnuCOBOL 3 or later, fixtures replayed through the C library"
 command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }

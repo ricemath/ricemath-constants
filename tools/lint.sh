@@ -94,6 +94,10 @@ lint_cobol() {
 }
 
 lint_perl() {
+    if [ -d "$HOME/perl5/lib/perl5" ]; then # the Perl modules that the user installed
+        PERL5LIB="$HOME/perl5/lib/perl5:$(ls -d "$HOME"/perl5/lib/perl5/*-linux*/ 2>/dev/null | tr '\n' ':')${PERL5LIB:-}"
+        export PERL5LIB
+    fi
     perlcritic --quiet --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL || return 1
     # shellcheck disable=SC2046
     podchecker $(files perl 'lib/*.pm')
@@ -109,7 +113,13 @@ lint_excel() {
     if [ -f excel/.eslintrc.json ]; then
         ESLINT_USE_FLAT_CONFIG=false node "$JS/eslint/bin/eslint.js" --no-eslintrc -c excel/.eslintrc.json 'excel/tests/*.mjs'
     elif [ -f excel/eslint.config.mjs ]; then
+        # The JS tools folder is linked for this run only; excel/node_modules is never committed.
+        rm -f excel/node_modules
+        ln -s "$JS" excel/node_modules
         (cd excel && node "$JS/eslint/bin/eslint.js" .)
+        status=$?
+        rm -f excel/node_modules
+        return $status
     fi
 }
 
