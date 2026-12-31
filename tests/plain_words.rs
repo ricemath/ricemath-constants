@@ -22,7 +22,10 @@ fn named_functions_have_short_distinct_plain_texts() {
         assert!(text.starts_with("Tells ") || text.starts_with("Gives "));
         assert!(text.split_whitespace().count() <= 45);
         assert_eq!(text.matches('.').count(), 2);
-        assert!(text.chars().all(|c| c.is_ascii_alphabetic() || " ,.'-".contains(c)));
+        assert!(
+            text.chars()
+                .all(|c| c.is_ascii_alphabetic() || " ,.'-".contains(c))
+        );
         assert!(!texts.contains(&text));
         texts.push(text);
     }
@@ -50,5 +53,8 @@ fn gate_part_runs_the_plain_words_checker() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let part = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh"))
         .expect("the plain words gate part exists");
-    assert!(part.lines().any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(
+        part.lines()
+            .any(|line| line == "python3 -I tools/check_plain_words.py")
+    );
 }
