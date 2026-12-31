@@ -1,0 +1,1 @@
+- The folder docs/assistant/ describes each Python function for assistants (summary, other names, units, a true example) and tools/check_assistant.py checks it in the gate; the file is in the wheel as assistant.json.

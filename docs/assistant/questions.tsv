@@ -1,0 +1,30 @@
+How fast does light travel through empty space?	speed_of_light
+What is the smallest quantum of action in physics?	planck
+How many particles are in one mole of a substance?	avogadro
+What is the weight of an electron?	electron_mass
+What is the weight of a proton?	proton_mass
+What is the weight of a neutron?	neutron_mass
+How strong is gravity between two masses, big G?	gravitation
+Which constant links temperature to the energy of a particle?	boltzmann
+What number goes into the ideal gas law?	gas_constant
+What is the charge of one electron?	elementary_charge
+How large is a hydrogen atom in its ground state?	bohr_radius
+What is the epsilon zero of empty space?	vacuum_permittivity
+What is mu zero, the magnetic constant?	vacuum_permeability
+How much power does a hot black body radiate per area?	stefan_boltzmann
+What is the charge of one mole of electrons?	faraday
+How big is the margin of error of a constant?	uncertainty
+What error as a fraction of the value does a constant have?	relative_uncertainty
+What dimension does a constant have, as an SI symbol?	unit
+Is a constant defined exactly, with no error?	is_exact
+Which edition of CODATA is the main table?	codata_year
+Which older editions of CODATA are available?	years
+How much did a constant change between two editions, in sigma?	change_in_sigma
+What was the value of a constant in an older edition?	value_in
+How do I look up a constant by words?	search
+What is the dalton, the unified atomic mass unit?	atomic_mass_constant
+What is the h bar of Dirac?	reduced_planck
+What is the sommerfeld alpha, near one over 137?	fine_structure
+What is the Bohr magnetic moment of an electron?	bohr_magneton
+What is the Rydberg R infinity of the hydrogen spectrum?	rydberg
+How do I get the plain title of a constant?	name

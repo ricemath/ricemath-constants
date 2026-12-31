@@ -20,7 +20,7 @@ Repository = "https://github.com/ricemath/ricemath-constants"
 packages = ["pyrmathconstants"]
 
 [tool.setuptools.package-data]
-pyrmathconstants = ["py.typed", "*.so", "*.dylib", "*.dll", "_lib/*"]
+pyrmathconstants = ["py.typed", "assistant.json", "*.so", "*.dylib", "*.dll", "_lib/*"]
 
 [tool.mypy]
 strict = true
