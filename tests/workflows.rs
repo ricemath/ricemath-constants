@@ -426,13 +426,51 @@ fn npm_manual_run_is_dry_and_publish_is_tag_only() {
         assert!(line.contains("--dry-run"), "build must never publish");
     }
     assert!(publish.contains("needs: build"));
-    assert!(publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')"));
+    assert!(
+        publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')")
+    );
     assert!(publish.contains("environment: npm"));
     assert_eq!(publish.matches("id-token: write").count(), 1);
-    assert!(publish.contains("npm publish --provenance --access public"));
+    assert!(publish.contains(
+        "if: github.event_name == 'push'\n        run: npm publish --provenance --access public"
+    ));
     assert!(!text.contains("NODE_AUTH_TOKEN") && !text.contains("secrets."));
     assert!(build.contains("RICEMATH_CONSTANTS_RESULTS="));
     assert!(build.contains("node --test wasm/js/test/package.mjs"));
     assert_eq!(text.matches("bash wasm/build-npm.sh").count(), 2);
     assert!(build.contains("npm-v${v}"));
+}
+
+#[test]
+fn npm_tag_step_checks_the_package_version() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(".github").is_dir() {
+        eprintln!("npm tag check skipped: .github is absent from this crate archive");
+        return;
+    }
+    let text = root_file(".github/workflows/npm.yml");
+    let body = text.split_once("        run: |\n").expect("tag script").1;
+    let script: String = body
+        .lines()
+        .take_while(|line| line.starts_with("          "))
+        .map(|line| format!("{}\n", line.trim_start()))
+        .collect();
+    let version = root_file("Cargo.toml")
+        .lines()
+        .find_map(|line| line.strip_prefix("version = \""))
+        .expect("crate version")
+        .trim_end_matches('"')
+        .to_string();
+    for (tag, success) in [
+        (format!("npm-v{version}"), true),
+        (format!("npm-v{version}-mismatch"), false),
+    ] {
+        let output = std::process::Command::new("bash")
+            .args(["-eu", "-c", &script])
+            .current_dir(root)
+            .env("REF_NAME", tag)
+            .output()
+            .expect("tag script runs");
+        assert_eq!(output.status.success(), success, "{:?}", output.stderr);
+    }
 }

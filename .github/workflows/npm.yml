@@ -55,5 +55,6 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@11.5.1
       - run: bash wasm/build-npm.sh
-      - run: npm publish --provenance --access public
+      - if: github.event_name == 'push'
+        run: npm publish --provenance --access public
         working-directory: wasm/js
