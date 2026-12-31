@@ -181,6 +181,9 @@ macro_rules! check {
     };
 }
 
+mod number_forms;
+pub use number_forms::*;
+
 mod named;
 pub use named::*;
 
@@ -551,4 +554,13 @@ pub extern "C" fn rm_constants_change_in_sigma(
         }
         Err(e) => from_error(detail, e),
     }
+}
+
+
+#[expect(clippy::cast_possible_truncation, reason = "the checked result is rounded once to the C float type")]
+fn check_single(value: f64, detail: *mut rm_constants_detail) -> Result<f32, i32> {
+    if !value.is_finite() || value.abs() > f64::from(f32::MAX) {
+        return Err(fail(detail, RM_CONSTANTS_OVERFLOW, "out", "the result does not fit float"));
+    }
+    Ok(value as f32)
 }
