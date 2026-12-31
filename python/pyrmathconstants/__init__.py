@@ -21,6 +21,33 @@ import typing
 from pathlib import Path
 from typing import Any
 
+# Number forms: generated imports begin.
+from pyrmathconstants._number_forms import atomic_mass_constant_f32 as atomic_mass_constant_f32
+from pyrmathconstants._number_forms import avogadro_f32 as avogadro_f32
+from pyrmathconstants._number_forms import bohr_magneton_f32 as bohr_magneton_f32
+from pyrmathconstants._number_forms import bohr_radius_f32 as bohr_radius_f32
+from pyrmathconstants._number_forms import boltzmann_f32 as boltzmann_f32
+from pyrmathconstants._number_forms import change_in_sigma_f32 as change_in_sigma_f32
+from pyrmathconstants._number_forms import electron_mass_f32 as electron_mass_f32
+from pyrmathconstants._number_forms import elementary_charge_f32 as elementary_charge_f32
+from pyrmathconstants._number_forms import faraday_f32 as faraday_f32
+from pyrmathconstants._number_forms import fine_structure_f32 as fine_structure_f32
+from pyrmathconstants._number_forms import gas_constant_f32 as gas_constant_f32
+from pyrmathconstants._number_forms import gravitation_f32 as gravitation_f32
+from pyrmathconstants._number_forms import measured_in_f32 as measured_in_f32
+from pyrmathconstants._number_forms import neutron_mass_f32 as neutron_mass_f32
+from pyrmathconstants._number_forms import planck_f32 as planck_f32
+from pyrmathconstants._number_forms import proton_mass_f32 as proton_mass_f32
+from pyrmathconstants._number_forms import reduced_planck_f32 as reduced_planck_f32
+from pyrmathconstants._number_forms import rydberg_f32 as rydberg_f32
+from pyrmathconstants._number_forms import speed_of_light_f32 as speed_of_light_f32
+from pyrmathconstants._number_forms import stefan_boltzmann_f32 as stefan_boltzmann_f32
+from pyrmathconstants._number_forms import vacuum_permeability_f32 as vacuum_permeability_f32
+from pyrmathconstants._number_forms import vacuum_permittivity_f32 as vacuum_permittivity_f32
+from pyrmathconstants._number_forms import value_in_f32 as value_in_f32
+
+# Number forms: generated imports end.
+
 __version__ = "0.1.0"
 
 __all__ = [
@@ -915,3 +942,5 @@ __all__ = [
     "value_in",
     "years",
 ]
+
+__all__ += [name for name in globals() if name.endswith("_f32")]
