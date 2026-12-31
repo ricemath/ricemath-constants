@@ -138,7 +138,6 @@ jobs:
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
-              set +f
               set -- /tmp/unpacked/"$CRATE_NAME"-*/
               if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked crate folder"; exit 1; fi
               mkdir -p "$1/vendor/generated"

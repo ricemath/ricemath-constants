@@ -12,8 +12,8 @@ const SHORT_NAME: &str = "libricemath_constants_capi.so";
 
 fn target_dirs() -> Vec<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let base = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| root.join("target"), PathBuf::from);
+    let base =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
     let triple = env!("SONAME_TARGET");
     let mut dirs = Vec::new();
     for target in [base.clone(), root.join("target")] {
