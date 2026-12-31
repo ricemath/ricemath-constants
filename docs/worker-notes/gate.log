@@ -509,3 +509,39 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == no_std: the library builds without the standard library
    Compiling libm v0.2.16
    Compiling ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/vendor/generated/num-core)
+   Compiling ricemath-constants v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.54s
+
+== ARM64: the tests of the library under the emulator
+ARM64 tests: not run here, they run in the release gate
+
+== C library: smoke test and the example of docs/c-api.md
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+smoke: ok
+
+== WebAssembly: package build, JavaScript types, fixtures under Node
+   Compiling libm v0.2.16
+   Compiling ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/vendor/generated/num-core)
+   Compiling ricemath-constants v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work)
+   Compiling ricemath-constants-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/wasm)
+    Finished `release` profile [optimized] target(s) in 3.91s
+replay ok: 8008 checks, 960 year rows
+
+== Excel: add-in generated files, fixtures under Node
+excel replay ok: 4857 checks
+excel coverage ok: 58 functions
+
+== Python: package ruff, mypy, fixtures, 4 threads
+All checks passed!
+Success: no issues found in 2 source files
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.827s
+
+OK
+
+== Ada: library gprbuild with warnings as errors, tests, fixture replay
+test_library: 29 checks passed
+replay ok: 6716 checks
+
+== Go: package build, tests with the race detector
