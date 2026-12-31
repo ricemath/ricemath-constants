@@ -731,3 +731,48 @@ Building for debugging...
 [25/31] /home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/target/swift/x86_64-pc-linux-gnu/debug/RiceMathConstantsPackageTests.derived/runner.swift
 [26/31] Write sources
 [27/31] Wrapping AST for RiceMathConstantsPackageDiscoveredTests for debugging
+[29/33] Emitting module RiceMathConstantsPackageTests
+[30/33] Compiling RiceMathConstantsPackageTests runner.swift
+[31/34] Wrapping AST for RiceMathConstantsPackageTests for debugging
+[32/34] Write Objects.LinkFileList
+[33/34] Linking RiceMathConstantsPackageTests.xctest
+Build complete! (24.03s)
+Test Suite 'All tests' started at 2026-12-30 22:49:57.503
+Test Suite 'debug.xctest' started at 2026-12-30 22:49:57.562
+Test Suite 'RiceMathConstantsTests' started at 2026-12-30 22:49:57.562
+Test Case 'RiceMathConstantsTests.testCoverage' started at 2026-12-30 22:49:57.562
+Test Case 'RiceMathConstantsTests.testCoverage' passed (0.071 seconds)
+Test Case 'RiceMathConstantsTests.testErrors' started at 2026-12-30 22:49:57.633
+Test Case 'RiceMathConstantsTests.testErrors' passed (0.017 seconds)
+Test Case 'RiceMathConstantsTests.testFixtures' started at 2026-12-30 22:49:57.650
+Test Case 'RiceMathConstantsTests.testFixtures' passed (0.031 seconds)
+Test Case 'RiceMathConstantsTests.testFourThreads' started at 2026-12-30 22:49:57.681
+Test Case 'RiceMathConstantsTests.testFourThreads' passed (0.065 seconds)
+Test Case 'RiceMathConstantsTests.testReplay' started at 2026-12-30 22:49:57.747
+NO-REPLAY-DATA: search: the replay data has no row for it; the direct tests cover it
+NO-REPLAY-DATA: list: the replay data has no row for it; the direct tests cover it
+Test Case 'RiceMathConstantsTests.testReplay' passed (0.08 seconds)
+Test Suite 'RiceMathConstantsTests' passed at 2026-12-30 22:49:57.826
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.264 (0.264) seconds
+Test Suite 'debug.xctest' passed at 2026-12-30 22:49:57.826
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.264 (0.264) seconds
+Test Suite 'All tests' passed at 2026-12-30 22:49:57.827
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.264 (0.264) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.1.3
+↳ Target Platform: x86_64-pc-linux-gnu
+✔ Test run with 0 tests passed after 0.004 seconds.
+[0/1] Planning build
+Building for debugging...
+[0/2] Write swift-version--413BBEA0737331CC.txt
+Build of product 'RiceMathConstantsExample' complete! (1.16s)
+Swift package: ok
+
+== Visual Basic: package tests
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:16.58
