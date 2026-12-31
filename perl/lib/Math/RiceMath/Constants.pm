@@ -21,15 +21,9 @@ my @GENERAL = qw(
 my %KIND = ( 1 => 'invalid_input', 2 => 'length', 3 => 'overflow', 4 => 'null_pointer', 5 => 'internal' );
 my ( $DETAIL_SIZE, $TEXT_START ) = ( 132, 36 );
 
-# The C library is found by the variable RICEMATH_CONSTANTS_LIB, or by its name in the library path.
-sub _library {
-    return $ENV{RICEMATH_CONSTANTS_LIB} if $ENV{RICEMATH_CONSTANTS_LIB};
-    require FFI::CheckLib;
-    my $path = FFI::CheckLib::find_lib( lib => 'ricemath_constants_capi' );
-    Carp::croak('Math::RiceMath::Constants: the C library ricemath_constants_capi is not found; set RICEMATH_CONSTANTS_LIB')
-        unless $path;
-    return $path;
-}
+use Math::RiceMath::Constants::Library ();
+
+sub _library { return Math::RiceMath::Constants::Library::find() }
 
 my $ffi = FFI::Platypus->new( api => 2, lib => [ _library() ] );
 my %function;
