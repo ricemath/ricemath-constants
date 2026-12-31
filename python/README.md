@@ -63,9 +63,9 @@ with denominator zero is already rejected by Python's `fractions.Fraction`.
 
 The lookup and list functions (`find`, `from_key`, `search`, `list`, `codata_year`,
 `years`) and the flag function `is_exact_in` have no f32 form because they return
-text, indexes, years or flags. Other functions keep their existing forms; the shared
-number-form list does not request f32 forms for them. None of these functions takes
-a list, structure or array of real inputs.
+text, indexes, years or flags. The generic getters keep their existing forms. For a single precision result, use
+a named getter or select an adjustment with `value_in_f32` or `measured_in_f32`.
+None of these functions takes a list, structure or array of real inputs.
 
 ## Errors
 

@@ -9,7 +9,7 @@ import pyrmathconstants as _api
 
 
 def speed_of_light_f32() -> float:
-    """The f32 form of :func:`speed_of_light`, returned as float.
+    """The f32 form of :func:`speed_of_light`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -23,7 +23,7 @@ def speed_of_light_f32() -> float:
 
 
 def planck_f32() -> float:
-    """The f32 form of :func:`planck`, returned as float.
+    """The f32 form of :func:`planck`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -37,7 +37,7 @@ def planck_f32() -> float:
 
 
 def reduced_planck_f32() -> float:
-    """The f32 form of :func:`reduced_planck`, returned as float.
+    """The f32 form of :func:`reduced_planck`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -51,7 +51,7 @@ def reduced_planck_f32() -> float:
 
 
 def elementary_charge_f32() -> float:
-    """The f32 form of :func:`elementary_charge`, returned as float.
+    """The f32 form of :func:`elementary_charge`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -65,7 +65,7 @@ def elementary_charge_f32() -> float:
 
 
 def boltzmann_f32() -> float:
-    """The f32 form of :func:`boltzmann`, returned as float.
+    """The f32 form of :func:`boltzmann`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -79,7 +79,7 @@ def boltzmann_f32() -> float:
 
 
 def avogadro_f32() -> float:
-    """The f32 form of :func:`avogadro`, returned as float.
+    """The f32 form of :func:`avogadro`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -93,7 +93,7 @@ def avogadro_f32() -> float:
 
 
 def gas_constant_f32() -> float:
-    """The f32 form of :func:`gas_constant`, returned as float.
+    """The f32 form of :func:`gas_constant`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -107,7 +107,7 @@ def gas_constant_f32() -> float:
 
 
 def gravitation_f32() -> float:
-    """The f32 form of :func:`gravitation`, returned as float.
+    """The f32 form of :func:`gravitation`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -121,7 +121,7 @@ def gravitation_f32() -> float:
 
 
 def electron_mass_f32() -> float:
-    """The f32 form of :func:`electron_mass`, returned as float.
+    """The f32 form of :func:`electron_mass`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -135,7 +135,7 @@ def electron_mass_f32() -> float:
 
 
 def proton_mass_f32() -> float:
-    """The f32 form of :func:`proton_mass`, returned as float.
+    """The f32 form of :func:`proton_mass`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -149,7 +149,7 @@ def proton_mass_f32() -> float:
 
 
 def neutron_mass_f32() -> float:
-    """The f32 form of :func:`neutron_mass`, returned as float.
+    """The f32 form of :func:`neutron_mass`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -163,7 +163,7 @@ def neutron_mass_f32() -> float:
 
 
 def atomic_mass_constant_f32() -> float:
-    """The f32 form of :func:`atomic_mass_constant`, returned as float.
+    """The f32 form of :func:`atomic_mass_constant`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -177,7 +177,7 @@ def atomic_mass_constant_f32() -> float:
 
 
 def fine_structure_f32() -> float:
-    """The f32 form of :func:`fine_structure`, returned as float.
+    """The f32 form of :func:`fine_structure`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -191,7 +191,7 @@ def fine_structure_f32() -> float:
 
 
 def vacuum_permittivity_f32() -> float:
-    """The f32 form of :func:`vacuum_permittivity`, returned as float.
+    """The f32 form of :func:`vacuum_permittivity`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -205,7 +205,7 @@ def vacuum_permittivity_f32() -> float:
 
 
 def vacuum_permeability_f32() -> float:
-    """The f32 form of :func:`vacuum_permeability`, returned as float.
+    """The f32 form of :func:`vacuum_permeability`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -219,7 +219,7 @@ def vacuum_permeability_f32() -> float:
 
 
 def stefan_boltzmann_f32() -> float:
-    """The f32 form of :func:`stefan_boltzmann`, returned as float.
+    """The f32 form of :func:`stefan_boltzmann`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -233,7 +233,7 @@ def stefan_boltzmann_f32() -> float:
 
 
 def rydberg_f32() -> float:
-    """The f32 form of :func:`rydberg`, returned as float.
+    """The f32 form of :func:`rydberg`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -247,7 +247,7 @@ def rydberg_f32() -> float:
 
 
 def bohr_radius_f32() -> float:
-    """The f32 form of :func:`bohr_radius`, returned as float.
+    """The f32 form of :func:`bohr_radius`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -261,7 +261,7 @@ def bohr_radius_f32() -> float:
 
 
 def bohr_magneton_f32() -> float:
-    """The f32 form of :func:`bohr_magneton`, returned as float.
+    """The f32 form of :func:`bohr_magneton`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -275,7 +275,7 @@ def bohr_magneton_f32() -> float:
 
 
 def faraday_f32() -> float:
-    """The f32 form of :func:`faraday`, returned as float.
+    """The f32 form of :func:`faraday`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -289,7 +289,7 @@ def faraday_f32() -> float:
 
 
 def value_in_f32(c: _api.ConstantRef, year: int) -> float:
-    """The f32 form of :func:`value_in`, returned as float.
+    """The f32 form of :func:`value_in`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -305,7 +305,7 @@ def value_in_f32(c: _api.ConstantRef, year: int) -> float:
 
 
 def measured_in_f32(c: _api.ConstantRef, year: int) -> _api.Measured:
-    """The f32 form of :func:`measured_in`, returned as _api.Measured.
+    """The f32 form of :func:`measured_in`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """
@@ -323,7 +323,7 @@ def measured_in_f32(c: _api.ConstantRef, year: int) -> _api.Measured:
 
 
 def change_in_sigma_f32(c: _api.ConstantRef, from_year: int, to_year: int) -> float:
-    """The f32 form of :func:`change_in_sigma`, returned as float.
+    """The f32 form of :func:`change_in_sigma`, rounded once by the C library.
 
     Example: see the Number types section of the package page.
     """

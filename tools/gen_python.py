@@ -48,7 +48,7 @@ def render() -> tuple[str, str]:
         result = "_api.Measured" if pair else "float"
         source += [
             f"\n\ndef {name}_f32({', '.join(params)}) -> {result}:\n",
-            f'    """The f32 form of :func:`{name}`, returned as {result}.\n\n',
+            f'    """The f32 form of :func:`{name}`, rounded once by the C library.\n\n',
             "    Example: see the Number types section of the package page.\n",
             '    """\n',
         ]
@@ -66,7 +66,7 @@ def render() -> tuple[str, str]:
         source += [f"    return {returned}\n"]
     imports = START
     imports += "".join(
-        f"from ._number_forms import {name} as {name}\n" for name in sorted(names)
+        f"from pyrmathconstants._number_forms import {name} as {name}\n" for name in sorted(names)
     )
     imports += "\n" + END
     return "".join(source), imports
