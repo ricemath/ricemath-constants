@@ -571,3 +571,21 @@ fn check_single(value: f64, detail: *mut rm_constants_detail) -> Result<f32, i32
     }
     Ok(value as f32)
 }
+
+#[cfg(test)]
+mod number_form_edges {
+    #[test]
+    fn float_overflow_is_an_error() {
+        let detail = core::ptr::null_mut();
+        for value in [f64::MAX, -f64::MAX, f64::INFINITY, f64::NAN] {
+            assert_eq!(
+                super::check_single(value, detail),
+                Err(super::RM_CONSTANTS_OVERFLOW)
+            );
+        }
+        assert_eq!(
+            super::check_single(f64::from(f32::MAX), detail).map(f32::to_bits),
+            Ok(f32::MAX.to_bits())
+        );
+    }
+}
