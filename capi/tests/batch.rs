@@ -1,7 +1,7 @@
 //! C batch exports preserve scalar bits and isolate invalid identifiers and years.
+use core::ptr::{null, null_mut};
 use ricemath_constants::Constant;
 use ricemath_constants_capi::*;
-use std::ptr::{null, null_mut};
 
 type Batch =
     extern "C" fn(*const u32, usize, *mut f64, usize, *mut usize, *mut rm_constants_detail) -> i32;
@@ -29,20 +29,34 @@ fn scalar_bits_and_invalid_indexes() {
             let mut out = vec![f64::INFINITY; n];
             let mut failed = 0;
             assert_eq!(
-                batch(c.as_ptr(), n, out.as_mut_ptr(), n, &mut failed, null_mut()),
+                batch(
+                    c.as_ptr(),
+                    n,
+                    out.as_mut_ptr(),
+                    n,
+                    &raw mut failed,
+                    null_mut()
+                ),
                 0
             );
             assert_eq!(failed, usize::MAX);
             for (&c, &got) in c.iter().zip(&out) {
                 let mut expected = f64::NAN;
-                assert_eq!(scalar(c, &mut expected, null_mut()), 0);
+                assert_eq!(scalar(c, &raw mut expected, null_mut()), 0);
                 assert_eq!(got.to_bits(), expected.to_bits());
             }
             if n > 0 {
                 let mut c = c;
                 c[n / 2] = u32::MAX;
                 assert_eq!(
-                    batch(c.as_ptr(), n, out.as_mut_ptr(), n, &mut failed, null_mut()),
+                    batch(
+                        c.as_ptr(),
+                        n,
+                        out.as_mut_ptr(),
+                        n,
+                        &raw mut failed,
+                        null_mut()
+                    ),
                     RM_CONSTANTS_INVALID_INPUT
                 );
                 assert_eq!(failed, n / 2);
@@ -51,26 +65,53 @@ fn scalar_bits_and_invalid_indexes() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn lengths_and_pointers() {
+    for batch in [
+        rm_constants_value_batch,
+        rm_constants_uncertainty_batch,
+        rm_constants_relative_uncertainty_batch,
+    ] {
         let mut failed = 42;
         let mut out = [f64::INFINITY];
         let c = [Constant::Planck as u32];
         assert_eq!(
-            batch(c.as_ptr(), 1, out.as_mut_ptr(), 0, &mut failed, null_mut()),
+            batch(
+                c.as_ptr(),
+                1,
+                out.as_mut_ptr(),
+                0,
+                &raw mut failed,
+                null_mut()
+            ),
             RM_CONSTANTS_LENGTH
         );
         assert_eq!(failed, 42);
         assert!(out[0].is_infinite());
         assert_eq!(
-            batch(c.as_ptr(), 1, out.as_mut_ptr(), 2, &mut failed, null_mut()),
+            batch(
+                c.as_ptr(),
+                1,
+                out.as_mut_ptr(),
+                2,
+                &raw mut failed,
+                null_mut()
+            ),
             RM_CONSTANTS_LENGTH
         );
-        assert_eq!(batch(null(), 0, null_mut(), 0, &mut failed, null_mut()), 0);
         assert_eq!(
-            batch(null(), 1, out.as_mut_ptr(), 1, &mut failed, null_mut()),
+            batch(null(), 0, null_mut(), 0, &raw mut failed, null_mut()),
+            0
+        );
+        assert_eq!(
+            batch(null(), 1, out.as_mut_ptr(), 1, &raw mut failed, null_mut()),
             RM_CONSTANTS_NULL_POINTER
         );
         assert_eq!(
-            batch(c.as_ptr(), 1, null_mut(), 1, &mut failed, null_mut()),
+            batch(c.as_ptr(), 1, null_mut(), 1, &raw mut failed, null_mut()),
             RM_CONSTANTS_NULL_POINTER
         );
         assert_eq!(
@@ -95,7 +136,7 @@ fn adjustment_calls_and_first_error_detail() {
                 to.as_ptr(),
                 out.as_mut_ptr(),
                 n,
-                &mut failed,
+                &raw mut failed,
                 null_mut()
             ),
             0
@@ -106,7 +147,7 @@ fn adjustment_calls_and_first_error_detail() {
                 rm_constants_value_in(
                     Constant::FineStructureConstant as u32,
                     ricemath_constants::codata_year(),
-                    &mut expected,
+                    &raw mut expected,
                     null_mut()
                 ),
                 0
@@ -121,7 +162,7 @@ fn adjustment_calls_and_first_error_detail() {
                 to.as_ptr(),
                 out.as_mut_ptr(),
                 n,
-                &mut failed,
+                &raw mut failed,
                 null_mut()
             ),
             0
@@ -136,6 +177,10 @@ fn adjustment_calls_and_first_error_detail() {
             assert_eq!(got.to_bits(), expected.to_bits());
         }
     }
+}
+
+#[test]
+fn first_error_detail_and_adjustment_lengths() {
     let c = [Constant::FineStructureConstant as u32; 3];
     let y = [0, u16::MAX, ricemath_constants::codata_year()];
     let from = [ricemath_constants::years()[0]; 3];
@@ -153,14 +198,14 @@ fn adjustment_calls_and_first_error_detail() {
             y.as_ptr(),
             out.as_mut_ptr(),
             3,
-            &mut failed,
-            &mut detail
+            &raw mut failed,
+            &raw mut detail
         ),
         RM_CONSTANTS_INVALID_INPUT
     );
     assert_eq!(failed, 0);
     assert!(out[0].is_nan() && out[1].is_nan() && out[2].is_finite());
-    assert_eq!(detail.argument[0], b'y' as core::ffi::c_char);
+    assert_eq!(detail.argument[0], core::ffi::c_char::from_ne_bytes(*b"y"));
     assert_eq!(
         rm_constants_change_in_sigma_batch(
             c.as_ptr(),
@@ -169,13 +214,13 @@ fn adjustment_calls_and_first_error_detail() {
             y.as_ptr(),
             out.as_mut_ptr(),
             3,
-            &mut failed,
-            &mut detail
+            &raw mut failed,
+            &raw mut detail
         ),
         RM_CONSTANTS_INVALID_INPUT
     );
     assert_eq!(failed, 0);
-    assert_eq!(detail.argument[0], b't' as core::ffi::c_char);
+    assert_eq!(detail.argument[0], core::ffi::c_char::from_ne_bytes(*b"t"));
     for n in [0, 2, 4] {
         out.fill(f64::INFINITY);
         assert_eq!(
@@ -185,7 +230,7 @@ fn adjustment_calls_and_first_error_detail() {
                 y.as_ptr(),
                 out.as_mut_ptr(),
                 n,
-                &mut failed,
+                &raw mut failed,
                 null_mut()
             ),
             RM_CONSTANTS_LENGTH
@@ -198,7 +243,7 @@ fn adjustment_calls_and_first_error_detail() {
                 y.as_ptr(),
                 out.as_mut_ptr(),
                 n,
-                &mut failed,
+                &raw mut failed,
                 null_mut()
             ),
             RM_CONSTANTS_LENGTH

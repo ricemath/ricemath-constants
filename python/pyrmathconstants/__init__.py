@@ -25,12 +25,11 @@ __version__ = "0.1.0"
 
 __all__ = [
     "ConstantRef",
-    "value_batch", "uncertainty_batch", "relative_uncertainty_batch",
-    "value_in_batch", "change_in_sigma_batch",
     "ConstantsError",
     "ConstantsOverflowError",
     "Measured",
     "change_in_sigma",
+    "change_in_sigma_batch",
     "codata_year",
     "find",
     "from_key",
@@ -42,11 +41,15 @@ __all__ = [
     "measured_in",
     "name",
     "relative_uncertainty",
+    "relative_uncertainty_batch",
     "search",
     "uncertainty",
+    "uncertainty_batch",
     "unit",
     "value",
+    "value_batch",
     "value_in",
+    "value_in_batch",
     "years",
 ]
 
@@ -925,8 +928,8 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
     """One C call; all failed rows become NaN, and the raised error has an index."""
     constants = builtins.list(c)
     n = len(constants)
-    view = memoryview(out)
-    if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d"):
+    view: Any = memoryview(out)
+    if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d"):
         raise _error("invalid_input", "out", "must be a writable contiguous native double buffer")
     view = view.cast("B").cast("d")
     columns = [(name, builtins.list(values)) for name, values in year_columns]
@@ -940,14 +943,14 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
         for i, v in enumerate(values):
             try:
                 converted.append(_index(v) if name == "c" else _int(name, v, 0xFFFF))
-            except ConstantsError as error:
+            except ConstantsError as conversion_error:
                 converted.append(0xFFFFFFFF if name == "c" else 0)
                 if conversion is None or i < conversion[0]:
-                    conversion = (i, error)
+                    conversion = (i, conversion_error)
         arrays.append((ctype * n)(*converted))
     dest = (ctypes.c_double * n).from_buffer(view)
-    args = []
-    values = []
+    args: _Args = []
+    values: _Args = []
     for i, a in enumerate(arrays):
         args.append(ctypes.POINTER(a._type_))
         values.append(a)
@@ -959,11 +962,11 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
     status = _bind("rm_constants_" + fn, args)(*values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
     if status:
         if conversion is not None and conversion[0] == failed.value:
-            error = conversion[1]
+            result_error = conversion[1]
         else:
-            error = _error(_KINDS.get(status, "internal"), detail.argument.decode(), detail.reason.decode())
-        error.index = failed.value
-        raise error
+            result_error = _error(_KINDS.get(status, "internal"), detail.argument.decode(), detail.reason.decode())
+        result_error.index = failed.value
+        raise result_error
 
 
 def value_batch(c: Any, out: Any) -> None:

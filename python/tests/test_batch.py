@@ -4,6 +4,7 @@ import ctypes
 import math
 import struct
 import unittest
+from typing import Any, Callable
 
 import pyrmathconstants as rm
 
@@ -11,12 +12,12 @@ import pyrmathconstants as rm
 class BatchTests(unittest.TestCase):
     def test_scalar_bits_at_requested_lengths(self) -> None:
         for n in (0, 1, 63, 64, 65, 200):
-            constants = (rm.list() * (n + 1))[:n]
+            constants: list[rm.ConstantRef] = (rm.list() * (n + 1))[:n]
             years = [rm.codata_year()] * n
             for batch, scalar in ((rm.value_batch, rm.value),
                                   (rm.uncertainty_batch, rm.uncertainty),
                                   (rm.relative_uncertainty_batch, rm.relative_uncertainty)):
-                out = array.array('d', [math.nan] * n)
+                out: Any = array.array('d', [math.nan] * n)
                 batch(constants, out)
                 self.assertEqual(out.tobytes(), b''.join(struct.pack('d', scalar(c)) for c in constants))
             out = (ctypes.c_double * n)()
@@ -32,7 +33,7 @@ class BatchTests(unittest.TestCase):
     def test_invalid_elements_and_first_error(self) -> None:
         for bad in (math.nan, math.inf, -1, 'unknown constant'):
             for batch in (rm.value_batch, rm.uncertainty_batch, rm.relative_uncertainty_batch):
-                out = array.array('d', [math.inf] * 3)
+                out: Any = array.array('d', [math.inf] * 3)
                 with self.assertRaises(rm.ConstantsError) as error:
                     batch(['planck', bad, 'planck'], out)
                 self.assertEqual(error.exception.index, 1)
@@ -55,7 +56,7 @@ class BatchTests(unittest.TestCase):
 
     def test_lengths_and_buffer_validation(self) -> None:
         out = array.array('d', [math.inf])
-        calls = [lambda: rm.value_batch([], out),
+        calls: list[Callable[[], None]] = [lambda: rm.value_batch([], out),
                  lambda: rm.uncertainty_batch([], out),
                  lambda: rm.relative_uncertainty_batch([], out),
                  lambda: rm.value_in_batch(['planck'], [], out),
