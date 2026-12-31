@@ -1,0 +1,1 @@
+- Java: `java/pom.xml` (com.ricemath:ricemath-constants), a loader that reads `native/<os>-<arch>/<file>` from the jar, the workflow `maven.yml`, and a gate step that replays from a jar.

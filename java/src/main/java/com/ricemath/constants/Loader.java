@@ -27,6 +27,28 @@ final class Loader {
         return "libricemath_constants_capi.so";
     }
 
+    /** The name of the platform folder in the jar, for example {@code linux-x86_64}. */
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String name;
+        if (os.contains("win")) {
+            name = "windows";
+        } else if (os.contains("mac") || os.contains("darwin")) {
+            name = "macos";
+        } else if (os.contains("linux")) {
+            name = "linux";
+        } else {
+            name = os.replace(" ", "");
+        }
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        if (arch.equals("amd64") || arch.equals("x86_64")) {
+            arch = "x86_64";
+        } else if (arch.equals("arm64") || arch.equals("aarch64")) {
+            arch = "aarch64";
+        }
+        return name + "-" + arch;
+    }
+
     @SuppressWarnings("restricted") // native access is the purpose of this class; the user enables it
     static SymbolLookup lookup() {
         String fromProperty = System.getProperty(PROPERTY);
@@ -44,14 +66,13 @@ final class Loader {
         try {
             return SymbolLookup.libraryLookup(fileName(), Arena.global());
         } catch (IllegalArgumentException e) {
-            throw missing("the library was not found in the jar or on the system library path");
+            throw missing("the jar holds no library for the platform " + platform()
+                + " and the system library path has none");
         }
     }
 
     private static Path unpack() {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(" ", "");
-        String arch = System.getProperty("os.arch", "");
-        String resource = "/native/" + os + "-" + arch + "/" + fileName();
+        String resource = "/native/" + platform() + "/" + fileName();
         try (InputStream in = Loader.class.getResourceAsStream(resource)) {
             if (in == null) {
                 return null;
@@ -59,8 +80,16 @@ final class Loader {
             Path dir = Files.createTempDirectory("ricemath-constants");
             Path file = dir.resolve(fileName());
             Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-            file.toFile().deleteOnExit();
-            dir.toFile().deleteOnExit();
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Files.deleteIfExists(file);
+                    Files.deleteIfExists(dir);
+                } catch (IOException e) {
+                    // The system removes a temporary file that is still in use later.
+                    file.toFile().deleteOnExit();
+                    dir.toFile().deleteOnExit();
+                }
+            }));
             return file;
         } catch (IOException e) {
             return null;
@@ -79,6 +108,6 @@ final class Loader {
     private static UnsatisfiedLinkError missing(String why) {
         return new UnsatisfiedLinkError("Cannot load the C library of com.ricemath.constants: " + why
             + ". Set the system property " + PROPERTY + " or the environment variable " + ENVIRONMENT
-            + " to the path of the file " + fileName() + ".");
+            + " to the path of the file " + fileName() + " (platform " + platform() + ").");
     }
 }
