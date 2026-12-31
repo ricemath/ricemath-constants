@@ -1,0 +1,1 @@
+- Add five table batch calls in Rust, C and Python, preserving scalar bits and reporting the first invalid row; document SIMD candidates without speed claims.

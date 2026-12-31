@@ -4,17 +4,18 @@ use ricemath_constants::{batch::*, *};
 #[test]
 fn scalar_bits_at_requested_lengths() {
     for n in [0, 1, 63, 64, 65, 200] {
-        let constants: Vec<_> = list().cycle().take(n).collect();
+        let constants: Vec<_> = Constant::ALL.iter().copied().cycle().take(n).collect();
         let years = vec![codata_year(); n];
         let mut out = vec![f64::NAN; n];
-        for (batch, scalar) in [
+        type Call = fn(&[Constant], &mut [f64]) -> Result<(), BatchError>;
+        let calls: [(Call, fn(Constant) -> f64); 3] = [
             (
-                value_batch as fn(&[Constant], &mut [f64]) -> _,
-                value as fn(Constant) -> f64,
+                value_batch, value,
             ),
             (uncertainty_batch, uncertainty),
             (relative_uncertainty_batch, relative_uncertainty),
-        ] {
+        ];
+        for (batch, scalar) in calls {
             assert_eq!(batch(&constants, &mut out), Ok(()));
             for (&c, &v) in constants.iter().zip(&out) {
                 assert_eq!(v.to_bits(), scalar(c).to_bits());
