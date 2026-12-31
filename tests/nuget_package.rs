@@ -54,10 +54,21 @@ fn given_workflow_when_run_then_five_platforms_are_tested_without_publishing() {
     let Some(workflow) = checkout_file(".github/workflows/nuget.yml") else {
         return;
     };
-    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
         assert!(workflow.contains(&format!("rid: {rid}")), "missing {rid}");
     }
-    for required in ["needs: build", "merge-multiple: true", "bash csharp/pack.sh target/csharp/native", "name: nuget-package"] {
+    for required in [
+        "needs: build",
+        "merge-multiple: true",
+        "bash csharp/pack.sh target/csharp/native",
+        "name: nuget-package",
+    ] {
         assert!(workflow.contains(required), "missing {required}");
     }
     assert!(!workflow.contains("nuget push"));

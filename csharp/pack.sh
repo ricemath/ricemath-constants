@@ -77,10 +77,11 @@ with zipfile.ZipFile(nupkg) as package:
         return metadata.find("n:" + name, ns)
     for name, expected in {
         "id": "RiceMath.Constants", "version": version, "authors": "Kevin J. Rice",
-        "license": "MIT OR Apache-2.0", "projectUrl": "https://ricemath.com",
+        "license": "MIT OR Apache-2.0",
         "readme": "README.md",
     }.items():
         need(field(name) is not None and field(name).text == expected, name)
+    need(field("projectUrl").text.rstrip("/") == "https://ricemath.com", "project url")
     need(field("license").get("type") == "expression", "licence expression")
     need(field("repository").get("url") == "https://github.com/ricemath/ricemath-constants", "repository url")
     need(bool(field("description").text) and bool(field("tags").text), "description and tags")
