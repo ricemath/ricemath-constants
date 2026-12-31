@@ -34,4 +34,8 @@ my @calls;
     ok( !$ok, 'loading the module without a library fails' );
     like( $@, qr/install the ricemath-constants C library or Alien::RiceMath; set RICEMATH_CONSTANTS_LIB/, 'one actionable error names packages and variable' );
 }
+SKIP: {
+    skip 'repository target folder is absent from the CPAN archive', 1 unless -d '../target';
+    ok( -f Math::RiceMath::Constants::Library::_repository_library(), 'repository target library is found without the variable' );
+}
 done_testing;

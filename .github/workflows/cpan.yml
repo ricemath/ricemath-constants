@@ -31,6 +31,7 @@ jobs:
           python3 -I tools/gen_perl.py
           cd perl
           perl Makefile.PL
+          prove -l t/05-metadata.t
           make distcheck
           make dist
           mkdir -p "$RUNNER_TEMP/cpan-dist"

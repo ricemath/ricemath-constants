@@ -5,6 +5,7 @@ cp -R perl "$CPAN_DIR/package"
 (
     cd "$CPAN_DIR/package"
     perl Makefile.PL
+    prove -l t/05-metadata.t
     make distcheck
     make dist
 )

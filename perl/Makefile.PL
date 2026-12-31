@@ -11,6 +11,7 @@ WriteMakefile(
     LICENSE      => 'mit',
     META_MERGE   => {
         'meta-spec' => { version => 2 },
+        # MakeMaker keeps LICENSE and appends this alternative.
         license => ['apache_2_0'],
         resources => {
             homepage => 'https://ricemath.com',
