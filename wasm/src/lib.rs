@@ -386,14 +386,14 @@ mod exports {
 
     macro_rules! named {
         ($plain:ident, $with:ident, $f:ident, $fu:ident) => {
-            #[doc = concat!("WebAssembly export `", stringify!($name), "`.")]
+            #[doc = concat!("WebAssembly export `", stringify!($plain), "`.")]
             #[unsafe(no_mangle)]
             pub extern "C" fn $plain() -> f64 {
                 begin();
                 rm::$f()
             }
             /// The value; the standard uncertainty goes to the output buffer.
-            #[doc = concat!("WebAssembly export `", stringify!($name), "`.")]
+            #[doc = concat!("WebAssembly export `", stringify!($with), "`.")]
             #[unsafe(no_mangle)]
             pub extern "C" fn $with() -> f64 {
                 begin();

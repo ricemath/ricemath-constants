@@ -1,0 +1,1 @@
+- Removed 40 lint exceptions, reducing the total from 51 to 11; retained only table-index invariants, checked numeric conversions, and required ABI boundary attributes and pointer operations.

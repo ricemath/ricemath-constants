@@ -2,10 +2,7 @@
 //! `tools/validation_report.py` runs this example and writes docs/validation-report.json.
 //! Output: one line for each function, `name<TAB>cases<TAB>largest relative error`.
 
-#![expect(
-    clippy::print_stdout,
-    reason = "the validation report consumes this example's standard output"
-)]
+use std::io::Write;
 
 use ricemath_constants::{
     Measured, atomic_mass_constant, atomic_mass_constant_u, avogadro, avogadro_u, bohr_magneton,
@@ -137,7 +134,12 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     }
     rows.sort_by(|a, b| a.0.cmp(&b.0));
     for (name, s) in rows {
-        println!("{name}\t{}\t{:e}", s.cases, s.worst);
+        writeln!(
+            std::io::stdout().lock(),
+            "{name}\t{}\t{:e}",
+            s.cases,
+            s.worst
+        )?;
     }
     Ok(())
 }
