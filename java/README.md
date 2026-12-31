@@ -24,12 +24,33 @@ Java does not print a warning.
 
 ## Install
 
-Put the jar of the package on the class path. The package calls the C library `ricemath_constants_capi`.
-The loader looks for the library in this order:
+Add one dependency. The jar holds the native libraries, so you install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-constants</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-constants:0.1.0'
+```
+
+Platforms in the jar: linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64
+(`native/<os>-<arch>/` in the jar). On another platform the error names the platform and the
+property `ricemath.constants.lib`.
+
+The package calls the C library `ricemath_constants_capi`. The loader looks for the library in this order:
 
 1. The file named by the system property `ricemath.constants.lib`.
 2. The file named by the environment variable `RICEMATH_CONSTANTS_LIB`.
-3. The library packed in the jar.
+3. The library packed in the jar. The loader writes it to a private temporary folder, loads it and removes it when the program ends.
 4. The system library path.
 
 When none works, the error names the property `ricemath.constants.lib` and the expected file name
