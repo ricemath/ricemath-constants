@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+value_batch	-	-	-	-	-			no real number
+uncertainty_batch	-	-	-	-	-			no real number
+relative_uncertainty_batch	-	-	-	-	-			no real number
+value_in_batch	-	-	-	-	-			no real number
+change_in_sigma_batch	-	-	-	-	-			no real number

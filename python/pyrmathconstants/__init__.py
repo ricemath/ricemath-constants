@@ -25,6 +25,8 @@ __version__ = "0.1.0"
 
 __all__ = [
     "ConstantRef",
+    "value_batch", "uncertainty_batch", "relative_uncertainty_batch",
+    "value_in_batch", "change_in_sigma_batch",
     "ConstantsError",
     "ConstantsOverflowError",
     "Measured",
@@ -915,3 +917,71 @@ __all__ = [
     "value_in",
     "years",
 ]
+
+
+# Batch inputs are constant references and integer years; out is a writable double buffer.
+def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
+    """One C call; all failed rows become NaN, and the raised error has an index."""
+    constants = builtins.list(c)
+    n = len(constants)
+    view = memoryview(out)
+    if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d"):
+        raise _error("invalid_input", "out", "must be a writable contiguous native double buffer")
+    view = view.cast("B").cast("d")
+    columns = [(name, builtins.list(values)) for name, values in year_columns]
+    for name, values in [("out", view), *columns]:
+        if len(values) != n:
+            raise _error("length", name, "all slice lengths must equal c length")
+    conversion = None
+    arrays = []
+    for name, values, ctype in [("c", constants, _u32), *[(name, values, _u16) for name, values in columns]]:
+        converted = []
+        for i, v in enumerate(values):
+            try:
+                converted.append(_index(v) if name == "c" else _int(name, v, 0xFFFF))
+            except ConstantsError as error:
+                converted.append(0xFFFFFFFF if name == "c" else 0)
+                if conversion is None or i < conversion[0]:
+                    conversion = (i, error)
+        arrays.append((ctype * n)(*converted))
+    dest = (ctypes.c_double * n).from_buffer(view)
+    args = []
+    values = []
+    for a in arrays:
+        args.extend([ctypes.POINTER(a._type_), _sz])
+        values.extend([a, n])
+    args.extend([ctypes.POINTER(ctypes.c_double), _sz, ctypes.POINTER(_sz)])
+    failed, detail = _sz(), _Detail()
+    status = _bind("rm_constants_" + fn, args)(*values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
+    if status:
+        if conversion is not None and conversion[0] == failed.value:
+            error = conversion[1]
+        else:
+            error = _error(_KINDS.get(status, "internal"), detail.argument.decode(), detail.reason.decode())
+        error.index = failed.value
+        raise error
+
+
+def value_batch(c: Any, out: Any) -> None:
+    """Write scalar values into any writable contiguous native double buffer."""
+    _batch("value_batch", c, out)
+
+
+def uncertainty_batch(c: Any, out: Any) -> None:
+    """Write scalar standard uncertainties into a double buffer."""
+    _batch("uncertainty_batch", c, out)
+
+
+def relative_uncertainty_batch(c: Any, out: Any) -> None:
+    """Write scalar relative uncertainties into a double buffer."""
+    _batch("relative_uncertainty_batch", c, out)
+
+
+def value_in_batch(c: Any, year: Any, out: Any) -> None:
+    """Write adjustment values; raise the first indexed error after processing all rows."""
+    _batch("value_in_batch", c, out, ("year", year))
+
+
+def change_in_sigma_batch(c: Any, from_year: Any, to_year: Any, out: Any) -> None:
+    """Write changes in uncertainty units; failures get NaN and the first error has index."""
+    _batch("change_in_sigma_batch", c, out, ("from_year", from_year), ("to_year", to_year))
