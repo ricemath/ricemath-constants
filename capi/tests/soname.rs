@@ -13,14 +13,13 @@ const SHORT_NAME: &str = "libricemath_constants_capi.so";
 fn target_dirs() -> Vec<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let base = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target"));
+        .map_or_else(|| root.join("target"), PathBuf::from);
     let triple = env!("SONAME_TARGET");
     let mut dirs = Vec::new();
     for target in [base.clone(), root.join("target")] {
         for profile in ["debug", "release"] {
             dirs.push(target.join(profile));
-            dirs.push(target.join(&triple).join(profile));
+            dirs.push(target.join(triple).join(profile));
         }
     }
     dirs
@@ -40,7 +39,11 @@ fn skip_when_library_missing() -> bool {
     let musl = cfg!(target_env = "musl");
     let cross = env!("SONAME_HOST") != env!("SONAME_TARGET");
     if musl || cross {
-        println!("shared C library is unavailable; SONAME check ended");
+        use std::io::Write;
+        std::io::stderr()
+            .lock()
+            .write_all(b"shared C library is unavailable; SONAME check ended\n")
+            .expect("write missing-library message");
         true
     } else {
         false
