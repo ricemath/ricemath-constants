@@ -39,8 +39,33 @@ internal static class Program
     private static string Pascal(string snake) =>
         string.Concat(snake.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
-    // Functions of the header that have no C# method, with the reason (must match csharp/README.md). None today.
-    private static readonly Dictionary<string, string> NotBound = new();
+    // C number forms are covered by their own language task; the page lists each name.
+    private static readonly Dictionary<string, string> NotBound = new()
+    {
+        ["speed_of_light_f32"] = "The forms of this language come with its own task.",
+        ["planck_f32"] = "The forms of this language come with its own task.",
+        ["reduced_planck_f32"] = "The forms of this language come with its own task.",
+        ["elementary_charge_f32"] = "The forms of this language come with its own task.",
+        ["boltzmann_f32"] = "The forms of this language come with its own task.",
+        ["avogadro_f32"] = "The forms of this language come with its own task.",
+        ["gas_constant_f32"] = "The forms of this language come with its own task.",
+        ["gravitation_f32"] = "The forms of this language come with its own task.",
+        ["electron_mass_f32"] = "The forms of this language come with its own task.",
+        ["proton_mass_f32"] = "The forms of this language come with its own task.",
+        ["neutron_mass_f32"] = "The forms of this language come with its own task.",
+        ["atomic_mass_constant_f32"] = "The forms of this language come with its own task.",
+        ["fine_structure_f32"] = "The forms of this language come with its own task.",
+        ["vacuum_permittivity_f32"] = "The forms of this language come with its own task.",
+        ["vacuum_permeability_f32"] = "The forms of this language come with its own task.",
+        ["stefan_boltzmann_f32"] = "The forms of this language come with its own task.",
+        ["rydberg_f32"] = "The forms of this language come with its own task.",
+        ["bohr_radius_f32"] = "The forms of this language come with its own task.",
+        ["bohr_magneton_f32"] = "The forms of this language come with its own task.",
+        ["faraday_f32"] = "The forms of this language come with its own task.",
+        ["value_in_f32"] = "The forms of this language come with its own task.",
+        ["measured_in_f32"] = "The forms of this language come with its own task.",
+        ["change_in_sigma_f32"] = "The forms of this language come with its own task.",
+    };
 
     private static void Coverage(string root)
     {

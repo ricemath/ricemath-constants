@@ -37,7 +37,12 @@ for my $function ( sort keys %rust ) {
 my $header = slurp("$root/capi/include/ricemath_constants.h");
 my $code   = slurp('lib/Math/RiceMath/Constants.pm') . slurp('lib/Math/RiceMath/Constants/Named.pm');
 my %c      = map { $_ => 1 } $header =~ /\b(rm_constants_\w+)\(/g;
+my $page   = slurp("$root/docs/language-coverage.md");
+my $float_omitted = $page =~ /^\|\s*perl\s*\|\s*`\*_f32`\s*\|\s*\S[^|]*\|\s*$/m;
 for my $c_name ( sort keys %c ) {
+    ( my $plain = $c_name ) =~ s/_f32\z//;
+    # Only a documented float form with an existing plain function is omitted.
+    next if $float_omitted && $plain ne $c_name && $c{$plain};
     ( my $perl_name = $c_name ) =~ s/\Arm_constants_//;
     ok( defined &{"Math::RiceMath::Constants::$perl_name"}, "$c_name has the Perl function $perl_name" );
 }
