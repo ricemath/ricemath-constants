@@ -1,5 +1,6 @@
 // ES module of @ricemath/constants. It loads constants.wasm once (top-level await).
 // The wasm module has no imports and no allocator calls: text goes through two fixed buffers.
+export * from './number-forms.js';
 
 const url = new URL('./constants.wasm', import.meta.url);
 let bytes;
