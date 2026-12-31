@@ -24,7 +24,11 @@ fn every_public_function_has_an_export_a_javascript_function_and_a_type() {
     let types = fs::read_to_string(format!("{root}/wasm/js/index.d.ts")).unwrap();
     let mut n = 0;
     for entry in fs::read_dir(format!("{root}/src")).unwrap() {
-        let source = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            continue;
+        }
+        let source = fs::read_to_string(path).unwrap();
         for line in source.lines() {
             let rest = line
                 .strip_prefix("pub fn ")

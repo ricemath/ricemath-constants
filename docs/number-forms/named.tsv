@@ -1,0 +1,21 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+speed_of_light	yes	rounded	yes	-	-		()	no real parameter
+planck	yes	rounded	yes	-	-		()	no real parameter
+reduced_planck	yes	rounded	yes	-	-		()	no real parameter
+elementary_charge	yes	rounded	yes	-	-		()	no real parameter
+boltzmann	yes	rounded	yes	-	-		()	no real parameter
+avogadro	yes	rounded	yes	-	-		()	no real parameter
+gas_constant	yes	rounded	yes	-	-		()	no real parameter
+gravitation	yes	rounded	yes	-	-		()	no real parameter
+electron_mass	yes	rounded	yes	-	-		()	no real parameter
+proton_mass	yes	rounded	yes	-	-		()	no real parameter
+neutron_mass	yes	rounded	yes	-	-		()	no real parameter
+atomic_mass_constant	yes	rounded	yes	-	-		()	no real parameter
+fine_structure	yes	rounded	yes	-	-		()	no real parameter
+vacuum_permittivity	yes	rounded	yes	-	-		()	no real parameter
+vacuum_permeability	yes	rounded	yes	-	-		()	no real parameter
+stefan_boltzmann	yes	rounded	yes	-	-		()	no real parameter
+rydberg	yes	rounded	yes	-	-		()	no real parameter
+bohr_radius	yes	rounded	yes	-	-		()	no real parameter
+bohr_magneton	yes	rounded	yes	-	-		()	no real parameter
+faraday	yes	rounded	yes	-	-		()	no real parameter

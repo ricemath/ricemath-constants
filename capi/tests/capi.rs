@@ -89,6 +89,9 @@ fn every_public_function_has_an_export() {
     let mut n = 0;
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
+        if path.is_dir() {
+            continue;
+        }
         let source = std::fs::read_to_string(&path).unwrap();
         for line in source.lines() {
             let rest = line
