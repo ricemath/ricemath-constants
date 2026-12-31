@@ -13,7 +13,7 @@ sub metadata {
 
 my $meta = metadata('META.json');
 is( $meta->{name}, 'Math-RiceMath-Constants', 'distribution name' );
-is_deeply( $meta->{license}, [qw(mit apache_2_0)], 'both licenses' );
+is_deeply( $meta->{license}, [qw(apache_2_0 mit)], 'both licenses' );
 is_deeply( $meta->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'author contact' );
 is( $meta->{'meta-spec'}->{version}, 2, 'metadata specification version' );
 ok( !exists $meta->{prereqs}->{runtime}->{requires}->{'Alien::RiceMath'}, 'Alien is optional' );
