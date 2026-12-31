@@ -13,6 +13,17 @@ const vi: number = c.valueIn('planck', 2018);
 const mi: c.Measured = c.measuredIn('planck', 2018);
 const ei: boolean = c.isExactIn('planck', 2018);
 const sg: number = c.changeInSigma('planck', 2014, 2022);
+const singleNamed: number = c.speedOfLightF32();
+const singleYear: number = c.valueInF32('planck', 2014);
+const singleMeasured: c.Measured = c.measuredInF32('planck', 2014);
+const singleChange: number = c.changeInSigmaF32('planck', 2010, 2014);
+// @ts-expect-error no ratio form: no real parameter
+c.planckRatio();
+// @ts-expect-error a constant is an index or key, not a bigint
+c.valueInF32(1n, 2014);
+// @ts-expect-error years are whole numbers, not ratios
+c.valueInF32('planck', { num: 2014n, den: 1n });
+void [singleNamed, singleYear, singleMeasured, singleChange];
 try { c.value(-1); } catch (err) {
   if (err instanceof c.ConstantsError) {
     const k: c.ErrorKind = err.kind;

@@ -1,0 +1,1 @@
+- JavaScript: generated single-precision forms follow the number-form inventory, with TypeScript declarations, coverage tests and documented exclusions for integer and ratio forms.
