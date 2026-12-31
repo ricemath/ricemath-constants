@@ -1,0 +1,1 @@
+- Add generated f32 forms for named constants and earlier adjustments, with complete number-form lists for lookup, named constants, and years. Existing functions and fixtures are unchanged.
