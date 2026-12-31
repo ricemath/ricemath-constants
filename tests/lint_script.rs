@@ -2,7 +2,7 @@
 //! The unpacked crate has no tools/ folder: then the test prints a message and passes.
 
 use std::fs;
-use std::os::unix::fs::{symlink, PermissionsExt};
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -73,7 +73,11 @@ fn lint_script_selects_and_reports_languages() {
         symlink(found, bin.join(tool)).expect("link tool");
     }
     let fake = work.join("fake.sh");
-    fs::write(&fake, "#!/bin/sh\n[ \"$LINT_FAKE_FAIL\" = 1 ] && exit 1\nexit 0\n").expect("fake");
+    fs::write(
+        &fake,
+        "#!/bin/sh\n[ \"$LINT_FAKE_FAIL\" = 1 ] && exit 1\nexit 0\n",
+    )
+    .expect("fake");
     fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).expect("mode");
     for name in FAKE_LINTERS {
         symlink(&fake, bin.join(name)).expect("link fake");
@@ -87,7 +91,11 @@ fn lint_script_selects_and_reports_languages() {
     git(&repo, &bin, &["init", "-q"]);
     git(&repo, &bin, &["add", "-A"]);
     git(&repo, &bin, &["commit", "-q", "-m", "start"]);
-    git(&repo, &bin, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(
+        &repo,
+        &bin,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
 
     // A clean branch names no language.
     let clean = run(&repo, &[], &bin, false);
@@ -98,19 +106,36 @@ fn lint_script_selects_and_reports_languages() {
     fs::write(repo.join("go/b.go"), "package a\n").expect("new file");
     let one = run(&repo, &[], &bin, false);
     assert!(one.status.success(), "one: {}", text(&one));
-    assert!(text(&one).contains("lint: go is done"), "one: {}", text(&one));
+    assert!(
+        text(&one).contains("lint: go is done"),
+        "one: {}",
+        text(&one)
+    );
     assert!(!text(&one).contains("capi"), "one: {}", text(&one));
 
     // A finding: exit 1 and the language is named.
     let bad = run(&repo, &["capi"], &bin, true);
     assert_eq!(bad.status.code(), Some(1), "bad: {}", text(&bad));
-    assert!(text(&bad).contains("lint: capi has findings"), "bad: {}", text(&bad));
+    assert!(
+        text(&bad).contains("lint: capi has findings"),
+        "bad: {}",
+        text(&bad)
+    );
 
     // A tool that is not installed is an error, not a skip.
     fs::remove_file(bin.join("cc")).expect("remove cc");
     let missing = run(&repo, &["capi"], &bin, false);
-    assert_eq!(missing.status.code(), Some(1), "missing: {}", text(&missing));
-    assert!(text(&missing).contains("lint: capi has findings"), "missing: {}", text(&missing));
+    assert_eq!(
+        missing.status.code(),
+        Some(1),
+        "missing: {}",
+        text(&missing)
+    );
+    assert!(
+        text(&missing).contains("lint: capi has findings"),
+        "missing: {}",
+        text(&missing)
+    );
 
     let _ = fs::remove_dir_all(&work);
 }
