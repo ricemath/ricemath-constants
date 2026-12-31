@@ -8,6 +8,7 @@ import csv
 import io
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -148,7 +149,11 @@ def number_forms():
     out += ["#[cfg(test)]\n",
             '#[expect(clippy::cast_possible_truncation, reason = "compare the single rounding with the plain C output")]\n',
             "mod tests {\n    use super::*;\n", "\n".join(tests), "\n}\n"]
-    return "\n".join(out)
+    result = subprocess.run(  # noqa: S603
+        ["rustfmt", "--edition", "2024"], input="\n".join(out),
+        text=True, capture_output=True, check=True,
+    )
+    return result.stdout
 
 def header():
     out = ["""/* @generated ricemath_constants.h: C API of ricemath-constants. Written by tools/gen_capi.py; do not edit by hand.

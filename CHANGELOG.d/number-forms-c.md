@@ -1,0 +1,1 @@
+- Generate the C float forms from the shared number-forms index, check their examples, and document integer and ratio omissions.

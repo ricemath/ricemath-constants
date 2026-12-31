@@ -6,14 +6,19 @@ use crate::{RM_CONSTANTS_OK, check_single, rm_constants_detail, store};
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_speed_of_light_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_speed_of_light_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_speed_of_light(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -24,13 +29,15 @@ pub extern "C" fn rm_constants_speed_of_light_f32(out: *mut f32, detail: *mut rm
 #[unsafe(no_mangle)]
 
 pub extern "C" fn rm_constants_planck_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_planck(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -40,14 +47,19 @@ pub extern "C" fn rm_constants_planck_f32(out: *mut f32, detail: *mut rm_constan
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_reduced_planck_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_reduced_planck_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_reduced_planck(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -57,14 +69,19 @@ pub extern "C" fn rm_constants_reduced_planck_f32(out: *mut f32, detail: *mut rm
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_elementary_charge_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_elementary_charge_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_elementary_charge(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -74,14 +91,19 @@ pub extern "C" fn rm_constants_elementary_charge_f32(out: *mut f32, detail: *mut
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_boltzmann_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_boltzmann_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_boltzmann(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -91,14 +113,19 @@ pub extern "C" fn rm_constants_boltzmann_f32(out: *mut f32, detail: *mut rm_cons
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_avogadro_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_avogadro_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_avogadro(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -108,14 +135,19 @@ pub extern "C" fn rm_constants_avogadro_f32(out: *mut f32, detail: *mut rm_const
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_gas_constant_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_gas_constant_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_gas_constant(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -125,14 +157,19 @@ pub extern "C" fn rm_constants_gas_constant_f32(out: *mut f32, detail: *mut rm_c
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_gravitation_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_gravitation_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_gravitation(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -142,14 +179,19 @@ pub extern "C" fn rm_constants_gravitation_f32(out: *mut f32, detail: *mut rm_co
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_electron_mass_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_electron_mass_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_electron_mass(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -159,14 +201,19 @@ pub extern "C" fn rm_constants_electron_mass_f32(out: *mut f32, detail: *mut rm_
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_proton_mass_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_proton_mass_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_proton_mass(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -176,14 +223,19 @@ pub extern "C" fn rm_constants_proton_mass_f32(out: *mut f32, detail: *mut rm_co
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_neutron_mass_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_neutron_mass_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_neutron_mass(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -193,14 +245,19 @@ pub extern "C" fn rm_constants_neutron_mass_f32(out: *mut f32, detail: *mut rm_c
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_atomic_mass_constant_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_atomic_mass_constant_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_atomic_mass_constant(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -210,14 +267,19 @@ pub extern "C" fn rm_constants_atomic_mass_constant_f32(out: *mut f32, detail: *
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_fine_structure_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_fine_structure_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_fine_structure(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -227,14 +289,19 @@ pub extern "C" fn rm_constants_fine_structure_f32(out: *mut f32, detail: *mut rm
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_vacuum_permittivity_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_vacuum_permittivity_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_vacuum_permittivity(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -244,14 +311,19 @@ pub extern "C" fn rm_constants_vacuum_permittivity_f32(out: *mut f32, detail: *m
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_vacuum_permeability_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_vacuum_permeability_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_vacuum_permeability(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -261,14 +333,19 @@ pub extern "C" fn rm_constants_vacuum_permeability_f32(out: *mut f32, detail: *m
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_stefan_boltzmann_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_stefan_boltzmann_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_stefan_boltzmann(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -279,13 +356,15 @@ pub extern "C" fn rm_constants_stefan_boltzmann_f32(out: *mut f32, detail: *mut 
 #[unsafe(no_mangle)]
 
 pub extern "C" fn rm_constants_rydberg_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_rydberg(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -295,14 +374,19 @@ pub extern "C" fn rm_constants_rydberg_f32(out: *mut f32, detail: *mut rm_consta
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_bohr_radius_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_bohr_radius_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_bohr_radius(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -312,14 +396,19 @@ pub extern "C" fn rm_constants_bohr_radius_f32(out: *mut f32, detail: *mut rm_co
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_bohr_magneton_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_bohr_magneton_f32(
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_bohr_magneton(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -330,13 +419,15 @@ pub extern "C" fn rm_constants_bohr_magneton_f32(out: *mut f32, detail: *mut rm_
 #[unsafe(no_mangle)]
 
 pub extern "C" fn rm_constants_faraday_f32(out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_faraday(&mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -346,14 +437,21 @@ pub extern "C" fn rm_constants_faraday_f32(out: *mut f32, detail: *mut rm_consta
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_value_in_f32(c: u32, year: u16, out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_value_in_f32(
+    c: u32,
+    year: u16,
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_value_in(c, year, &mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
@@ -363,18 +461,28 @@ pub extern "C" fn rm_constants_value_in_f32(c: u32, year: u16, out: *mut f32, de
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_measured_in_f32(c: u32, year: u16, value: *mut f32, std_dev: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_measured_in_f32(
+    c: u32,
+    year: u16,
+    value: *mut f32,
+    std_dev: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, value, std_dev);
     let mut value_wide = 0.0;
     let mut std_dev_wide = 0.0;
-    let status = crate::rm_constants_measured_in(c, year, &mut value_wide, &mut std_dev_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    let status =
+        crate::rm_constants_measured_in(c, year, &mut value_wide, &mut std_dev_wide, detail);
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let value_single = match check_single(value_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     let std_dev_single = match check_single(std_dev_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(value, value_single);
     store(std_dev, std_dev_single);
@@ -385,22 +493,32 @@ pub extern "C" fn rm_constants_measured_in_f32(c: u32, year: u16, value: *mut f3
 
 #[unsafe(no_mangle)]
 
-pub extern "C" fn rm_constants_change_in_sigma_f32(c: u32, from_year: u16, to_year: u16, out: *mut f32, detail: *mut rm_constants_detail) -> i32 {
-
+pub extern "C" fn rm_constants_change_in_sigma_f32(
+    c: u32,
+    from_year: u16,
+    to_year: u16,
+    out: *mut f32,
+    detail: *mut rm_constants_detail,
+) -> i32 {
     check!(detail, out);
     let mut out_wide = 0.0;
     let status = crate::rm_constants_change_in_sigma(c, from_year, to_year, &mut out_wide, detail);
-    if status != RM_CONSTANTS_OK { return status; }
+    if status != RM_CONSTANTS_OK {
+        return status;
+    }
     let out_single = match check_single(out_wide, detail) {
-        Ok(value) => value, Err(status) => return status,
+        Ok(value) => value,
+        Err(status) => return status,
     };
     store(out, out_single);
     RM_CONSTANTS_OK
 }
 
 #[cfg(test)]
-
-#[expect(clippy::cast_possible_truncation, reason = "compare the single rounding with the plain C output")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "compare the single rounding with the plain C output"
+)]
 
 mod tests {
     use super::*;
@@ -408,7 +526,8 @@ mod tests {
     #[test]
     fn speed_of_light_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_speed_of_light(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_speed_of_light_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -416,7 +535,8 @@ mod tests {
     #[test]
     fn planck_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_planck(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_planck_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -424,7 +544,8 @@ mod tests {
     #[test]
     fn reduced_planck_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_reduced_planck(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_reduced_planck_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -432,15 +553,23 @@ mod tests {
     #[test]
     fn elementary_charge_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_elementary_charge(&mut out_wide, detail), 0);
-        assert_eq!(rm_constants_elementary_charge_f32(&mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_elementary_charge(&mut out_wide, detail),
+            0
+        );
+        assert_eq!(
+            rm_constants_elementary_charge_f32(&mut out_single, detail),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
     #[test]
     fn boltzmann_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_boltzmann(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_boltzmann_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -448,7 +577,8 @@ mod tests {
     #[test]
     fn avogadro_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_avogadro(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_avogadro_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -456,7 +586,8 @@ mod tests {
     #[test]
     fn gas_constant_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_gas_constant(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_gas_constant_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -464,7 +595,8 @@ mod tests {
     #[test]
     fn gravitation_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_gravitation(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_gravitation_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -472,7 +604,8 @@ mod tests {
     #[test]
     fn electron_mass_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_electron_mass(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_electron_mass_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -480,7 +613,8 @@ mod tests {
     #[test]
     fn proton_mass_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_proton_mass(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_proton_mass_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -488,7 +622,8 @@ mod tests {
     #[test]
     fn neutron_mass_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_neutron_mass(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_neutron_mass_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -496,15 +631,23 @@ mod tests {
     #[test]
     fn atomic_mass_constant_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_atomic_mass_constant(&mut out_wide, detail), 0);
-        assert_eq!(rm_constants_atomic_mass_constant_f32(&mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_atomic_mass_constant(&mut out_wide, detail),
+            0
+        );
+        assert_eq!(
+            rm_constants_atomic_mass_constant_f32(&mut out_single, detail),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
     #[test]
     fn fine_structure_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_fine_structure(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_fine_structure_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -512,31 +655,53 @@ mod tests {
     #[test]
     fn vacuum_permittivity_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_vacuum_permittivity(&mut out_wide, detail), 0);
-        assert_eq!(rm_constants_vacuum_permittivity_f32(&mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_vacuum_permittivity(&mut out_wide, detail),
+            0
+        );
+        assert_eq!(
+            rm_constants_vacuum_permittivity_f32(&mut out_single, detail),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
     #[test]
     fn vacuum_permeability_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_vacuum_permeability(&mut out_wide, detail), 0);
-        assert_eq!(rm_constants_vacuum_permeability_f32(&mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_vacuum_permeability(&mut out_wide, detail),
+            0
+        );
+        assert_eq!(
+            rm_constants_vacuum_permeability_f32(&mut out_single, detail),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
     #[test]
     fn stefan_boltzmann_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_stefan_boltzmann(&mut out_wide, detail), 0);
-        assert_eq!(rm_constants_stefan_boltzmann_f32(&mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_stefan_boltzmann(&mut out_wide, detail),
+            0
+        );
+        assert_eq!(
+            rm_constants_stefan_boltzmann_f32(&mut out_single, detail),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
     #[test]
     fn rydberg_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_rydberg(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_rydberg_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -544,7 +709,8 @@ mod tests {
     #[test]
     fn bohr_radius_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_bohr_radius(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_bohr_radius_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -552,7 +718,8 @@ mod tests {
     #[test]
     fn bohr_magneton_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_bohr_magneton(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_bohr_magneton_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -560,7 +727,8 @@ mod tests {
     #[test]
     fn faraday_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
         assert_eq!(crate::rm_constants_faraday(&mut out_wide, detail), 0);
         assert_eq!(rm_constants_faraday_f32(&mut out_single, detail), 0);
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
@@ -568,28 +736,83 @@ mod tests {
     #[test]
     fn value_in_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_value_in(ricemath_constants::Constant::Planck as u32, 2014, &mut out_wide, detail), 0);
-        assert_eq!(rm_constants_value_in_f32(ricemath_constants::Constant::Planck as u32, 2014, &mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_value_in(
+                ricemath_constants::Constant::Planck as u32,
+                2014,
+                &mut out_wide,
+                detail
+            ),
+            0
+        );
+        assert_eq!(
+            rm_constants_value_in_f32(
+                ricemath_constants::Constant::Planck as u32,
+                2014,
+                &mut out_single,
+                detail
+            ),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
     #[test]
     fn measured_in_example() {
         let detail = core::ptr::null_mut();
-        let mut value_wide = 0.0; let mut value_single = 0.0;
-        let mut std_dev_wide = 0.0; let mut std_dev_single = 0.0;
-        assert_eq!(crate::rm_constants_measured_in(ricemath_constants::Constant::Planck as u32, 2014, &mut value_wide, &mut std_dev_wide, detail), 0);
-        assert_eq!(rm_constants_measured_in_f32(ricemath_constants::Constant::Planck as u32, 2014, &mut value_single, &mut std_dev_single, detail), 0);
+        let mut value_wide = 0.0;
+        let mut value_single = 0.0;
+        let mut std_dev_wide = 0.0;
+        let mut std_dev_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_measured_in(
+                ricemath_constants::Constant::Planck as u32,
+                2014,
+                &mut value_wide,
+                &mut std_dev_wide,
+                detail
+            ),
+            0
+        );
+        assert_eq!(
+            rm_constants_measured_in_f32(
+                ricemath_constants::Constant::Planck as u32,
+                2014,
+                &mut value_single,
+                &mut std_dev_single,
+                detail
+            ),
+            0
+        );
         assert_eq!(value_single.to_bits(), (value_wide as f32).to_bits());
         assert_eq!(std_dev_single.to_bits(), (std_dev_wide as f32).to_bits());
     }
     #[test]
     fn change_in_sigma_example() {
         let detail = core::ptr::null_mut();
-        let mut out_wide = 0.0; let mut out_single = 0.0;
-        assert_eq!(crate::rm_constants_change_in_sigma(ricemath_constants::Constant::Planck as u32, 2010, 2014, &mut out_wide, detail), 0);
-        assert_eq!(rm_constants_change_in_sigma_f32(ricemath_constants::Constant::Planck as u32, 2010, 2014, &mut out_single, detail), 0);
+        let mut out_wide = 0.0;
+        let mut out_single = 0.0;
+        assert_eq!(
+            crate::rm_constants_change_in_sigma(
+                ricemath_constants::Constant::Planck as u32,
+                2010,
+                2014,
+                &mut out_wide,
+                detail
+            ),
+            0
+        );
+        assert_eq!(
+            rm_constants_change_in_sigma_f32(
+                ricemath_constants::Constant::Planck as u32,
+                2010,
+                2014,
+                &mut out_single,
+                detail
+            ),
+            0
+        );
         assert_eq!(out_single.to_bits(), (out_wide as f32).to_bits());
     }
-
 }
