@@ -1,3 +1,4 @@
+//! scratch
 use ricemath_constants::*;
 #[test]
 fn p() {
@@ -15,10 +16,10 @@ fn p() {
     println!("U3 {:?}", measured(Constant::ProtonMass));
     println!("Y {:?} {:?} {:?}", value_in(Constant::Planck,2014), value_in(Constant::Planck,2022), years());
     println!("Y2 {:?}", value_in(Constant::Planck,2018));
-    println!("Y3 {:?} {:?}", change_in_sigma(Constant::Gravitation,2014,2022), change_in_sigma(Constant::Planck,2022,2014));
+    println!("Y3 {:?} {:?}", change_in_sigma(Constant::NewtonianGravitation,2014,2022), change_in_sigma(Constant::Planck,2022,2014));
     println!("Y4 {:?}", value_in(Constant::ProtonMass,2018).unwrap_err().to_string());
     println!("E {} {}", is_exact(Constant::Planck), is_exact_in(Constant::Planck, 2014).unwrap());
     println!("E2 {:?}", Constant::ALL.iter().filter(|c| is_exact(**c)).map(|c| key(*c)).collect::<Vec<_>>());
-    println!("G {:?} {:e} {:e}", unit(Constant::Gravitation), value(Constant::Gravitation), relative_uncertainty(Constant::Gravitation));
+    println!("G {:?} {:e} {:e}", unit(Constant::NewtonianGravitation), value(Constant::NewtonianGravitation), relative_uncertainty(Constant::NewtonianGravitation));
     println!("K {:?} {:?}", find("k"), find("mu"));
 }
