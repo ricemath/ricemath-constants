@@ -620,3 +620,20 @@ octave: X11 DISPLAY environment variable not set
 octave: disabling GUI features
 octave: X11 DISPLAY environment variable not set
 octave: disabling GUI features
+matlab tests: 3036 checks passed
+
+== COBOL: binding GnuCOBOL 3 or later, fixtures replayed through the C library
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+checks 004562 failures 000000 named 000020 values 000528 sigmas 000432
+COBOL TESTS PASSED
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== C#: package build, format, tests with 4 threads
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:16.65
