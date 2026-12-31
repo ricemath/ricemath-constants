@@ -1,4 +1,4 @@
-/* ricemath_constants.h: C API of ricemath-constants. Written by tools/gen_capi.py; do not edit by hand.
+/* @generated ricemath_constants.h: C API of ricemath-constants. Written by tools/gen_capi.py; do not edit by hand.
  *
  * Every function returns an int32_t status: RM_CONSTANTS_OK (0) or an error kind. The last argument is
  * an optional detail struct (NULL is allowed). On an error the outputs are unchanged (one exception:
@@ -88,6 +88,75 @@ int32_t rm_constants_is_exact_in(uint32_t c, uint16_t year, int32_t *out, rm_con
 
 /* The change of a constant between two adjustments, in units of the earlier standard uncertainty. */
 int32_t rm_constants_change_in_sigma(uint32_t c, uint16_t from_year, uint16_t to_year, double *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_speed_of_light_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_planck_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_reduced_planck_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_elementary_charge_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_boltzmann_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_avogadro_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_gas_constant_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_gravitation_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_electron_mass_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_proton_mass_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_neutron_mass_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_atomic_mass_constant_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_fine_structure_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_vacuum_permittivity_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_vacuum_permeability_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_stefan_boltzmann_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_rydberg_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_bohr_radius_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_bohr_magneton_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_faraday_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_value_in_f32(uint32_t c, uint16_t year, float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_measured_in_f32(uint32_t c, uint16_t year, float *value, float *std_dev, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_change_in_sigma_f32(uint32_t c, uint16_t from_year, uint16_t to_year, float *out, rm_constants_detail *detail);
 
 /* The value of the constant of that name, as `rm_constants_value` gives it. */
 int32_t rm_constants_speed_of_light(double *out, rm_constants_detail *detail);
