@@ -101,11 +101,11 @@ int32_t rm_constants_uncertainty_batch(const uint32_t *c, size_t c_len, double *
 /* Relative uncertainties. Memory, length and failure rules are those of rm_constants_value_batch. */
 int32_t rm_constants_relative_uncertainty_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
 
-/* Adjustment values. Memory, length and failure rules are those of rm_constants_value_batch. */
-int32_t rm_constants_value_in_batch(const uint32_t *c, size_t c_len, const uint16_t *year, size_t year_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+/* The year array has c_len elements. Adjustment values. Memory, length and failure rules are those of rm_constants_value_batch. */
+int32_t rm_constants_value_in_batch(const uint32_t *c, size_t c_len, const uint16_t *year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
 
-/* Changes in standard uncertainty units. Memory, length and failure rules are those of rm_constants_value_batch. */
-int32_t rm_constants_change_in_sigma_batch(const uint32_t *c, size_t c_len, const uint16_t *from_year, size_t from_len, const uint16_t *to_year, size_t to_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+/* Both year arrays have c_len elements. Changes in standard uncertainty units. Memory, length and failure rules are those of rm_constants_value_batch. */
+int32_t rm_constants_change_in_sigma_batch(const uint32_t *c, size_t c_len, const uint16_t *from_year, const uint16_t *to_year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
 
 /* The value of the constant of that name, as `rm_constants_value` gives it. */
 int32_t rm_constants_speed_of_light(double *out, rm_constants_detail *detail);

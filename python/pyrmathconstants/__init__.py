@@ -70,6 +70,7 @@ class ConstantsError(ValueError):
         self.kind = kind
         self.name = name
         self.reason = reason
+        self.index: int | None = None
 
 
 class ConstantsOverflowError(ConstantsError, OverflowError):
@@ -947,9 +948,12 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
     dest = (ctypes.c_double * n).from_buffer(view)
     args = []
     values = []
-    for a in arrays:
-        args.extend([ctypes.POINTER(a._type_), _sz])
-        values.extend([a, n])
+    for i, a in enumerate(arrays):
+        args.append(ctypes.POINTER(a._type_))
+        values.append(a)
+        if i == 0:
+            args.append(_sz)
+            values.append(n)
     args.extend([ctypes.POINTER(ctypes.c_double), _sz, ctypes.POINTER(_sz)])
     failed, detail = _sz(), _Detail()
     status = _bind("rm_constants_" + fn, args)(*values, dest, n, ctypes.byref(failed), ctypes.byref(detail))

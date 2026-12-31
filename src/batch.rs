@@ -32,8 +32,11 @@ pub enum BatchError {
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Length { input, expected, actual } =>
-                write!(f, "`{input}` has length {actual}, expected {expected}"),
+            Self::Length {
+                input,
+                expected,
+                actual,
+            } => write!(f, "`{input}` has length {actual}, expected {expected}"),
             Self::Element { index, error } => write!(f, "row {index}: {error}"),
         }
     }
@@ -42,17 +45,30 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 fn length(input: &'static str, expected: usize, actual: usize) -> Result<(), BatchError> {
-    if actual == expected { Ok(()) } else { Err(BatchError::Length { input, expected, actual }) }
+    if actual == expected {
+        Ok(())
+    } else {
+        Err(BatchError::Length {
+            input,
+            expected,
+            actual,
+        })
+    }
 }
 
-fn write_rows(rows: impl Iterator<Item = Result<f64, Error>>, out: &mut [f64]) -> Result<(), BatchError> {
+fn write_rows(
+    rows: impl Iterator<Item = Result<f64, Error>>,
+    out: &mut [f64],
+) -> Result<(), BatchError> {
     let mut first = Ok(());
     for (index, (row, dest)) in rows.zip(out).enumerate() {
         match row {
             Ok(value) => *dest = value,
             Err(error) => {
                 *dest = f64::NAN;
-                if first.is_ok() { first = Err(BatchError::Element { index, error }); }
+                if first.is_ok() {
+                    first = Err(BatchError::Element { index, error });
+                }
             }
         }
     }
@@ -98,7 +114,10 @@ pub fn relative_uncertainty_batch(c: &[Constant], out: &mut [f64]) -> Result<(),
 pub fn value_in_batch(c: &[Constant], year: &[u16], out: &mut [f64]) -> Result<(), BatchError> {
     length("year", c.len(), year.len())?;
     length("out", c.len(), out.len())?;
-    write_rows(c.iter().zip(year).map(|(&c, &y)| crate::value_in(c, y)), out)
+    write_rows(
+        c.iter().zip(year).map(|(&c, &y)| crate::value_in(c, y)),
+        out,
+    )
 }
 
 /// Changes in standard uncertainty units, bit for bit as [`crate::change_in_sigma`].
@@ -108,11 +127,19 @@ pub fn value_in_batch(c: &[Constant], year: &[u16], out: &mut [f64]) -> Result<(
 /// scalar error is returned with its index after all rows have been written.
 /// Method: `docs/methods/batch.md#change_in_sigma_batch`.
 pub fn change_in_sigma_batch(
-    c: &[Constant], from_year: &[u16], to_year: &[u16], out: &mut [f64],
+    c: &[Constant],
+    from_year: &[u16],
+    to_year: &[u16],
+    out: &mut [f64],
 ) -> Result<(), BatchError> {
     length("from_year", c.len(), from_year.len())?;
     length("to_year", c.len(), to_year.len())?;
     length("out", c.len(), out.len())?;
-    write_rows(c.iter().zip(from_year).zip(to_year)
-        .map(|((&c, &from), &to)| crate::change_in_sigma(c, from, to)), out)
+    write_rows(
+        c.iter()
+            .zip(from_year)
+            .zip(to_year)
+            .map(|((&c, &from), &to)| crate::change_in_sigma(c, from, to)),
+        out,
+    )
 }
