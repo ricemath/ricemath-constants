@@ -923,7 +923,7 @@ __all__ = [
 ]
 
 
-def _batch_output(out: Any) -> memoryview:
+def _batch_output(out: Any) -> memoryview[float]:
     """Validate and flatten the caller's writable native double buffer."""
     view = memoryview(out)
     if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d"):
