@@ -16,7 +16,11 @@ fn page() -> String {
 fn reference_has_reading_aids_and_relationships_for_every_function() {
     // Given the reference, when read, then its introductions and every function explain the call order.
     let text = page();
-    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
+    for heading in [
+        "In plain words",
+        "Words to know",
+        "How the parts fit together",
+    ] {
         assert!(text.contains(&format!("\n## {heading}\n")), "{heading}");
     }
     for label in ["What you can do with it", "Who uses it", "Main topics"] {
@@ -32,7 +36,9 @@ fn reference_has_reading_aids_and_relationships_for_every_function() {
             .unwrap_or_else(|| panic!("{heading} needs call relationships"));
         assert!(fits.contains("](#"), "{heading} needs a related function");
     }
-    let (intro, _) = text.split_once("## Number types").expect("number forms remain");
+    let (intro, _) = text
+        .split_once("## Number types")
+        .expect("number forms remain");
     assert!(intro.contains("https://en.wikipedia.org/wiki/"));
     assert!(intro.contains("<abbr title=\""));
 }
@@ -46,7 +52,13 @@ fn local_reading_links_have_targets_and_drawings_have_alternative_text() {
         let anchor: String = line
             .chars()
             .filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '_' | '-'))
-            .map(|c| if c == ' ' { '-' } else { c.to_ascii_lowercase() })
+            .map(|c| {
+                if c == ' ' {
+                    '-'
+                } else {
+                    c.to_ascii_lowercase()
+                }
+            })
             .collect();
         anchors.push(anchor);
     }
@@ -76,7 +88,14 @@ fn drawings_are_small_self_contained_and_accessible() {
             .expect("the drawing is UTF-8 SVG");
         assert!(svg.len() <= 40 * 1024);
         assert!(svg.contains("<title>") && svg.contains("<desc>"));
-        for banned in ["<script", "href=", "url(", "<foreignObject", "<!ENTITY", "@font-face"] {
+        for banned in [
+            "<script",
+            "href=",
+            "url(",
+            "<foreignObject",
+            "<!ENTITY",
+            "@font-face",
+        ] {
             assert!(!svg.contains(banned), "{target}: {banned}");
         }
         for token in svg.split_whitespace() {
@@ -92,6 +111,9 @@ fn drawings_are_small_self_contained_and_accessible() {
                 .expect("font size is in pixels");
             assert!(size >= 12);
         }
-        assert!(svg.contains("fill=\"#ffffff\""), "drawing has a white background");
+        assert!(
+            svg.contains("fill=\"#ffffff\""),
+            "drawing has a white background"
+        );
     }
 }
