@@ -1,23 +1,13 @@
 //! Replays the fixtures of tests/data/ through the exported worksheet functions (with real XLOPER12 values)
 //! and compares with the Rust crate. Also checks the coverage of the C header, the errors and the registration.
 
-#![expect(
-    unused_qualifications,
-    trivial_casts,
-    clippy::unwrap_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::borrow_as_ptr,
-    clippy::undocumented_unsafe_blocks,
-    clippy::cast_precision_loss,
-    clippy::cognitive_complexity,
-    clippy::std_instead_of_core,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::too_many_lines,
-    clippy::uninlined_format_args,
-    reason = "the test calls the Excel exports with raw pointers and replays whole fixtures"
-)]
+
+
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
+
+fn column(row: &[String], i: usize) -> TestResult<&str> {
+    row.get(i).map(String::as_str).ok_or_else(|| "missing fixture column".into())
+}
 
 use ricemath_constants as rm;
 use ricemath_constants_xll::core::{Arg, ErrorKind, FUNCTIONS, Failure, Out};
@@ -39,8 +29,8 @@ struct Holder {
     _units: Option<Vec<u16>>,
 }
 
-fn holder(a: &Arg) -> Holder {
-    match a {
+fn holder(a: &Arg) -> TestResult<Holder> {
+    Ok(match a {
         Arg::Num(n) => Holder {
             x: Xloper12 {
                 val: XlValue { num: *n },
@@ -58,7 +48,8 @@ fn holder(a: &Arg) -> Holder {
         Arg::Text(t) => {
             let mut u: Vec<u16> = vec![0];
             u.extend(t.encode_utf16());
-            u[0] = u16::try_from(u.len() - 1).unwrap();
+            let length = u16::try_from(u.len() - 1)?;
+            *u.first_mut().ok_or("missing string length")? = length;
             let p = u.as_mut_ptr();
             Holder {
                 x: Xloper12 {
@@ -76,33 +67,33 @@ fn holder(a: &Arg) -> Holder {
             x: Xloper12::empty(0x0040),
             _units: None,
         },
-    }
+    })
 }
 
-fn symbol_of(name: &str) -> &'static str {
-    FUNCTIONS
+fn symbol_of(name: &str) -> TestResult<&'static str> {
+    Ok(FUNCTIONS
         .iter()
         .find(|s| s.name == name)
-        .unwrap_or_else(|| panic!("no function {name}"))
-        .symbol
+        .ok_or_else(|| format!("no function {name}"))?
+        .symbol)
 }
 
 /// Calls the exported function of a worksheet name, reads the result and gives it back to `xlAutoFree12`.
-fn call(name: &str, args: &[Arg]) -> Reply {
-    let symbol = symbol_of(name);
-    let h: Vec<Holder> = args.iter().map(holder).collect();
-    let p: Vec<*const Xloper12> = h.iter().map(|x| &x.x as *const Xloper12).collect();
+fn call(name: &str, args: &[Arg]) -> TestResult<Reply> {
+    let symbol = symbol_of(name)?;
+    let h: Vec<Holder> = args.iter().map(holder).collect::<TestResult<_>>()?;
+    let p: Vec<*const Xloper12> = h.iter().map(|x| &raw const x.x).collect();
     let export = EXPORTS
         .iter()
         .find(|e| e.0 == symbol)
-        .unwrap_or_else(|| panic!("no export {symbol}"))
+        .ok_or_else(|| format!("no export {symbol}"))?
         .1;
     let r = match (export, p.as_slice()) {
         (Export::A0(f), []) => f(),
         (Export::A1(f), [a]) => f(*a),
         (Export::A2(f), [a, b]) => f(*a, *b),
         (Export::A3(f), [a, b, c]) => f(*a, *b, *c),
-        _ => panic!("{name}: wrong number of arguments"),
+        _ => return Err(format!("{name}: wrong number of arguments").into()),
     };
     assert!(!r.is_null());
     // SAFETY: `r` is a result of an export; it stays valid until `xlAutoFree12`.
@@ -112,29 +103,32 @@ fn call(name: &str, args: &[Arg]) -> Reply {
         "{name}: the result must ask for xlAutoFree12"
     );
     let out = match x.xltype & 0x0FFF {
+        // SAFETY: the matched type tag identifies the error union field.
         XLTYPE_ERR => Reply::Err(unsafe { x.val.err }),
+        // SAFETY: the matched type tag identifies the numeric union field.
         XLTYPE_NUM => Reply::Out(Out::Num(unsafe { x.val.num })),
+        // SAFETY: the matched type tag identifies the logical union field.
         XLTYPE_BOOL => Reply::Out(Out::Bool(unsafe { x.val.w } != 0)),
         _ => match read_arg(r) {
             Arg::Text(t) => Reply::Out(Out::Text(t)),
-            other => panic!("{name}: unexpected result {other:?}"),
+            other => { xlAutoFree12(r); return Err(format!("{name}: unexpected result {other:?}").into()); },
         },
     };
     xlAutoFree12(r);
-    out
+    Ok(out)
 }
 
-fn num(name: &str, args: &[Arg]) -> f64 {
-    match call(name, args) {
-        Reply::Out(Out::Num(x)) => x,
-        other => panic!("{name}: {other:?}"),
+fn num(name: &str, args: &[Arg]) -> TestResult<f64> {
+    match call(name, args)? {
+        Reply::Out(Out::Num(x)) => Ok(x),
+        other => Err(format!("{name}: {other:?}").into()),
     }
 }
 
-fn text(name: &str, args: &[Arg]) -> String {
-    match call(name, args) {
-        Reply::Out(Out::Text(x)) => x,
-        other => panic!("{name}: {other:?}"),
+fn text(name: &str, args: &[Arg]) -> TestResult<String> {
+    match call(name, args)? {
+        Reply::Out(Out::Text(x)) => Ok(x),
+        other => Err(format!("{name}: {other:?}").into()),
     }
 }
 
@@ -142,133 +136,135 @@ fn f(name: &str) -> String {
     format!("RM.CONSTANTS.{name}")
 }
 
-fn data(name: &str) -> Vec<Vec<String>> {
+fn data(name: &str) -> TestResult<Vec<Vec<String>>> {
     let path = format!("{}/../tests/data/{name}", env!("CARGO_MANIFEST_DIR"));
-    std::fs::read_to_string(path)
-        .unwrap()
+    Ok(std::fs::read_to_string(path)?
         .lines()
         .skip(1)
         .filter(|l| !l.is_empty())
         .map(|l| l.split('\t').map(str::to_string).collect())
-        .collect()
+        .collect())
 }
 
-fn idx(i: usize) -> Arg {
-    Arg::Num(i as f64)
+fn idx(i: usize) -> TestResult<Arg> {
+    Ok(Arg::Num(f64::from(u32::try_from(i)?)))
 }
 
 #[test]
-fn every_constant_equals_the_rust_result_bit_for_bit() {
+fn every_constant_equals_the_rust_result_bit_for_bit() -> TestResult {
     for (i, c) in rm::list().enumerate() {
         let m = rm::measured(c);
         assert_eq!(
-            num(&f("VALUE"), &[idx(i)]).to_bits(),
+            num(&f("VALUE"), &[idx(i)?])?.to_bits(),
             m.value().to_bits(),
             "value {i}"
         );
         assert_eq!(
-            num(&f("UNCERTAINTY"), &[idx(i)]).to_bits(),
+            num(&f("UNCERTAINTY"), &[idx(i)?])?.to_bits(),
             m.std_dev().to_bits(),
             "u {i}"
         );
         assert_eq!(
-            num(&f("RELATIVE_UNCERTAINTY"), &[idx(i)]).to_bits(),
+            num(&f("RELATIVE_UNCERTAINTY"), &[idx(i)?])?.to_bits(),
             rm::relative_uncertainty(c).to_bits()
         );
         assert_eq!(
-            call(&f("IS_EXACT"), &[idx(i)]),
+            call(&f("IS_EXACT"), &[idx(i)?])?,
             Reply::Out(Out::Bool(rm::is_exact(c)))
         );
-        assert_eq!(text(&f("UNIT"), &[idx(i)]), rm::unit(c));
-        assert_eq!(text(&f("NAME"), &[idx(i)]), rm::name(c));
-        assert_eq!(text(&f("KEY"), &[idx(i)]), rm::key(c));
+        assert_eq!(text(&f("UNIT"), &[idx(i)?])?, rm::unit(c));
+        assert_eq!(text(&f("NAME"), &[idx(i)?])?, rm::name(c));
+        assert_eq!(text(&f("KEY"), &[idx(i)?])?, rm::key(c));
         // The text form of the argument gives the same constant.
         let key = Arg::Text(rm::key(c).to_string());
         assert_eq!(
-            num(&f("VALUE"), std::slice::from_ref(&key)).to_bits(),
+            num(&f("VALUE"), core::slice::from_ref(&key))?.to_bits(),
             m.value().to_bits()
         );
         assert_eq!(
-            num(&f("FROM_KEY"), &[Arg::Text(rm::key(c).to_string())]),
-            i as f64
+            num(&f("FROM_KEY"), &[Arg::Text(rm::key(c).to_string())])?,
+            f64::from(u32::try_from(i)?)
         );
         for y in rm::years() {
             let want = rm::value_in(c, *y);
             match want {
                 Ok(v) => {
                     assert_eq!(
-                        num(&f("VALUE_IN"), &[idx(i), Arg::Num(f64::from(*y))]).to_bits(),
+                        num(&f("VALUE_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?.to_bits(),
                         v.to_bits()
                     );
                     assert_eq!(
-                        call(&f("IS_EXACT_IN"), &[idx(i), Arg::Num(f64::from(*y))]),
-                        Reply::Out(Out::Bool(rm::is_exact_in(c, *y).unwrap()))
+                        call(&f("IS_EXACT_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?,
+                        Reply::Out(Out::Bool(rm::is_exact_in(c, *y)?))
                     );
                 }
                 Err(_) => assert_eq!(
-                    call(&f("VALUE_IN"), &[idx(i), Arg::Num(f64::from(*y))]),
+                    call(&f("VALUE_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?,
                     Reply::Err(XLERR_NUM)
                 ),
             }
             for z in rm::years() {
-                let a = [idx(i), Arg::Num(f64::from(*y)), Arg::Num(f64::from(*z))];
+                let a = [idx(i)?, Arg::Num(f64::from(*y)), Arg::Num(f64::from(*z))];
                 match rm::change_in_sigma(c, *y, *z) {
-                    Ok(v) => assert_eq!(num(&f("CHANGE_IN_SIGMA"), &a).to_bits(), v.to_bits()),
-                    Err(_) => assert!(matches!(call(&f("CHANGE_IN_SIGMA"), &a), Reply::Err(_))),
+                    Ok(v) => assert_eq!(num(&f("CHANGE_IN_SIGMA"), &a)?.to_bits(), v.to_bits()),
+                    Err(_) => assert!(matches!(call(&f("CHANGE_IN_SIGMA"), &a)?, Reply::Err(_))),
                 }
             }
         }
     }
-    assert_eq!(num(&f("CODATA_YEAR"), &[]), f64::from(rm::codata_year()));
+    assert_eq!(num(&f("CODATA_YEAR"), &[])?, f64::from(rm::codata_year()));
+    Ok(())
 }
 
 #[test]
-fn named_fixtures_replay_through_the_registered_functions() {
-    for r in data("named_constants.tsv") {
+fn named_fixtures_replay_through_the_registered_functions() -> TestResult {
+    for r in data("named_constants.tsv")? {
         let (function, key, expected, sd) = (
-            &r[0],
-            &r[1],
-            r[2].parse::<f64>().unwrap(),
-            r[3].parse::<f64>().unwrap(),
+            column(&r, 0)?,
+            column(&r, 1)?,
+            column(&r, 2)?.parse::<f64>()?,
+            column(&r, 3)?.parse::<f64>()?,
         );
-        let got = num(&f(&function.to_uppercase()), &[]);
+        let got = num(&f(&function.to_uppercase()), &[])?;
         assert!(
             (got - expected).abs() <= 1e-15 * expected.abs(),
             "{function}: {got} {expected}"
         );
-        let by_key = num(&f("VALUE"), &[Arg::Text(key.clone())]);
+        let by_key = num(&f("VALUE"), &[Arg::Text(key.to_string())])?;
         assert_eq!(by_key.to_bits(), got.to_bits(), "{function} by key {key}");
-        let u = num(&f("UNCERTAINTY"), &[Arg::Text(key.clone())]);
+        let u = num(&f("UNCERTAINTY"), &[Arg::Text(key.to_string())])?;
         assert!(
             (u - sd).abs() <= 1e-15 * sd.abs().max(1e-300),
             "{function} uncertainty {u} {sd}"
         );
     }
+    Ok(())
 }
 
 #[test]
-fn earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings() {
-    let rows = data("earlier_years.tsv");
+fn earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings() -> TestResult {
+    let rows = data("earlier_years.tsv")?;
     assert!(rows.len() > 900);
     for r in rows {
         let (kind, key, y, from) = (
-            &r[0],
-            &r[1],
-            r[2].parse::<f64>().unwrap(),
-            r[3].parse::<f64>().unwrap(),
+            column(&r, 0)?,
+            column(&r, 1)?,
+            column(&r, 2)?.parse::<f64>()?,
+            column(&r, 3)?.parse::<f64>()?,
         );
-        let want = r[4].parse::<f64>().unwrap();
-        let k = Arg::Text(key.clone());
+        let want = column(&r, 4)?.parse::<f64>()?;
+        let k = Arg::Text(key.to_string());
         if kind == "value" {
-            let got = num(&f("VALUE_IN"), &[k, Arg::Num(y)]);
+            let got = num(&f("VALUE_IN"), &[k, Arg::Num(y)])?;
             assert!(
                 (got - want).abs() <= 1e-15 * want.abs(),
                 "{key} {y}: {got} {want}"
             );
         } else {
-            let got = num(&f("CHANGE_IN_SIGMA"), &[k, Arg::Num(from), Arg::Num(y)]);
-            let c = rm::find(key).unwrap();
-            let m = rm::measured_in(c, from as u16).unwrap();
+            let got = num(&f("CHANGE_IN_SIGMA"), &[k, Arg::Num(from), Arg::Num(y)])?;
+            let c = rm::find(key)?;
+            let from_year: u16 = column(&r, 3)?.parse()?;
+            let m = rm::measured_in(c, from_year)?;
             let tolerance = 3e-16 * m.value().abs() / m.std_dev() + 1e-12 * want.abs();
             assert!(
                 (got - want).abs() <= tolerance,
@@ -276,10 +272,11 @@ fn earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings() {
             );
         }
     }
+    Ok(())
 }
 
 #[test]
-fn rejected_input_gives_the_kind_and_the_argument() {
+fn rejected_input_gives_the_kind_and_the_argument() -> TestResult {
     let cases: Vec<(&str, Vec<Arg>, ErrorKind, &str)> = vec![
         ("VALUE", vec![Arg::Num(100_000.0)], ErrorKind::Num, "c"),
         ("VALUE", vec![Arg::Num(-1.0)], ErrorKind::Num, "c"),
@@ -353,7 +350,7 @@ fn rejected_input_gives_the_kind_and_the_argument() {
         ("FROM_KEY", vec![Arg::Num(3.0)], ErrorKind::Value, "text"),
     ];
     for (name, args, kind, argument) in cases {
-        let spec = FUNCTIONS.iter().find(|s| s.name == f(name)).unwrap();
+        let spec = FUNCTIONS.iter().find(|s| s.name == f(name)).ok_or("missing function")?;
         let err: Failure = (spec.run)(&args).expect_err(name);
         assert_eq!(
             (err.kind, err.argument.as_str()),
@@ -366,24 +363,26 @@ fn rejected_input_gives_the_kind_and_the_argument() {
         } else {
             XLERR_VALUE
         };
-        assert_eq!(call(&f(name), &args), Reply::Err(code), "{name} {args:?}");
+        assert_eq!(call(&f(name), &args)?, Reply::Err(code), "{name} {args:?}");
     }
+    Ok(())
 }
 
 #[test]
-fn the_functions_still_work_after_errors() {
+fn the_functions_still_work_after_errors() -> TestResult {
     for n in 0..2000 {
-        let _ = call(&f("FIND"), &[Arg::Text("nope".into())]);
-        let _ = call(&f("NAME"), &[Arg::Num(f64::from(n % 300))]);
+        let _ = call(&f("FIND"), &[Arg::Text("nope".into())])?;
+        let _ = call(&f("NAME"), &[Arg::Num(f64::from(n % 300))])?;
     }
     assert_eq!(
-        num(&f("VALUE"), &[Arg::Text("speed_of_light".into())]),
+        num(&f("VALUE"), &[Arg::Text("speed_of_light".into())])?,
         299_792_458.0
     );
+    Ok(())
 }
 
 #[test]
-fn exports_and_functions_agree() {
+fn exports_and_functions_agree() -> TestResult {
     // The exports and the table agree: each export has a function and each function an export.
     for s in FUNCTIONS {
         assert!(
@@ -393,10 +392,11 @@ fn exports_and_functions_agree() {
         );
     }
     assert_eq!(EXPORTS.len(), FUNCTIONS.len());
+    Ok(())
 }
 
 #[test]
-fn registration_data_is_complete_and_inside_the_excel_limits() {
+fn registration_data_is_complete_and_inside_the_excel_limits() -> TestResult {
     let mut names = std::collections::HashSet::new();
     for s in FUNCTIONS {
         let r = register_call(s);
@@ -415,29 +415,31 @@ fn registration_data_is_complete_and_inside_the_excel_limits() {
         assert!(s.args.len() <= 3);
     }
     assert!(FUNCTIONS.len() <= 50);
+    Ok(())
 }
 
 #[test]
-fn the_xloper_has_the_size_of_the_excel_structure() {
+fn the_xloper_has_the_size_of_the_excel_structure() -> TestResult {
     #[cfg(target_pointer_width = "64")]
     assert_eq!(core::mem::size_of::<Xloper12>(), 24);
+    Ok(())
 }
 
 #[test]
-fn each_c_function_has_a_worksheet_function_or_a_reason_on_the_page() {
+fn each_c_function_has_a_worksheet_function_or_a_reason_on_the_page() -> TestResult {
     let header = std::fs::read_to_string(format!(
         "{}/../capi/include/ricemath_constants.h",
         env!("CARGO_MANIFEST_DIR")
     ))
-    .unwrap();
+    ?;
     let page =
-        std::fs::read_to_string(format!("{}/README.md", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        std::fs::read_to_string(format!("{}/README.md", env!("CARGO_MANIFEST_DIR")))?;
     let mut seen = 0;
     for line in header
         .lines()
         .filter(|l| l.starts_with("int32_t rm_constants_"))
     {
-        let c_name = line["int32_t ".len()..].split('(').next().unwrap();
+        let c_name = line.strip_prefix("int32_t ").ok_or("missing C return type")?.split('(').next().ok_or("missing C name")?;
         seen += 1;
         if FUNCTIONS.iter().any(|s| s.c_function == c_name) {
             continue;
@@ -451,7 +453,7 @@ fn each_c_function_has_a_worksheet_function_or_a_reason_on_the_page() {
         });
         let key = if named_u { "_U" } else { short };
         assert!(
-            page.contains(&format!("`{key}`")) || page.contains(&format!("`{}_u`", key)),
+            page.contains(&format!("`{key}`")) || page.contains(&format!("`{key}_u`")),
             "page does not name {c_name}"
         );
     }
@@ -465,4 +467,5 @@ fn each_c_function_has_a_worksheet_function_or_a_reason_on_the_page() {
     for s in FUNCTIONS {
         assert!(page.contains(s.name), "page does not describe {}", s.name);
     }
+    Ok(())
 }
