@@ -194,9 +194,12 @@ above 2^53; a future `_i64` form is necessary to check that conversion. An
 `int32_t` fits into `int64_t` without loss.
 
 The named getters and `value_in`, `measured_in`, and `change_in_sigma` have the
-listed `_f32` forms. Other functions have no listed number form: they return
-text, indexes, flags or lists, or the shared list does not select them. The
-existing list and buffer functions keep their caller-owned storage.
+listed `_f32` forms. `find`, `from_key`, `search`, `list`, `codata_year`, `years`
+and `is_exact_in` have no such forms: they return indexes, flags or lists rather
+than real numbers. The generic `value`, `uncertainty`, `relative_uncertainty`
+and `measured` calls have no forms selected by the shared index. Text and flag
+getters keep their existing types. List and buffer functions keep their
+caller-owned storage, with no allocation by the library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
