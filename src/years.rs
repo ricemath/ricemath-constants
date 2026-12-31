@@ -170,3 +170,8 @@ pub fn change_in_sigma(c: Constant, from_year: u16, to_year: u16) -> Result<f64,
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/years.rs"]
+mod forms;
+pub use forms::*;

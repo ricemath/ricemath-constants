@@ -38,7 +38,10 @@ pub use uncertain::{
     Budget, Field, Fraction, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind,
 };
-pub use years::{change_in_sigma, is_exact_in, measured_in, value_in, years};
+pub use years::{
+    change_in_sigma, change_in_sigma_f32, is_exact_in, measured_in, measured_in_f32, value_in,
+    value_in_f32, years,
+};
 
 use table_2022::{Entry, TABLE};
 
