@@ -17,8 +17,8 @@ import builtins
 import ctypes
 import os
 import sys
-from pathlib import Path
 import typing
+from pathlib import Path
 from typing import Any
 
 __version__ = "0.1.0"
