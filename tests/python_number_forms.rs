@@ -4,6 +4,9 @@ use std::process::Command;
 
 #[test]
 fn python_number_forms_are_current() {
+    let page = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/python/README.md"))
+        .expect("read the Python package page");
+    assert!(page.contains("## Number types"));
     let output = Command::new("python3")
         .args(["-I", "tools/gen_python.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

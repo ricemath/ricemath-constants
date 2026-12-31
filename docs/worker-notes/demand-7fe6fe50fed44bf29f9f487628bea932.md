@@ -1,3 +1,5 @@
 I will inspect the Python generator and number-form metadata, then implement only the listed forms.
 I will preserve the existing constant results and document why integer and ratio forms do not apply.
 I will add coverage and focused tests, run the available lint commands, and leave the full gate to merge tests.
+The metadata has 23 f32 forms and no ratio/integer forms; added a generator and typed exports using the C boundary.
+The requested mw-test wrapper failed before running Rust tests because it passed pytest's --collect-only to cargo; focused native commands will verify the changes.
