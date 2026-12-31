@@ -33,6 +33,7 @@ fn files_exist() {
         "release-ci.yml",
         "wheels.yml",
         "c-release.yml",
+        "npm.yml",
     ] {
         assert!(names.iter().any(|n| n == want), "missing {want}");
     }
@@ -406,4 +407,32 @@ fn c_release_matrix_has_arm_windows_and_the_x86_64_levels() {
     assert!(!cr.contains("target-cpu=native"));
     assert!(cr.contains("package=\"${package}-${LEVEL}\""));
     assert!(cr.contains("-eq 10"));
+}
+
+#[test]
+fn npm_manual_run_is_dry_and_publish_is_tag_only() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(".github").is_dir() {
+        eprintln!("npm workflow check skipped: .github is absent from this crate archive");
+        return;
+    }
+    let text = root_file(".github/workflows/npm.yml");
+    let (build, publish) = text.split_once("\n  publish:\n").expect("publish job");
+    assert!(build.contains("tags: ['npm-v*']"));
+    assert!(build.contains("workflow_dispatch:"));
+    assert!(build.contains("if: github.event_name == 'workflow_dispatch'\n        run: npm publish --dry-run --access public"));
+    assert!(!build.contains("id-token: write"));
+    for line in build.lines().filter(|line| line.contains("npm publish")) {
+        assert!(line.contains("--dry-run"), "build must never publish");
+    }
+    assert!(publish.contains("needs: build"));
+    assert!(publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')"));
+    assert!(publish.contains("environment: npm"));
+    assert_eq!(publish.matches("id-token: write").count(), 1);
+    assert!(publish.contains("npm publish --provenance --access public"));
+    assert!(!text.contains("NODE_AUTH_TOKEN") && !text.contains("secrets."));
+    assert!(build.contains("RICEMATH_CONSTANTS_RESULTS="));
+    assert!(build.contains("node --test wasm/js/test/package.mjs"));
+    assert_eq!(text.matches("bash wasm/build-npm.sh").count(), 2);
+    assert!(build.contains("npm-v${v}"));
 }
