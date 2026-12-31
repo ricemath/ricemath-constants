@@ -132,6 +132,7 @@ jobs:
               set -- $EXTRA_ARGS
               cargo test --release --locked -j 2 --workspace --exclude "$WASM_PACKAGE" --exclude "$CRATE_NAME" "$@"
               cargo package --no-verify --allow-dirty --config '"'"'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'"'"' -p "$CRATE_NAME"
+              set +f
               package_root="${CARGO_TARGET_DIR:-target}/package"
               set -- "$package_root"/"$CRATE_NAME"-*.crate
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
