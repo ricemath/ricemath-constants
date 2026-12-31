@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+years	-	-	-	-	-			no real number
+value_in	yes	rounded	-	-	-		Constant::Planck, 2014	no real parameter
+measured_in	yes	rounded	-	-	-		Constant::Planck, 2014	no real parameter
+is_exact_in	-	-	-	-	-			no real number
+change_in_sigma	yes	rounded	-	-	-		Constant::Planck, 2010, 2014	no real parameter

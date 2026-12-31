@@ -746,3 +746,8 @@ pub const fn faraday() -> f64 {
 pub fn faraday_u() -> Measured<f64> {
     crate::measured(Constant::FaradayConstant)
 }
+
+#[rustfmt::skip]
+#[path = "generated/named.rs"]
+mod forms;
+pub use forms::*;
