@@ -30,6 +30,9 @@ fn npm_workflow_and_gate_have_their_package_builder() {
     assert!(gate.contains("bash wasm/build-npm.sh"));
     assert!(gate.contains("node --test wasm/js/test/package.mjs"));
     for name in ["wasm/Cargo.toml", "wasm/js/test/package.mjs"] {
-        assert!(root.join(name).is_file(), "npm builder input missing: {name}");
+        assert!(
+            root.join(name).is_file(),
+            "npm builder input missing: {name}"
+        );
     }
 }
