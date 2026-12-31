@@ -11,7 +11,7 @@
 ## In plain words
 
 This library gives the recommended values of [physical constants](https://en.wikipedia.org/wiki/Physical_constant).
-It keeps each value with its <abbr title="The stated spread of a measured value, expressed as a standard deviation.">standard uncertainty</abbr>, its [unit](https://en.wikipedia.org/wiki/Unit_of_measurement) and whether it is exact.
+It keeps each value with its <abbr title="The stated spread of a measured value, expressed as a standard deviation.">standard uncertainty</abbr>, its [unit](https://en.wikipedia.org/wiki/Unit_of_measurement) and whether it is <abbr title="A value with no measurement uncertainty.">exact</abbr>.
 
 **What you can do with it:**
 
@@ -66,7 +66,7 @@ The links here are reading aids, not sources for the table values.
 - **Uncertainty budget:** An [uncertainty budget](https://en.wikipedia.org/wiki/Measurement_uncertainty) separates the contributions to a result's uncertainty.
 - **Sigma:** [Sigma in a standard score](https://en.wikipedia.org/wiki/Standard_score) denotes the standard deviation used to express a change without a unit.
 - **Speed of light:** The [speed of light](https://en.wikipedia.org/wiki/Speed_of_light) describes how fast light travels in a vacuum.
-- **Planck constant and reduced Planck constant:** The [Planck constant](https://en.wikipedia.org/wiki/Planck_constant) relates a light quantum's energy to its frequency, and its reduced form is used with angular frequency.
+- **Planck constant and reduced Planck constant:** The [Planck constant](https://en.wikipedia.org/wiki/Planck_constant) relates a [light quantum](https://en.wikipedia.org/wiki/Photon)'s energy to its frequency, and its reduced form is used with [angular frequency](https://en.wikipedia.org/wiki/Angular_frequency).
 - **Elementary charge:** The [elementary charge](https://en.wikipedia.org/wiki/Elementary_charge) is the size of a proton's electric charge.
 - **Boltzmann constant:** The [Boltzmann constant](https://en.wikipedia.org/wiki/Boltzmann_constant) relates temperature to an energy scale.
 - **Avogadro constant and mole:** The [Avogadro constant](https://en.wikipedia.org/wiki/Avogadro_constant) gives the number of specified entities in a [mole](https://en.wikipedia.org/wiki/Mole_(unit)).
@@ -74,12 +74,12 @@ The links here are reading aids, not sources for the table values.
 - **Gravitational constant:** The [gravitational constant](https://en.wikipedia.org/wiki/Gravitational_constant) sets the strength of Newtonian gravity.
 - **Electron, proton and neutron mass:** The masses of the [electron](https://en.wikipedia.org/wiki/Electron), [proton](https://en.wikipedia.org/wiki/Proton) and [neutron](https://en.wikipedia.org/wiki/Neutron) describe how much mass each particle has.
 - **Atomic mass constant:** The [atomic mass constant](https://en.wikipedia.org/wiki/Atomic_mass_constant) is the mass scale used to compare atomic masses.
-- **Fine-structure constant:** The [fine-structure constant](https://en.wikipedia.org/wiki/Fine-structure_constant) describes the strength of the electromagnetic interaction without a unit.
+- **Fine-structure constant:** The [fine-structure constant](https://en.wikipedia.org/wiki/Fine-structure_constant) describes the strength of the [electromagnetic interaction](https://en.wikipedia.org/wiki/Electromagnetism) without a unit.
 - **Vacuum permittivity and permeability:** [Vacuum permittivity](https://en.wikipedia.org/wiki/Vacuum_permittivity) and [vacuum permeability](https://en.wikipedia.org/wiki/Vacuum_permeability) describe the electric and magnetic constants of empty space.
 - **Stefan–Boltzmann constant:** The [Stefan–Boltzmann constant](https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_constant) relates temperature to the power radiated per area by an ideal thermal emitter.
 - **Rydberg constant:** The [Rydberg constant](https://en.wikipedia.org/wiki/Rydberg_constant) sets a scale for atomic spectral lines.
 - **Bohr radius:** The [Bohr radius](https://en.wikipedia.org/wiki/Bohr_radius) sets a length scale for the hydrogen atom.
-- **Bohr magneton:** The [Bohr magneton](https://en.wikipedia.org/wiki/Bohr_magneton) is a scale for an electron's magnetic moment.
+- **Bohr magneton:** The [Bohr magneton](https://en.wikipedia.org/wiki/Bohr_magneton) is a scale for an electron's [magnetic moment](https://en.wikipedia.org/wiki/Magnetic_moment).
 - **Faraday constant:** The [Faraday constant](https://en.wikipedia.org/wiki/Faraday_constant) gives the electric charge per mole of elementary charges.
 
 ## How the parts fit together
