@@ -34,7 +34,7 @@ fn input<'a, T>(
     if p.is_null() {
         return Err(null(detail, name));
     }
-    if len > isize::MAX as usize / core::mem::size_of::<T>() {
+    if len > isize::MAX as usize / size_of::<T>() {
         return Err(fail(
             detail,
             RM_CONSTANTS_LENGTH,
@@ -64,7 +64,7 @@ fn run<T>(
     if out.is_null() && len != 0 {
         return null(detail, "out");
     }
-    if len > isize::MAX as usize / core::mem::size_of::<f64>() {
+    if len > isize::MAX as usize / size_of::<f64>() {
         return fail(
             detail,
             RM_CONSTANTS_LENGTH,
@@ -91,13 +91,13 @@ fn run<T>(
             }
         };
         // SAFETY: out is non-null for nonempty batches and the caller provides out_len aligned writable doubles, disjoint from inputs, failed and detail; i is below that length.
-        unsafe { out.add(i).write(value) };
+        unsafe { out.wrapping_add(i).write(value) };
     }
     status
 }
 
-/// Values for c_len constant indexes. All lengths must agree; length errors leave outputs unchanged.
-/// Failed rows get NaN; failed receives the first failing index, or SIZE_MAX on success.
+/// Values for `c_len` constant indexes. All lengths must agree; length errors leave outputs unchanged.
+/// Failed rows get NaN; failed receives the first failing index, or `SIZE_MAX` on success.
 /// Empty inputs may be NULL. Other pointers must be aligned and valid; all input and output regions must be disjoint.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_constants_value_batch(
@@ -123,7 +123,7 @@ pub extern "C" fn rm_constants_value_batch(
     )
 }
 
-/// Standard uncertainties. Memory, length and failure rules are those of rm_constants_value_batch.
+/// Standard uncertainties. Memory, length and failure rules are those of `rm_constants_value_batch`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_constants_uncertainty_batch(
     c: *const u32,
@@ -148,7 +148,7 @@ pub extern "C" fn rm_constants_uncertainty_batch(
     )
 }
 
-/// Relative uncertainties. Memory, length and failure rules are those of rm_constants_value_batch.
+/// Relative uncertainties. Memory, length and failure rules are those of `rm_constants_value_batch`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_constants_relative_uncertainty_batch(
     c: *const u32,
@@ -173,7 +173,7 @@ pub extern "C" fn rm_constants_relative_uncertainty_batch(
     )
 }
 
-/// The year array has c_len elements. Adjustment values. Memory, length and failure rules are those of rm_constants_value_batch.
+/// The year array has `c_len` elements. Adjustment values. Memory, length and failure rules are those of `rm_constants_value_batch`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_constants_value_in_batch(
     c: *const u32,
@@ -206,7 +206,7 @@ pub extern "C" fn rm_constants_value_in_batch(
     )
 }
 
-/// Both year arrays have c_len elements. Changes in standard uncertainty units. Memory, length and failure rules are those of rm_constants_value_batch.
+/// Both year arrays have `c_len` elements. Changes in standard uncertainty units. Memory, length and failure rules are those of `rm_constants_value_batch`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_constants_change_in_sigma_batch(
     c: *const u32,

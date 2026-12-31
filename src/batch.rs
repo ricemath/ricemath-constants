@@ -80,6 +80,11 @@ fn write_rows(
 /// # Errors
 /// Returns [`BatchError::Length`] for unequal lengths, without writing the output.
 /// Method: `docs/methods/batch.md#value_batch`.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/batch.md#value_batch`.
 pub fn value_batch(c: &[Constant], out: &mut [f64]) -> Result<(), BatchError> {
     length("out", c.len(), out.len())?;
     write_rows(c.iter().map(|&c| Ok(crate::value(c))), out)
@@ -89,6 +94,11 @@ pub fn value_batch(c: &[Constant], out: &mut [f64]) -> Result<(), BatchError> {
 ///
 /// # Errors
 /// Returns [`BatchError::Length`] for unequal lengths, without writing the output.
+/// Method: `docs/methods/batch.md#uncertainty_batch`.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
 /// Method: `docs/methods/batch.md#uncertainty_batch`.
 pub fn uncertainty_batch(c: &[Constant], out: &mut [f64]) -> Result<(), BatchError> {
     length("out", c.len(), out.len())?;
@@ -100,6 +110,11 @@ pub fn uncertainty_batch(c: &[Constant], out: &mut [f64]) -> Result<(), BatchErr
 /// # Errors
 /// Returns [`BatchError::Length`] for unequal lengths, without writing the output.
 /// Method: `docs/methods/batch.md#relative_uncertainty_batch`.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
+/// Method: `docs/methods/batch.md#relative_uncertainty_batch`.
 pub fn relative_uncertainty_batch(c: &[Constant], out: &mut [f64]) -> Result<(), BatchError> {
     length("out", c.len(), out.len())?;
     write_rows(c.iter().map(|&c| Ok(crate::relative_uncertainty(c))), out)
@@ -110,6 +125,11 @@ pub fn relative_uncertainty_batch(c: &[Constant], out: &mut [f64]) -> Result<(),
 /// # Errors
 /// Unequal lengths leave the output unchanged. Invalid rows get NaN; the first
 /// scalar error is returned with its index after all rows have been written.
+/// Method: `docs/methods/batch.md#value_in_batch`.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
 /// Method: `docs/methods/batch.md#value_in_batch`.
 pub fn value_in_batch(c: &[Constant], year: &[u16], out: &mut [f64]) -> Result<(), BatchError> {
     length("year", c.len(), year.len())?;
@@ -125,6 +145,11 @@ pub fn value_in_batch(c: &[Constant], year: &[u16], out: &mut [f64]) -> Result<(
 /// # Errors
 /// Unequal lengths leave the output unchanged. Invalid rows get NaN; the first
 /// scalar error is returned with its index after all rows have been written.
+/// Method: `docs/methods/batch.md#change_in_sigma_batch`.
+///
+/// # References
+///
+/// Defined by this library (definition); see the method section.
 /// Method: `docs/methods/batch.md#change_in_sigma_batch`.
 pub fn change_in_sigma_batch(
     c: &[Constant],

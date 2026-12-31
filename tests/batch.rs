@@ -9,9 +9,7 @@ fn scalar_bits_at_requested_lengths() {
         let mut out = vec![f64::NAN; n];
         type Call = fn(&[Constant], &mut [f64]) -> Result<(), BatchError>;
         let calls: [(Call, fn(Constant) -> f64); 3] = [
-            (
-                value_batch, value,
-            ),
+            (value_batch, value),
             (uncertainty_batch, uncertainty),
             (relative_uncertainty_batch, relative_uncertainty),
         ];
