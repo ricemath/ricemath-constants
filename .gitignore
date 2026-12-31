@@ -27,3 +27,7 @@ vb/**/obj/
 /docs/pages/bibliography.md
 # Fetched source documents: kept on disk for the extract tools, never in git or in the package.
 /docs/sources/*.pdf
+
+# npm build output; the Wasm module is shipped in the archive only.
+/wasm/js/constants.wasm
+/wasm/js/*.tgz

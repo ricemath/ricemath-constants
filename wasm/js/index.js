@@ -1,15 +1,26 @@
 // ES module of @ricemath/constants. It loads constants.wasm once (top-level await).
 // The wasm module has no imports and no allocator calls: text goes through two fixed buffers.
 
-const url = new URL('./constants.wasm', import.meta.url);
-let bytes;
-if (typeof process !== 'undefined' && process.versions && process.versions.node && url.protocol === 'file:') {
-  bytes = await (await import('node:fs/promises')).readFile(url);
-} else {
-  bytes = await (await fetch(url)).arrayBuffer();
+let x;
+
+/** Load the adjacent Wasm file, or replace it with caller-provided bytes. */
+export async function load(bytes) {
+  if (bytes === undefined) {
+    const url = new URL('./constants.wasm', import.meta.url);
+    if (typeof process !== 'undefined' && process.versions && process.versions.node && url.protocol === 'file:') {
+      bytes = await (await import('node:fs/promises')).readFile(url);
+    } else {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Cannot load constants.wasm: HTTP ${response.status}`);
+      bytes = await response.arrayBuffer();
+    }
+  }
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  x = instance.exports;
 }
-const { instance } = await WebAssembly.instantiate(bytes, {});
-const x = instance.exports;
+
+// Keep import-time initialization for existing callers.
+await load();
 
 const KINDS = { 1: 'invalid_input', 2: 'length', 5: 'internal' };
 const encoder = new TextEncoder();
