@@ -1,4 +1,4 @@
-//! Given the checkout, the NuGet package and workflow retain the package replay contract.
+//! Given the checkout, the `NuGet` package and workflow retain the package replay contract.
 use std::{fs, path::Path};
 
 fn checkout_file(name: &str) -> Option<String> {
