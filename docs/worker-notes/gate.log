@@ -680,3 +680,13 @@ readme: .[1] 299792458
    Compiling ricemath-constants-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/capi)
    Compiling ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/vendor/generated/num-core)
    Compiling ricemath-constants v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work)
+    Finished `release` profile [optimized] target(s) in 30.57s
+== Kotlin test: coverage
+coverage: 58 functions wrapped, 0 listed with a reason
+== Kotlin test: replay
+replay: 7372 checks. No float replay: the library has only double forms.
+== Kotlin test: errors
+errors: ok
+== Kotlin test: page
+page: ok
+== Kotlin page example
