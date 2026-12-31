@@ -58,3 +58,42 @@ fn errors_preserve_float_outputs() {
     );
     assert_eq!(value.to_bits(), 1_f32.to_bits());
 }
+
+#[test]
+fn each_declared_form_has_an_export_or_a_documented_omission() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let result = std::fs::read_to_string(root.join("docs/number-forms.tsv"));
+    assert!(result.is_ok(), "the number forms index must be readable");
+    let Ok(index) = result else { return };
+    let header = include_str!("../include/ricemath_constants.h");
+    for row in index.lines().skip(1) {
+        let fields: Vec<_> = row.split('\t').collect();
+        let [_, name, _, f32, _, ratio, integer, _, _, reason] = fields.as_slice() else {
+            assert_eq!(fields.len(), 10, "invalid index row: {row}");
+            return;
+        };
+        for (form, suffix) in [(f32, "f32"), (ratio, "ratio"), (integer, "i64")] {
+            let exported = header.contains(&format!("rm_constants_{name}_{suffix}("));
+            assert_eq!(
+                exported,
+                *form != "-",
+                "{name}_{suffix} disagrees with the index"
+            );
+        }
+        if *ratio == "-" || *integer == "-" {
+            assert!(!reason.is_empty(), "{name} needs the omission reason");
+        }
+    }
+    let output = Command::new("python3")
+        .args(["-I", "tools/check_language_functions.py"])
+        .current_dir(&root)
+        .output();
+    assert!(output.is_ok(), "the language coverage checker must run");
+    if let Ok(output) = output {
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
