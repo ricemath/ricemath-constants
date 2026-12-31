@@ -17,6 +17,6 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <None Include="../README.md" Pack="true" PackagePath="/README.md" />
-    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
