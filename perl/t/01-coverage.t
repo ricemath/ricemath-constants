@@ -8,6 +8,8 @@ use Math::RiceMath::Constants ();
 
 my $root = File::Spec->catdir( 't', File::Spec->updir );
 $root = '..';
+plan skip_all => 'repository sources are not included in the CPAN archive'
+    unless -d "$root/src"; 
 
 sub slurp {
     my ($path) = @_;

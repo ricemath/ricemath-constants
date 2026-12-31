@@ -12,6 +12,8 @@ sub is_bits {
     return is( bits($got), $want, $label );
 }
 
+plan skip_all => 'repository oracle fixtures are not included in the CPAN archive'
+    unless -d '../tests/data';
 my $path = $ENV{RUST_RESULTS};
 plan skip_all => 'RUST_RESULTS is not set (tools/gate.sh sets it)' unless $path;
 open my $handle, '<', $path or die "$path: $!";
