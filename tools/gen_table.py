@@ -95,10 +95,11 @@ def lit(x):
     whole, dot, frac = mant.partition(".")
     sign = "-" if whole.startswith("-") else ""
     whole = whole.lstrip("-")
-    if len(whole) >= 5:
+    grouped = len(frac) >= 5
+    if len(whole) >= (4 if grouped else 5):
         first = len(whole) % 3 or 3
         whole = "_".join([whole[:first]] + [whole[i:i + 3] for i in range(first, len(whole), 3)])
-    if len(frac) >= 5:
+    if grouped or (len(whole) >= 5 and len(frac) >= 4):
         frac = "_".join(frac[i:i + 3] for i in range(0, len(frac), 3))
     return sign + whole + dot + frac + e + exp
 
