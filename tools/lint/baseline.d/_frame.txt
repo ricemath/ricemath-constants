@@ -9,9 +9,7 @@ excel-xll/tests/replay.rs 14
 src/lib.rs 1
 src/lookup.rs 1
 src/named.rs 1
-src/table_2010.rs 1
-src/table_2014.rs 1
-src/table_2022.rs 2
+src/table_2022.rs 1
 tests/named_constants.rs 1
 wasm/examples/rust_results.rs 1
 wasm/src/lib.rs 5
