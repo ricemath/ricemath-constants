@@ -41,3 +41,147 @@ package test: 92 tests passed in the unpacked package
 == Lint: lint standard v1, tables, exceptions, ruff
 lint standard v1: ok, 52 exceptions
 All checks passed!
+
+== cargo clippy: the whole workspace
+   Compiling ricemath-constants-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/capi)
+    Checking libm v0.2.16
+    Checking ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/vendor/generated/num-core)
+    Checking ricemath-constants v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work)
+    Checking ricemath-constants-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/wasm)
+    Checking ricemath-constants-xll v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/excel-xll)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.20s
+
+== cargo test: the whole workspace
+   Compiling ricemath-constants-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/capi)
+   Compiling ricemath-constants-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/wasm)
+   Compiling ricemath-constants-xll v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/excel-xll)
+   Compiling ricemath-constants v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.11s
+     Running unittests src/lib.rs (target/debug/build/ricemath-constants/fa2dceec9547c3b1/out/ricemath_constants-fa2dceec9547c3b1)
+
+running 5 tests
+test lookup::tests::a_symbol_with_two_meanings_names_both_keys ... ok
+test number::tests::lists_and_single_precision ... ok
+test number::tests::exact_arithmetic_and_its_limits ... ok
+test number::tests::integers_at_the_limit_of_f64 ... ok
+test number::tests::a_ratio_is_rounded_one_time ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ada_package.rs (target/debug/build/ricemath-constants/94e70ca7975b9ebc/out/ada_package-94e70ca7975b9ebc)
+
+running 6 tests
+test manifest_and_no_c_code ... ok
+test each_rust_function_has_an_ada_function ... ok
+test size_limits_hold ... ok
+test model_epsilon_only ... ok
+test generator_output_is_stable ... ok
+test ada_package_builds_clean_and_passes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.82s
+
+     Running tests/ada_page.rs (target/debug/build/ricemath-constants/0d706ccc1886a453/out/ada_page-0d706ccc1886a453)
+
+running 5 tests
+test page_has_all_sections ... ok
+test every_function_is_described ... ok
+test page_is_for_users_only ... ok
+test example_output_is_real ... ok
+test error_reading_matches_the_library ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/ada_replay.rs (target/debug/build/ricemath-constants/a6960b8416b9a912/out/ada_replay-a6960b8416b9a912)
+
+running 4 tests
+test gate_runs_the_ada_step_before_the_last_line ... ok
+test every_public_function_is_covered ... ok
+test missing_tool_stops_the_step_and_names_it ... ok
+test missing_function_fails_the_test_and_names_it ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api_names.rs (target/debug/build/ricemath-constants/55d7654b9a180ae2/out/api_names-55d7654b9a180ae2)
+
+running 2 tests
+test a_function_that_is_absent_is_named ... ok
+test each_function_has_a_pin_an_edge_test_and_a_place_in_the_report ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/bibliography.rs (target/debug/build/ricemath-constants/fc9d2cc4aab61e7f/out/bibliography-fc9d2cc4aab61e7f)
+
+running 13 tests
+test made_files_are_written_and_not_compared ... ok
+test complete_function_in_gap_list_fails ... ok
+test missing_heading_fails ... ok
+test gap_not_in_first_gaps_fails ... ok
+test direct_ref_without_locator_fails ... ok
+test name_missing_from_src_fails ... ok
+test missing_via_fails ... ok
+test incomplete_function_must_be_in_gap_list ... ok
+test sample_passes ... ok
+test new_public_function_without_entry_fails_and_names_it ... ok
+test ref_to_unknown_work_fails ... ok
+test stale_written_file_fails ... ok
+test spec_read_above_register_fails ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/codata_relations.rs (target/debug/build/ricemath-constants/b9a51d5b782ed3db/out/codata_relations-b9a51d5b782ed3db)
+
+running 4 tests
+test exact_constants_that_a_formula_gives_agree_with_the_oracle ... ok
+test hbar_is_h_over_two_pi_and_r_is_na_k ... ok
+test the_defining_constants_are_exact ... ok
+test constants_that_a_formula_gives_differ_by_less_than_the_standard_uncertainty ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codata_table.rs (target/debug/build/ricemath-constants/64d45e0db36e0bc9/out/codata_table-64d45e0db36e0bc9)
+
+running 5 tests
+test every_constant_has_a_finite_row ... ok
+test measured_new_refuses_a_bad_std_dev ... ok
+test relative_uncertainty_is_the_quotient ... ok
+test messages_name_the_input ... ok
+test keys_are_unique_snake_case ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/earlier_years.rs (target/debug/build/ricemath-constants/f16e5d95a9bba061/out/earlier_years-f16e5d95a9bba061)
+
+running 8 tests
+test a_year_that_the_library_does_not_have_names_the_argument ... ok
+test change_in_sigma_of_an_exact_earlier_value_names_from_year ... ok
+test a_constant_that_a_year_does_not_have_names_the_argument ... ok
+test the_years_are_listed_and_2018_is_not ... ok
+test planck_and_boltzmann_are_not_exact_in_2014_and_exact_in_2022 ... ok
+test values_and_uncertainties_agree_with_the_oracle ... ok
+test every_value_is_finite_and_no_call_panics ... ok
+test change_in_sigma_agrees_with_the_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-constants/8e7b6dc0b1e3b11b/out/edge_inputs-8e7b6dc0b1e3b11b)
+
+running 4 tests
+test plain_functions_without_an_argument ... ok
+test plain_functions_with_a_constant ... ok
+test plain_functions_with_a_year ... ok
+test plain_functions_with_a_text_and_lists_of_wrong_length ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/examples_pages.rs (target/debug/build/ricemath-constants/1987c177f592cda3/out/examples_pages-1987c177f592cda3)
+
+running 3 tests
+test example_three_agrees_with_the_page ... ok
+test example_one_agrees_with_the_page ... ok
+test example_two_agrees_with_the_page ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gate_scope.rs (target/debug/build/ricemath-constants/d49978982b236f82/out/gate_scope-d49978982b236f82)
+
+running 1 test
