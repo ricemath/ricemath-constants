@@ -181,14 +181,11 @@ macro_rules! check {
     };
 }
 
-<<<<<<< HEAD
 mod batch;
 pub use batch::*;
-=======
 mod number_forms;
 pub use number_forms::*;
 
->>>>>>> db88c729eab07e8d95550c59bc5d8214a28c18aa
 mod named;
 pub use named::*;
 

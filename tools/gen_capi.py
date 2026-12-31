@@ -16,14 +16,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_constants.h")
 
 CTYPES = {
-<<<<<<< HEAD
-    "u32": "uint32_t", "u16": "uint16_t", "i32": "int32_t", "usize": "size_t", "f64": "double",
-    "*const c_char": "const char *", "*mut c_char": "char *", "*mut f64": "double *",
     "*const u32": "const uint32_t *", "*const u16": "const uint16_t *",
-=======
     "u32": "uint32_t", "u16": "uint16_t", "i32": "int32_t", "usize": "size_t", "f64": "double", "f32": "float",
     "*const c_char": "const char *", "*mut c_char": "char *", "*mut f64": "double *", "*mut f32": "float *",
->>>>>>> db88c729eab07e8d95550c59bc5d8214a28c18aa
     "*mut u32": "uint32_t *", "*mut u16": "uint16_t *", "*mut i32": "int32_t *",
     "*mut usize": "size_t *", "*mut rm_constants_detail": "rm_constants_detail *",
 }
@@ -81,18 +76,15 @@ def exports():
         found.append((m.start(), m.group(3), docs, (BY_F64 if m.group(1) == "f64" else BY_TEXT) + [DETAIL]))
     found.sort()
     items += [(n, d, [p for p in ps if not p.endswith("*detail")] + [DETAIL]) for _, n, d, ps in found]
-<<<<<<< HEAD
     batch = read("capi/src/batch.rs")
     for m in re.finditer(r'pub extern "C" fn (rm_constants_\w+)\(([^)]*)\)\s*->\s*i32', batch):
         items.append((m[1], doc_of(batch, batch.rfind("#[unsafe(no_mangle)]", 0, m.start())),
                       c_params(m[2])))
-=======
     generated_path = os.path.join(ROOT, "capi/src/number_forms.rs")
     if Path(generated_path).exists():
         generated = read("capi/src/number_forms.rs")
         for match in re.finditer(r'pub extern "C" fn (rm_constants_\w+)\(([^)]*)\)\s*->\s*i32', generated):
             items.append((match.group(1), ["The float form; outputs are unchanged on error."], c_params(match.group(2))))
->>>>>>> db88c729eab07e8d95550c59bc5d8214a28c18aa
     named = read("capi/src/named.rs")
     for m in re.finditer(r"^named!\(\s*(rm_constants_\w+),\s*\w+,\s*(rm_constants_\w+),", named, re.MULTILINE):
         items.append((m.group(1), ["The value of the constant of that name, as `rm_constants_value` gives it."],

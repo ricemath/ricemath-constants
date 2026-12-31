@@ -187,3 +187,19 @@ fn single_invalid_row_leaves_neighbors_unchanged() {
         }
     }
 }
+
+#[test]
+fn matlab_scalar_gateway_accepts_header_with_batch_exports() {
+    // Given scalar and batch C exports, generation keeps MATLAB's scalar gateway current.
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_matlab.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs the MATLAB generator");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
