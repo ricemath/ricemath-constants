@@ -1,0 +1,31 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lookup	find	-	-	-	-	-			no real number
+lookup	from_key	-	-	-	-	-			no real number
+lookup	search	-	-	-	-	-			no real number
+lookup	list	-	-	-	-	-			no real number
+lookup	codata_year	-	-	-	-	-			no real number
+named	speed_of_light	yes	rounded	yes	-	-		()	no real parameter
+named	planck	yes	rounded	yes	-	-		()	no real parameter
+named	reduced_planck	yes	rounded	yes	-	-		()	no real parameter
+named	elementary_charge	yes	rounded	yes	-	-		()	no real parameter
+named	boltzmann	yes	rounded	yes	-	-		()	no real parameter
+named	avogadro	yes	rounded	yes	-	-		()	no real parameter
+named	gas_constant	yes	rounded	yes	-	-		()	no real parameter
+named	gravitation	yes	rounded	yes	-	-		()	no real parameter
+named	electron_mass	yes	rounded	yes	-	-		()	no real parameter
+named	proton_mass	yes	rounded	yes	-	-		()	no real parameter
+named	neutron_mass	yes	rounded	yes	-	-		()	no real parameter
+named	atomic_mass_constant	yes	rounded	yes	-	-		()	no real parameter
+named	fine_structure	yes	rounded	yes	-	-		()	no real parameter
+named	vacuum_permittivity	yes	rounded	yes	-	-		()	no real parameter
+named	vacuum_permeability	yes	rounded	yes	-	-		()	no real parameter
+named	stefan_boltzmann	yes	rounded	yes	-	-		()	no real parameter
+named	rydberg	yes	rounded	yes	-	-		()	no real parameter
+named	bohr_radius	yes	rounded	yes	-	-		()	no real parameter
+named	bohr_magneton	yes	rounded	yes	-	-		()	no real parameter
+named	faraday	yes	rounded	yes	-	-		()	no real parameter
+years	years	-	-	-	-	-			no real number
+years	value_in	yes	rounded	-	-	-		Constant::Planck, 2014	no real parameter; uncertain: use measured_in for the tabulated standard uncertainty
+years	measured_in	yes	rounded	-	-	-		Constant::Planck, 2014	no real parameter; uncertain: the result already includes the tabulated standard uncertainty
+years	is_exact_in	-	-	-	-	-			no real number
+years	change_in_sigma	yes	rounded	-	-	-		Constant::Planck, 2010, 2014	no real parameter; uncertain: to do
