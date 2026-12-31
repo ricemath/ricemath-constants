@@ -56,8 +56,11 @@ fn cpan_tag_version_checks_reject_missing_extra_and_wrong_archives() {
         .expect("version check step")
         .lines()
         .take_while(|line| line.starts_with("          "))
-        .map(|line| format!("{}\n", line.strip_prefix("          ").expect("indent")))
-        .collect();
+        .fold(String::new(), |mut body, line| {
+            body.push_str(line.strip_prefix("          ").expect("indent"));
+            body.push('\n');
+            body
+        });
     let dir = std::env::temp_dir().join(format!("cpan-version-{}", std::process::id()));
     let dist = dir.join("dist");
     fs::create_dir_all(&dist).expect("temporary distribution folder");
