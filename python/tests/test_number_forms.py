@@ -124,6 +124,24 @@ class TestNumberForms(unittest.TestCase):
                 ):
                     fn(*changed)
 
+    def test_plain_error_details_are_preserved(self) -> None:
+        """Invalid selectors give the same error kind, name and reason in both forms."""
+        for name in ("value_in", "measured_in", "change_in_sigma"):
+            plain, single = getattr(rm, name), getattr(rm, name + "_f32")
+            tail = [rm.codata_year()] if name == "change_in_sigma" else []
+            cases = [[0, 0, *tail], [len(rm.list()), rm.codata_year(), *tail]]
+            if tail:
+                cases.append([0, rm.years()[-1], rm.years()[0]])
+            for args in cases:
+                with self.subTest(function=name, args=args):
+                    errors = []
+                    for fn in (plain, single):
+                        with self.assertRaises(rm.ConstantsError) as caught:
+                            fn(*args)
+                        error = caught.exception
+                        errors.append((type(error), error.kind, error.name, error.reason))
+                    self.assertEqual(*errors)
+
     def test_import_does_not_load_numpy(self) -> None:
         """The forms work using only the Python standard library."""
         run = subprocess.run(

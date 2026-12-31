@@ -5,3 +5,5 @@ The metadata has 23 f32 forms and no ratio/integer forms; added a generator and 
 The requested mw-test wrapper failed before running Rust tests because it passed pytest's --collect-only to cargo; focused native commands will verify the changes.
 All five new Python tests pass, including every listed example, exact selector rejection, bool rejection and no NumPy import.
 No table value exceeds f32 range; the oversized-value test checks argument rejection because these getters accept no real input. Next: existing fixtures, types and required lints.
+The 16 Python tests, including Rust bit replay and oracle fixtures, pass; fixed the doctest entry point with absolute package imports.
+Formatting, workspace clippy, Ruff, mypy, bibliography, page and language coverage checks pass. Adding focused C-error preservation checks before the final verification.
