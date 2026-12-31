@@ -41,16 +41,17 @@ test('installed archive loads adjacent Wasm and caller bytes outside the reposit
   try {
     const rel = relative(realpathSync(root), realpathSync(dir));
     assert.ok(rel === '..' || rel.startsWith('../') || isAbsolute(rel), 'install is outside the repository');
+    const npmEnv = { npm_config_cache: join(dir, 'npm-cache') };
     const packed = JSON.parse(run('npm', [
       'pack', '--json', '--offline', '--ignore-scripts', '--pack-destination', dir,
-    ], packageDir))[0];
+    ], packageDir, npmEnv))[0];
     const expected = ['package.json', ...files].sort();
     assert.deepEqual(packed.files.map((file) => file.path).sort(), expected);
     const archive = join(dir, packed.filename);
     const entries = run('tar', ['-tzf', archive], dir).trim().split('\n').sort();
     assert.deepEqual(entries, expected.map((file) => `package/${file}`).sort());
     writeFileSync(join(dir, 'package.json'), '{"private":true,"type":"module"}\n');
-    run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', archive], dir);
+    run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', archive], dir, npmEnv);
     const installed = join(dir, 'node_modules/@ricemath/constants');
     for (const file of files) {
       assert.deepEqual(readFileSync(join(installed, file)), readFileSync(join(packageDir, file)), file);
