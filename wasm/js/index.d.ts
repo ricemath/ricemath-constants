@@ -1,4 +1,3 @@
-/** An index in the table (from `list`), or the key of a constant. */
 export * from './number-forms.js';
 
 /** An index in the table (from `list`), or the key of a constant. */
