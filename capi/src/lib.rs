@@ -181,8 +181,14 @@ macro_rules! check {
     };
 }
 
+<<<<<<< HEAD
 mod batch;
 pub use batch::*;
+=======
+mod number_forms;
+pub use number_forms::*;
+
+>>>>>>> db88c729eab07e8d95550c59bc5d8214a28c18aa
 mod named;
 pub use named::*;
 
@@ -552,5 +558,39 @@ pub extern "C" fn rm_constants_change_in_sigma(
             RM_CONSTANTS_OK
         }
         Err(e) => from_error(detail, e),
+    }
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the checked result is rounded once to the C float type"
+)]
+fn check_single(value: f64, detail: *mut rm_constants_detail) -> Result<f32, i32> {
+    if !value.is_finite() || value.abs() > f64::from(f32::MAX) {
+        return Err(fail(
+            detail,
+            RM_CONSTANTS_OVERFLOW,
+            "out",
+            "the result does not fit float",
+        ));
+    }
+    Ok(value as f32)
+}
+
+#[cfg(test)]
+mod number_form_edges {
+    #[test]
+    fn float_overflow_is_an_error() {
+        let detail = core::ptr::null_mut();
+        for value in [f64::MAX, -f64::MAX, f64::INFINITY, f64::NAN] {
+            assert_eq!(
+                super::check_single(value, detail),
+                Err(super::RM_CONSTANTS_OVERFLOW)
+            );
+        }
+        assert_eq!(
+            super::check_single(f64::from(f32::MAX), detail).map(f32::to_bits),
+            Ok(f32::MAX.to_bits())
+        );
     }
 }

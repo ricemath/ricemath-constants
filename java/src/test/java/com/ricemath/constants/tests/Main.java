@@ -64,8 +64,33 @@ public final class Main {
         return b.toString();
     }
 
-    /** Functions of the header with no Java method, with the reason (must match java/README.md). None today. */
+    /** C number forms have their own language task and are listed on the page. */
     private static final Map<String, String> NOT_BOUND = new HashMap<>();
+    static {
+        NOT_BOUND.put("speed_of_light_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("planck_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("reduced_planck_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("elementary_charge_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("boltzmann_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("avogadro_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("gas_constant_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("gravitation_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("electron_mass_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("proton_mass_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("neutron_mass_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("atomic_mass_constant_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("fine_structure_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("vacuum_permittivity_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("vacuum_permeability_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("stefan_boltzmann_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("rydberg_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("bohr_radius_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("bohr_magneton_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("faraday_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("value_in_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("measured_in_f32", "The forms of this language come with its own task.");
+        NOT_BOUND.put("change_in_sigma_f32", "The forms of this language come with its own task.");
+    }
 
     private static void coverage(Path root) throws IOException {
         String header = Files.readString(root.resolve("capi/include/ricemath_constants.h"));

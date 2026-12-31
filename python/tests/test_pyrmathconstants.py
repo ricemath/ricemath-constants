@@ -37,6 +37,23 @@ def rust_public_functions() -> dict[str, list[str]]:
     return found
 
 
+def missing_c_bindings(header: str, source: str, page: str) -> set[str]:
+    """Require each C binding except float forms with a documented omission."""
+    documented = any(
+        len(cells := [cell.strip() for cell in row.split("|")]) == 5
+        and cells[1:3] == ["python", "`*_f32`"]
+        and bool(cells[3])
+        for row in page.splitlines()
+    )
+    names = set(re.findall(r"\b(rm_constants_\w+)\(", header))
+    return {
+        name
+        for name in names
+        if f'"{name}"' not in source
+        and not (documented and name.endswith("_f32") and name[:-4] in names)
+    }
+
+
 class TestCoverage(unittest.TestCase):
     def test_every_rust_function_has_a_typed_documented_python_function(self) -> None:
         funcs = rust_public_functions()
@@ -57,8 +74,31 @@ class TestCoverage(unittest.TestCase):
     def test_every_c_function_is_bound(self) -> None:
         header = (ROOT / "capi/include/ricemath_constants.h").read_text()
         source = (ROOT / "python/pyrmathconstants/__init__.py").read_text()
-        for c_name in re.findall(r"\b(rm_constants_\w+)\(", header):
-            self.assertIn(f'"{c_name}"', source, c_name)
+        page = (ROOT / "docs/language-coverage.md").read_text()
+        self.assertEqual(missing_c_bindings(header, source, page), set())
+
+    def test_c_coverage_requires_a_reason_and_checks_plain_functions(self) -> None:
+        header = "rm_constants_value( rm_constants_value_f32( rm_constants_unknown("
+        source = '"rm_constants_value" "rm_constants_unknown"'
+        page = "| python | `*_f32` | The forms of this language come with its own task. |"
+        self.assertEqual(missing_c_bindings(header, source, page), set())
+        for undocumented in (
+            "",
+            page.replace("python", "perl"),
+            page.replace("The forms of this language come with its own task.", ""),
+        ):
+            self.assertEqual(
+                missing_c_bindings(header, source, undocumented), {"rm_constants_value_f32"}
+            )
+        self.assertEqual(
+            missing_c_bindings(header, '"rm_constants_unknown"', page), {"rm_constants_value"}
+        )
+        self.assertEqual(
+            missing_c_bindings(header, '"rm_constants_value"', page), {"rm_constants_unknown"}
+        )
+        self.assertEqual(
+            missing_c_bindings("rm_constants_orphan_f32(", "", page), {"rm_constants_orphan_f32"}
+        )
 
     def test_licences_and_version(self) -> None:
         toml = (ROOT / "python/pyproject.toml").read_text()

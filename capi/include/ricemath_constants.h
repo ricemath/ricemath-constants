@@ -1,4 +1,4 @@
-/* ricemath_constants.h: C API of ricemath-constants. Written by tools/gen_capi.py; do not edit by hand.
+/* @generated ricemath_constants.h: C API of ricemath-constants. Written by tools/gen_capi.py; do not edit by hand.
  *
  * Every function returns an int32_t status: RM_CONSTANTS_OK (0) or an error kind. The last argument is
  * an optional detail struct (NULL is allowed). On an error the outputs are unchanged (one exception:
@@ -90,6 +90,7 @@ int32_t rm_constants_is_exact_in(uint32_t c, uint16_t year, int32_t *out, rm_con
 /* The change of a constant between two adjustments, in units of the earlier standard uncertainty. */
 int32_t rm_constants_change_in_sigma(uint32_t c, uint16_t from_year, uint16_t to_year, double *out, rm_constants_detail *detail);
 
+<<<<<<< HEAD
 /* Values for `c_len` constant indexes. All lengths must agree; length errors leave outputs unchanged. */
 /* Failed rows get NaN; failed receives the first failing index, or `SIZE_MAX` on success. */
 /* Empty inputs may be NULL. Other pointers must be aligned and valid; all input and output regions must be disjoint. */
@@ -106,6 +107,76 @@ int32_t rm_constants_value_in_batch(const uint32_t *c, size_t c_len, const uint1
 
 /* Both year arrays have `c_len` elements. Changes in standard uncertainty units. Memory, length and failure rules are those of `rm_constants_value_batch`. */
 int32_t rm_constants_change_in_sigma_batch(const uint32_t *c, size_t c_len, const uint16_t *from_year, const uint16_t *to_year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+=======
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_speed_of_light_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_planck_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_reduced_planck_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_elementary_charge_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_boltzmann_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_avogadro_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_gas_constant_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_gravitation_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_electron_mass_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_proton_mass_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_neutron_mass_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_atomic_mass_constant_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_fine_structure_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_vacuum_permittivity_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_vacuum_permeability_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_stefan_boltzmann_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_rydberg_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_bohr_radius_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_bohr_magneton_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_faraday_f32(float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_value_in_f32(uint32_t c, uint16_t year, float *out, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_measured_in_f32(uint32_t c, uint16_t year, float *value, float *std_dev, rm_constants_detail *detail);
+
+/* The float form; outputs are unchanged on error. */
+int32_t rm_constants_change_in_sigma_f32(uint32_t c, uint16_t from_year, uint16_t to_year, float *out, rm_constants_detail *detail);
+>>>>>>> db88c729eab07e8d95550c59bc5d8214a28c18aa
 
 /* The value of the constant of that name, as `rm_constants_value` gives it. */
 int32_t rm_constants_speed_of_light(double *out, rm_constants_detail *detail);
