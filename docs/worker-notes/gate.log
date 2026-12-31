@@ -690,3 +690,44 @@ errors: ok
 == Kotlin test: page
 page: ok
 == Kotlin page example
+Kotlin: all tests and the page example passed
+
+== PHP: package tests
+== PHP: declarations, library, replay data
+    Finished `release` profile [optimized] target(s) in 0.08s
+== PHP: syntax
+== PHP: tests
+58 header functions read
+coverage: 117 checks, 0 failures
+no float forms: the C library has no float function, so nothing is replayed in float
+replay: 7425 checks, 0 failures
+errors: 2038 checks, 0 failures
+loader: 5 checks, 0 failures
+page: 4 checks, 0 failures
+PHP: ok
+
+== Swift: package tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+Building for debugging...
+[0/17] Write sources
+[3/17] Write swift-version--413BBEA0737331CC.txt
+[5/20] Emitting module RiceMathConstants
+[6/20] Compiling RiceMathConstants Errors.swift
+[7/20] Compiling RiceMathConstants Codata.swift
+[8/21] Wrapping AST for RiceMathConstants for debugging
+[10/25] Compiling RiceMathConstantsExample main.swift
+[11/25] Emitting module RiceMathConstantsExample
+[12/26] Wrapping AST for RiceMathConstantsExample for debugging
+[13/26] Write Objects.LinkFileList
+[14/26] Linking RiceMathConstantsExample
+[16/26] Emitting module RiceMathConstantsTests
+[17/26] Compiling RiceMathConstantsTests RiceMathConstantsTests.swift
+[18/27] /home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/target/swift/x86_64-pc-linux-gnu/debug/RiceMathConstantsPackageDiscoveredTests.derived/all-discovered-tests.swift
+[19/27] Write sources
+[20/27] Wrapping AST for RiceMathConstantsTests for debugging
+[22/30] Emitting module RiceMathConstantsPackageDiscoveredTests
+[23/30] Compiling RiceMathConstantsPackageDiscoveredTests all-discovered-tests.swift
+[24/30] Compiling RiceMathConstantsPackageDiscoveredTests RiceMathConstantsTests.swift
+[25/31] /home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/target/swift/x86_64-pc-linux-gnu/debug/RiceMathConstantsPackageTests.derived/runner.swift
+[26/31] Write sources
+[27/31] Wrapping AST for RiceMathConstantsPackageDiscoveredTests for debugging
