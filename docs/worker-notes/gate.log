@@ -185,3 +185,327 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/gate_scope.rs (target/debug/build/ricemath-constants/d49978982b236f82/out/gate_scope-d49978982b236f82)
 
 running 1 test
+test gate_scope_self_test_passes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.37s
+
+     Running tests/guide_uncertainty.rs (target/debug/build/ricemath-constants/dc400ce37ed127ec/out/guide_uncertainty-dc400ce37ed127ec)
+
+running 6 tests
+test bad_correlation ... ok
+test exact_flags ... ok
+test exact_list_is_true ... ok
+test plain_call ... ok
+test side_by_side ... ok
+test warning_and_unavailable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lint_script.rs (target/debug/build/ricemath-constants/065c515f1ad85a4c/out/lint_script-065c515f1ad85a4c)
+
+running 1 test
+test lint_script_selects_and_reports_languages ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-constants/c6e40fdcfdfb76cc/out/lint_standard-c6e40fdcfdfb76cc)
+
+running 2 tests
+test check_fails_and_names_a_file_with_allow ... ok
+test check_passes_on_the_repository ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/named_constants.rs (target/debug/build/ricemath-constants/5fecee95ad34d8ba/out/named_constants-5fecee95ad34d8ba)
+
+running 7 tests
+test find_error_names_the_text ... ok
+test list_and_year ... ok
+test named_functions_are_const ... ok
+test named_functions_agree_with_the_oracle ... ok
+test find_orders_key_symbol_name_and_ignores_case ... ok
+test no_alias_is_ambiguous_and_every_alias_resolves ... ok
+test search_fills_the_slice_and_counts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/no_absolute_links.rs (target/debug/build/ricemath-constants/d911e2c381d277cc/out/no_absolute_links-d911e2c381d277cc)
+
+running 1 test
+test no_committed_link_has_an_absolute_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/package_includes.rs (target/debug/build/ricemath-constants/95c2a23d61b7813a/out/package_includes-95c2a23d61b7813a)
+
+running 3 tests
+test normalise_resolves_parent_of_src ... ok
+test removing_aliases_from_the_include_list_is_caught ... ok
+test every_include_str_file_of_src_is_in_the_package ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pages_functions.rs (target/debug/build/ricemath-constants/2f02f54e26b3265f/out/pages_functions-2f02f54e26b3265f)
+
+running 1 test
+test each_public_function_is_on_the_page_with_units_range_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parts.rs (target/debug/build/ricemath-constants/7b71c75073519782/out/parts-7b71c75073519782)
+
+running 3 tests
+test refuses_a_joined_file_in_git ... ok
+test refuses_a_wrong_name_and_a_merge_conflict ... ok
+test joins_the_files_of_two_tasks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/plain_api.rs (target/debug/build/ricemath-constants/b82686835e294bbd/out/plain_api-b82686835e294bbd)
+
+running 3 tests
+test the_version_of_libm_is_exact ... ok
+test a_changed_or_absent_call_is_named ... ok
+test the_plain_calls_and_their_bits_are_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/properties.rs (target/debug/build/ricemath-constants/8063d7d22ff12a93/out/properties-8063d7d22ff12a93)
+
+running 4 tests
+test the_named_functions_equal_the_table_values ... ok
+test the_relative_uncertainty_is_the_uncertainty_over_the_value ... ok
+test the_year_forms_agree_with_the_plain_forms_and_the_years_are_in_order ... ok
+test the_key_and_the_search_are_inverse_functions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.61s
+
+     Running tests/release_versions.rs (target/debug/build/ricemath-constants/c6c65c190c133f7a/out/release_versions-c6c65c190c133f7a)
+
+running 5 tests
+test crate_is_guarded_on_the_development_branch ... ok
+test release_page_names_tags_and_workflows ... ok
+test every_package_file_has_the_release_version ... ok
+test a_wrong_version_fails ... ok
+test changelog_has_one_release_section_and_no_unreleased ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/shared_measured.rs (target/debug/build/ricemath-constants/a9290d5e03e746f1/out/shared_measured-a9290d5e03e746f1)
+
+running 3 tests
+test a_shared_measured_value_is_the_type_of_a_u_function ... ok
+test from_fraction_gives_no_uncertainty ... ok
+test the_shared_error_changes_into_the_library_error_with_the_same_text ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/user_pages.rs (target/debug/build/ricemath-constants/e806c8e11ae81b8c/out/user_pages-e806c8e11ae81b8c)
+
+running 7 tests
+test the_checks_catch_a_bad_page ... ok
+test the_page_check_fails_for_a_page_without_the_footer ... ok
+test each_page_has_the_mark_alone_on_a_line ... ok
+test no_page_says_the_package_is_on_a_registry_when_it_is_not_released ... ok
+test the_page_check_passes_on_the_repository ... ok
+test no_page_has_text_about_the_work_on_the_repository ... ok
+test each_page_names_only_functions_of_its_code ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/workflows.rs (target/debug/build/ricemath-constants/585d9d2501155f12/out/workflows-585d9d2501155f12)
+
+running 17 tests
+test an_undefined_lib_name_is_found_and_named ... ok
+test a_job_with_an_uninstalled_tool_is_found ... ok
+test gate_workflows_enable_arm64_for_releases ... ok
+test files_exist ... ok
+test c_release_matrix_has_arm_windows_and_the_x86_64_levels ... ok
+test every_lib_name_that_is_used_is_defined ... ok
+test only_a_tag_publishes_and_callers_do_not_publish ... ok
+test names_are_those_of_this_repository ... ok
+test only_the_publish_job_has_id_token_and_runs_only_for_py_tags ... ok
+test publish_job_is_false_on_a_manual_run ... ok
+test pyproject_names_the_repository_and_keeps_the_version ... ok
+test no_workflow_of_another_repository_and_no_retired_runner ... ok
+test every_action_has_a_full_commit_id ... ok
+test arm64_gate_runs_existing_command_when_enabled ... ok
+test arm64_gate_skips_unless_flag_is_exactly_one_and_continues ... ok
+test every_job_installs_the_tools_that_it_calls ... ok
+wrong file: dist/pyrmathconstants-0.2.0-py3-none-any.whl
+test publish_version_step_rejects_a_wheel_of_another_version ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-constants-capi/e1486a08da4d8a3a/out/ricemath_constants_capi-e1486a08da4d8a3a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capi.rs (target/debug/build/ricemath-constants-capi/291fd847fcad6cb8/out/capi-291fd847fcad6cb8)
+
+running 9 tests
+test a_small_buffer_gives_status_2_and_the_needed_size ... ok
+test input_that_rust_rejects_gives_status_1_detail_and_no_output ... ok
+test null_pointers_give_status_4_detail_and_no_output ... ok
+test table_fixture_has_the_same_bits_as_rust ... ok
+test every_public_function_has_an_export ... ok
+test list_search_years_and_year_agree_with_rust ... ok
+test named_fixture_has_the_same_bits_as_rust ... ok
+test earlier_years_fixture_has_the_same_bits_as_rust ... ok
+test four_threads_give_the_same_results ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/package_ci.rs (target/debug/build/ricemath-constants-capi/dd5eafe238606da0/out/package_ci-dd5eafe238606da0)
+
+running 4 tests
+test each_job_tests_the_unpacked_package ... ok
+test emulated_job_uses_cross_in_the_unpacked_folder ... ok
+test windows_path_goes_through_cygpath ... ok
+test native_and_alpine_check_for_exactly_one_crate_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/soname.rs (target/debug/build/ricemath-constants-capi/d34f8ef315dae92a/out/soname-d34f8ef315dae92a)
+
+running 2 tests
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.15s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.16s
+test shared_library_has_the_soname_of_its_short_name ... ok
+test program_linked_with_the_full_path_needs_only_the_short_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.55s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-constants-wasm/64ace15648a4990d/out/ricemath_constants_wasm-64ace15648a4990d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-constants-wasm/17e56916952a03e4/out/coverage-17e56916952a03e4)
+
+running 1 test
+test every_public_function_has_an_export_a_javascript_function_and_a_type ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-constants-xll/01f5267f6b3291ce/out/ricemath_constants_xll-01f5267f6b3291ce)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-constants-xll/1e0b874761a50093/out/replay-1e0b874761a50093)
+
+running 9 tests
+test exports_and_functions_agree ... ok
+test the_xloper_has_the_size_of_the_excel_structure ... ok
+test registration_data_is_complete_and_inside_the_excel_limits ... ok
+test named_fixtures_replay_through_the_registered_functions ... ok
+test rejected_input_gives_the_kind_and_the_argument ... ok
+test each_c_function_has_a_worksheet_function_or_a_reason_on_the_page ... ok
+test earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings ... ok
+test every_constant_equals_the_rust_result_bit_for_bit ... ok
+test the_functions_still_work_after_errors ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+   Doc-tests ricemath_constants
+
+running 60 tests
+test src/lib.rs - unit (line 124) ... ok
+test src/lib.rs - name (line 189) ... ok
+test src/lib.rs - measured (line 163) ... ok
+test src/lib.rs - key (line 208) ... ok
+test src/lib.rs - (line 7) ... ok
+test src/lib.rs - uncertainty (line 79) ... ok
+test src/lib.rs - relative_uncertainty (line 99) ... ok
+test src/lookup.rs - lookup::find (line 130) ... ok
+test src/lookup.rs - lookup::from_key (line 153) ... ok
+test src/lib.rs - value (line 60) ... ok
+test src/lib.rs - is_exact (line 143) ... ok
+test src/lookup.rs - lookup::list (line 220) ... ok
+test src/named.rs - named::avogadro_u (line 223) ... ok
+test src/named.rs - named::atomic_mass_constant (line 427) ... ok
+test src/named.rs - named::avogadro (line 205) ... ok
+test src/named.rs - named::bohr_magneton_u (line 704) ... ok
+test src/named.rs - named::atomic_mass_constant_u (line 445) ... ok
+test src/lookup.rs - lookup::codata_year (line 238) ... ok
+test src/named.rs - named::bohr_magneton (line 686) ... ok
+test src/named.rs - named::bohr_radius_u (line 667) ... ok
+test src/lookup.rs - lookup::search (line 177) ... ok
+test src/named.rs - named::bohr_radius (line 649) ... ok
+test src/named.rs - named::faraday_u (line 741) ... ok
+test src/named.rs - named::faraday (line 723) ... ok
+test src/named.rs - named::elementary_charge_u (line 149) ... ok
+test src/named.rs - named::electron_mass (line 316) ... ok
+test src/named.rs - named::boltzmann (line 168) ... ok
+test src/named.rs - named::boltzmann_u (line 186) ... ok
+test src/named.rs - named::electron_mass_u (line 334) ... ok
+test src/named.rs - named::fine_structure_u (line 482) ... ok
+test src/named.rs - named::fine_structure (line 464) ... ok
+test src/named.rs - named::elementary_charge (line 131) ... ok
+test src/named.rs - named::gravitation (line 279) ... ok
+test src/named.rs - named::gas_constant_u (line 260) ... ok
+test src/named.rs - named::neutron_mass_u (line 408) ... ok
+test src/named.rs - named::reduced_planck (line 94) ... ok
+test src/named.rs - named::proton_mass (line 353) ... ok
+test src/named.rs - named::gravitation_u (line 297) ... ok
+test src/named.rs - named::neutron_mass (line 390) ... ok
+test src/named.rs - named::reduced_planck_u (line 112) ... ok
+test src/named.rs - named::gas_constant (line 242) ... ok
+test src/named.rs - named::rydberg (line 612) ... ok
+test src/named.rs - named::proton_mass_u (line 371) ... ok
+test src/named.rs - named::planck_u (line 75) ... ok
+test src/named.rs - named::planck (line 57) ... ok
+test src/named.rs - named::vacuum_permeability (line 538) ... ok
+test src/named.rs - named::speed_of_light (line 20) ... ok
+test src/named.rs - named::speed_of_light_u (line 38) ... ok
+test src/named.rs - named::vacuum_permittivity (line 501) ... ok
+test src/named.rs - named::vacuum_permeability_u (line 556) ... ok
+test src/named.rs - named::stefan_boltzmann_u (line 593) ... ok
+test src/named.rs - named::vacuum_permittivity_u (line 519) ... ok
+test src/named.rs - named::rydberg_u (line 630) ... ok
+test src/number.rs - number::ExactNumber (line 16) ... ok
+test src/named.rs - named::stefan_boltzmann (line 575) ... ok
+test src/years.rs - years::is_exact_in (line 130) ... ok
+test src/years.rs - years::change_in_sigma (line 155) ... ok
+test src/years.rs - years::measured_in (line 101) ... ok
+test src/years.rs - years::value_in (line 77) ... ok
+test src/years.rs - years::years (line 24) ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+all doctests ran in 2.90s; merged doctests compilation took 2.76s
+   Doc-tests ricemath_constants_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_constants_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_constants_xll
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== no_std: the library builds without the standard library
+   Compiling libm v0.2.16
+   Compiling ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-215592-fd4ef98576d042489e3f2a529561ee88/demand-61226847eb854ee79b3ddc86eed21fa7-20261230-224308/work/vendor/generated/num-core)
