@@ -69,7 +69,7 @@ fn local_reading_links_have_targets_and_drawings_have_alternative_text() {
     let mut drawings = 0;
     for tail in text.split("![").skip(1) {
         let (alt, target) = tail.split_once("](").expect("image has alt and target");
-        assert!(!alt.trim().is_empty());
+        assert_ne!(alt.trim(), "");
         let target = target.split(')').next().expect("image target closes");
         assert!(target.starts_with("../images/"));
         assert!(root().join("docs/pages").join(target).is_file(), "{target}");
