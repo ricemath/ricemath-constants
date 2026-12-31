@@ -137,7 +137,7 @@ def number_forms():
         example = row["example"].replace("Constant::", "ricemath_constants::Constant::")
         example = "" if example == "()" else example
         if inputs:
-            example = example.replace("ricemath_constants::Constant::Planck", "ricemath_constants::Constant::Planck as u32")
+            example = re.sub(r"ricemath_constants::Constant::\w+", r"\g<0> as u32", example)
         prefix = example + ", " if example else ""
         test = [f"    #[test]\n    fn {row['function']}_example() {{",
                 "        let detail = core::ptr::null_mut();"]

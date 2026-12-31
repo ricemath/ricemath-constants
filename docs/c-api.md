@@ -5,6 +5,8 @@
 
 
 
+
+
 The C library gives each public function of `ricemath-constants` as `rm_constants_<name>`. The header is
 `capi/include/ricemath_constants.h`. It needs C99.
 
@@ -166,13 +168,6 @@ processor name in System Information.
 
 `tools/gate.sh` builds the example program, runs it and compares its output with the block in the Example section.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Number types
 
 The plain functions use `double`. The `_f32` forms use `float` outputs, calculate
@@ -202,3 +197,10 @@ The named getters and `value_in`, `measured_in`, and `change_in_sigma` have the
 listed `_f32` forms. Other functions have no listed number form: they return
 text, indexes, flags or lists, or the shared list does not select them. The
 existing list and buffer functions keep their caller-owned storage.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
