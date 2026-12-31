@@ -1,0 +1,1 @@
+- The list of the number forms of each function is `docs/number-forms.tsv`; the gate checks it is complete. The page of the functions has a section on the number types.

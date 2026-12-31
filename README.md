@@ -5,6 +5,8 @@
 
 
 
+
+
 The recommended values of the fundamental physical constants (CODATA), each with its standard uncertainty, its unit and a flag that says if it is exact. A program gets a constant by its name, by a key or by a search. The value can go into an uncertainty calculation without retyping.
 
 ## Install
@@ -53,6 +55,8 @@ See [the guides](docs/guide/index.md) for the common tasks: get a value, find a 
 ## Functions
 
 Each function has its unit, its range, its errors and its sources on [the page of the functions](docs/pages/functions.md). The other languages are in the line at the top of this page.
+
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds the result one time, and `name_u` gives a measured value with its standard deviation. The form `name_ratio` takes integers and exact ratios, and its result is exact only when the function has a formula of `+`, `-`, `*` and `/`. An integer of 64 bits that `f64` cannot hold is an error. The file `docs/number-forms.tsv` has the list of the forms of each function. The page of the functions has one example of each form.
 
 The [bibliography](https://github.com/ricemath/ricemath-constants/blob/main/docs/bibliography/README.md) names the source of each function.
 

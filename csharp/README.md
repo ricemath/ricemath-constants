@@ -6,6 +6,8 @@
 
 
 
+
+
 The recommended values of the fundamental physical constants (CODATA), each with its standard
 uncertainty, its unit and a flag that says if it is exact. No third-party package. .NET 10 or later.
 Licence: MIT OR Apache-2.0.
@@ -180,6 +182,12 @@ and no function that takes an array of numbers, so the rules for delegates, `flo
 ## Link
 
 https://github.com/ricemath/ricemath-constants/tree/main/csharp
+
+## C number forms
+
+The forms of this language come with its own task.
+
+`speed_of_light_f32`, `planck_f32`, `reduced_planck_f32`, `elementary_charge_f32`, `boltzmann_f32`, `avogadro_f32`, `gas_constant_f32`, `gravitation_f32`, `electron_mass_f32`, `proton_mass_f32`, `neutron_mass_f32`, `atomic_mass_constant_f32`, `fine_structure_f32`, `vacuum_permittivity_f32`, `vacuum_permeability_f32`, `stefan_boltzmann_f32`, `rydberg_f32`, `bohr_radius_f32`, `bohr_magneton_f32`, `faraday_f32`, `value_in_f32`, `measured_in_f32`, `change_in_sigma_f32` are not exposed by this package.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
