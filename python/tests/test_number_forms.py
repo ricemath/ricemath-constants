@@ -53,7 +53,7 @@ class TestNumberForms(unittest.TestCase):
                     self.assertFalse(hasattr(rm, name + "_f32"))
                     continue
                 fn = getattr(rm, name + "_f32")
-                self.assertTrue(inspect.getdoc(fn) or "")
+                self.assertTrue(inspect.getdoc(fn))
                 self.assertEqual(
                     list(inspect.signature(fn).parameters),
                     list(inspect.signature(getattr(rm, name)).parameters),

@@ -21,19 +21,20 @@ def render() -> tuple[str, str]:
         "import ctypes\n",
         "from collections.abc import Callable\n\n",
         "import pyrmathconstants as _api\n",
-        "\n\ndef _named_f32(name: str) -> Callable[[], float]:\n",
+        "\n\ndef _named_f32(symbol: str) -> Callable[[], float]:\n",
         '    """Bind a named getter with a shared implementation."""\n',
         "    def getter() -> float:\n",
         "        value = ctypes.c_float()\n",
         "        _api._call(\n",
-        '            "rm_constants_" + name + "_f32",\n',
+        "            symbol,\n",
         "            [ctypes.POINTER(ctypes.c_float)],\n",
         "            ctypes.byref(value),\n",
         "        )\n",
         "        return value.value\n\n",
-        '    getter.__name__ = getter.__qualname__ = name + "_f32"\n',
+        '    name = symbol.removeprefix("rm_constants_")\n',
+        "    getter.__name__ = getter.__qualname__ = name\n",
         "    getter.__doc__ = (\n",
-        '        f"The f32 form of :func:`{name}`, rounded once by the C library.\\n\\n"\n',
+        '        f"The f32 form of :func:`{name[:-4]}`, rounded once by the C library.\\n\\n"\n',
         '        "Example: see the Number types section of the package page."\n',
         "    )\n",
         "    return getter\n",
@@ -48,7 +49,7 @@ def render() -> tuple[str, str]:
             continue
         names.append(name + "_f32")
         if row["module"] == "named":
-            source += [f'\n\n{name}_f32 = _named_f32("{name}")\n']
+            source += [f'\n\n{name}_f32 = _named_f32("rm_constants_{name}_f32")\n']
             continue
         params, values, types = [], [], []
         if row["module"] == "years":
