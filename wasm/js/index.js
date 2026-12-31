@@ -1,4 +1,4 @@
-// ES module of @ricemath/constants. It loads constants.wasm once (top-level await).
+// ES module of @ricemath/constants. It initializes constants.wasm at import (top-level await).
 // The wasm module has no imports and no allocator calls: text goes through two fixed buffers.
 
 let x;
