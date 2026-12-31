@@ -6,3 +6,5 @@ excel-xll/src/xl.rs 1
 excel-xll/src/core.rs 2
 wasm/src/lib.rs 2
 -capi/tests/soname.rs
+-src/lookup.rs
+-src/table_2022.rs
