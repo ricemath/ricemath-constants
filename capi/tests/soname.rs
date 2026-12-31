@@ -15,7 +15,7 @@ fn target_dirs() -> Vec<PathBuf> {
     let base = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("target"));
-    let triple = env!("TARGET");
+    let triple = env!("SONAME_TARGET");
     let mut dirs = Vec::new();
     for target in [base.clone(), root.join("target")] {
         for profile in ["debug", "release"] {
@@ -38,7 +38,7 @@ fn build_shared_library() -> Option<PathBuf> {
 
 fn skip_when_library_missing() -> bool {
     let musl = cfg!(target_env = "musl");
-    let cross = env!("HOST") != env!("TARGET");
+    let cross = env!("SONAME_HOST") != env!("SONAME_TARGET");
     if musl || cross {
         println!("shared C library is unavailable; SONAME check ended");
         true
