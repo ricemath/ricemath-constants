@@ -10,6 +10,8 @@
 //! ```
 //!
 //! These functions take a constant and no real number, so they have no `_u` or `_propagate` form.
+//!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 #![no_std]
 #![forbid(unsafe_code)]
 #![expect(
@@ -20,6 +22,7 @@
 mod error;
 mod lookup;
 mod named;
+mod number;
 mod table_2010;
 mod table_2014;
 mod table_2022;
@@ -29,6 +32,7 @@ mod years;
 pub use error::Error;
 pub use lookup::{LookupError, codata_year, find, from_key, list, search};
 pub use named::*;
+pub use number::ExactNumber;
 pub use table_2022::Constant;
 pub use uncertain::{
     Budget, Field, Fraction, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
