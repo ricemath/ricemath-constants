@@ -48,6 +48,8 @@ A function that can fail returns `Result<_, Error>`; read the `Err` value to see
 
 See docs/guide/numbers-with-an-uncertainty.md for the value with its standard deviation and for the exact constants.
 
+See [the guides](docs/guide/index.md) for the common tasks: get a value, find a constant, get an uncertainty, check if a constant is exact, and compare adjustments.
+
 ## Functions
 
 Each function has its unit, its range, its errors and its sources on [the page of the functions](docs/pages/functions.md). The other languages are in the line at the top of this page.
