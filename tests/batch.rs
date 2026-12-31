@@ -63,6 +63,7 @@ fn every_length_error_leaves_output_unchanged() {
         (&c[..], &[][..], 1),
         (&[][..], &y[..], 0),
         (&c[..], &y[..], 2),
+        (&c[..], &y[..], 0),
     ] {
         assert!(value_in_batch(c, y, &mut out[..n]).is_err());
         assert!(out.iter().all(|v| v.is_infinite()));
@@ -72,6 +73,7 @@ fn every_length_error_leaves_output_unchanged() {
         (&c[..], &y[..], &[][..], 1),
         (&[][..], &y[..], &y[..], 0),
         (&c[..], &y[..], &y[..], 2),
+        (&c[..], &y[..], &y[..], 0),
     ] {
         assert!(change_in_sigma_batch(c, from, to, &mut out[..n]).is_err());
         assert!(out.iter().all(|v| v.is_infinite()));
@@ -140,4 +142,48 @@ fn benchmark_page_has_decisions_and_reasons() {
         assert!(!cells[2].is_empty() && !cells[4].is_empty(), "{row}");
     }
     assert!(page.contains("No timing or speedup was"));
+}
+
+#[test]
+fn single_invalid_row_leaves_neighbors_unchanged() {
+    for n in [1, 63, 64, 65, 200] {
+        for bad in [0, n / 2, n - 1] {
+            let constants = vec![Constant::FineStructureConstant; n];
+            let from = vec![years()[0]; n];
+            let mut to = vec![codata_year(); n];
+            to[bad] = 0;
+            let mut out = vec![f64::INFINITY; n];
+            for change in [false, true] {
+                let result = if change {
+                    change_in_sigma_batch(&constants, &from, &to, &mut out)
+                } else {
+                    value_in_batch(&constants, &to, &mut out)
+                };
+                let expected_error = if change {
+                    change_in_sigma(constants[bad], from[bad], to[bad]).unwrap_err()
+                } else {
+                    value_in(constants[bad], to[bad]).unwrap_err()
+                };
+                assert_eq!(
+                    result,
+                    Err(BatchError::Element {
+                        index: bad,
+                        error: expected_error
+                    })
+                );
+                for (i, &got) in out.iter().enumerate() {
+                    if i == bad {
+                        assert!(got.is_nan());
+                    } else {
+                        let expected = if change {
+                            change_in_sigma(constants[i], from[i], to[i]).unwrap()
+                        } else {
+                            value_in(constants[i], to[i]).unwrap()
+                        };
+                        assert_eq!(got.to_bits(), expected.to_bits());
+                    }
+                }
+            }
+        }
+    }
 }

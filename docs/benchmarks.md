@@ -14,7 +14,7 @@ outside this selection of plain numeric results.
 | `uncertainty` | Read uncertainties for a column of identifiers. | No | Its work is a table lookup, without arithmetic to vectorize. |
 | `relative_uncertainty` | Compute relative uncertainties for rows of constants. | Yes, arithmetic only | After lookup and the zero-value check, the calculation is absolute value and division. Table access and branching still apply. |
 | `value_in` | Read values for rows with different adjustment years. | No | It selects a table and searches for a key in an older adjustment; the main work is lookup. |
-| `change_in_sigma` | Compare adjustments for rows of constants. | Yes, arithmetic only | Once both rows are found and the earlier uncertainty is positive, the calculation is subtraction followed by division. Lookup can dominate the complete call. |
+| `change_in_sigma` | Compare adjustments for rows of constants. | No | It selects and searches adjustment tables before subtraction and division; the complete call is not a fixed arithmetic sequence. Its final arithmetic alone could be vectorized. |
 
 A SIMD candidate here describes the arithmetic, not a claim that a vectorized
 implementation would make the whole call faster. None of these calls uses

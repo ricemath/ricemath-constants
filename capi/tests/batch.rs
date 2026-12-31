@@ -269,7 +269,7 @@ fn python_batch_buffers() {
             "-s",
             "python/tests",
             "-p",
-            "test_batch.py",
+            "test_*.py",
         ])
         .current_dir(root)
         .env("PYTHONPATH", "python")
