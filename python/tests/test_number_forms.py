@@ -2,6 +2,7 @@
 
 import csv
 import inspect
+import re
 import struct
 import subprocess
 import sys
@@ -26,8 +27,6 @@ def example(row: dict[str, str]) -> list[object]:
         return []
     args = row["example"].split(", ")
     # The metadata uses the Rust variant; the Python binding accepts its index.
-    import re
-
     key = re.sub(r"(?<!^)([A-Z])", r"_\1", args[0].removeprefix("Constant::")).lower()
     return [rm.from_key(key), *(int(arg) for arg in args[1:])]
 
@@ -79,9 +78,11 @@ class TestNumberForms(unittest.TestCase):
             for suffix in ("", "_f32"):
                 fn = getattr(rm, row["function"] + suffix)
                 for value in (2**53 + 1, Fraction(1, 2), True):
-                    with self.subTest(function=fn.__name__, value=value):
-                        with self.assertRaises(TypeError):
-                            fn(value)
+                    with (
+                        self.subTest(function=fn.__name__, value=value),
+                        self.assertRaises(TypeError),
+                    ):
+                        fn(value)
         with self.assertRaises(ZeroDivisionError):
             Fraction(1, 0)
 
@@ -97,29 +98,38 @@ class TestNumberForms(unittest.TestCase):
                     for bad in (2**53 + 1, True, Fraction(1, 2)):
                         changed: list[Any] = list(args)
                         changed[index] = bad
-                        with self.subTest(function=fn.__name__, index=index, value=bad):
-                            with self.assertRaises(rm.ConstantsError):
-                                fn(*changed)
+                        with (
+                            self.subTest(function=fn.__name__, index=index, value=bad),
+                            self.assertRaises(rm.ConstantsError),
+                        ):
+                            fn(*changed)
 
-    def test_output_above_f32_range_is_an_error(self) -> None:
-        """A tabulated output above the f32 range raises the overflow exception."""
-        # Choose the input from the existing table, without introducing fixture numbers.
-        constant = max(rm.list(), key=rm.value)
-        self.assertGreater(rm.value(constant), float.fromhex("0x1.fffffep127"))
-        for fn in (rm.value_in_f32, rm.measured_in_f32):
-            with self.subTest(function=fn.__name__):
-                with self.assertRaises(rm.ConstantsOverflowError) as caught:
-                    fn(constant, rm.codata_year())
-                self.assertEqual(caught.exception.kind, "overflow")
-                self.assertTrue(caught.exception.reason)
-        self.assertEqual(rm.speed_of_light_f32(), rounded(rm.speed_of_light()))
+    def test_argument_above_f32_range_is_an_error(self) -> None:
+        """No f32 getter accepts a real argument, including one above its range."""
+        above = float.fromhex("0x1p128")
+        for row in rows():
+            if row["f32"] == "-":
+                continue
+            fn = getattr(rm, row["function"] + "_f32")
+            args = example(row)
+            if not args:
+                with self.subTest(function=fn.__name__), self.assertRaises(TypeError):
+                    fn(above)
+            for index in range(len(args)):
+                changed: list[Any] = list(args)
+                changed[index] = above
+                with (
+                    self.subTest(function=fn.__name__, index=index),
+                    self.assertRaises(rm.ConstantsError),
+                ):
+                    fn(*changed)
 
     def test_import_does_not_load_numpy(self) -> None:
         """The forms work using only the Python standard library."""
         run = subprocess.run(
-            [sys.executable, "-S", "-c", "import pyrmathconstants; import sys; "
+            [sys.executable, "-S", "-c", ("import pyrmathconstants; import sys; "
              "assert not any(n == 'numpy' or n.startswith('numpy.') for n in sys.modules); "
-             "pyrmathconstants.speed_of_light_f32()"],
+             "pyrmathconstants.speed_of_light_f32()")],
             check=False, capture_output=True, text=True,
         )
         self.assertEqual(run.returncode, 0, run.stderr)

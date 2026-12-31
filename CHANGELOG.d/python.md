@@ -1,0 +1,1 @@
+- Python: generate the 23 f32 forms from the shared number-form list, with typed results, coverage of every listed example and checked integer selectors. Document why integer and ratio forms do not apply.

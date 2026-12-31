@@ -64,9 +64,11 @@ def render() -> tuple[str, str]:
         source += ["    )\n"]
         returned = "_api.Measured(value.value, std_dev.value)" if pair else "value.value"
         source += [f"    return {returned}\n"]
-    imports = START + "from ._number_forms import (\n"
-    imports += "".join(f"    {name} as {name},\n" for name in names)
-    imports += ")\n" + END
+    imports = START
+    imports += "".join(
+        f"from ._number_forms import {name} as {name}\n" for name in sorted(names)
+    )
+    imports += END
     return "".join(source), imports
 
 

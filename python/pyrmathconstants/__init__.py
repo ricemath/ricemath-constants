@@ -22,31 +22,29 @@ from pathlib import Path
 from typing import Any
 
 # Number forms: generated imports begin.
-from ._number_forms import (
-    speed_of_light_f32 as speed_of_light_f32,
-    planck_f32 as planck_f32,
-    reduced_planck_f32 as reduced_planck_f32,
-    elementary_charge_f32 as elementary_charge_f32,
-    boltzmann_f32 as boltzmann_f32,
-    avogadro_f32 as avogadro_f32,
-    gas_constant_f32 as gas_constant_f32,
-    gravitation_f32 as gravitation_f32,
-    electron_mass_f32 as electron_mass_f32,
-    proton_mass_f32 as proton_mass_f32,
-    neutron_mass_f32 as neutron_mass_f32,
-    atomic_mass_constant_f32 as atomic_mass_constant_f32,
-    fine_structure_f32 as fine_structure_f32,
-    vacuum_permittivity_f32 as vacuum_permittivity_f32,
-    vacuum_permeability_f32 as vacuum_permeability_f32,
-    stefan_boltzmann_f32 as stefan_boltzmann_f32,
-    rydberg_f32 as rydberg_f32,
-    bohr_radius_f32 as bohr_radius_f32,
-    bohr_magneton_f32 as bohr_magneton_f32,
-    faraday_f32 as faraday_f32,
-    value_in_f32 as value_in_f32,
-    measured_in_f32 as measured_in_f32,
-    change_in_sigma_f32 as change_in_sigma_f32,
-)
+from ._number_forms import atomic_mass_constant_f32 as atomic_mass_constant_f32
+from ._number_forms import avogadro_f32 as avogadro_f32
+from ._number_forms import bohr_magneton_f32 as bohr_magneton_f32
+from ._number_forms import bohr_radius_f32 as bohr_radius_f32
+from ._number_forms import boltzmann_f32 as boltzmann_f32
+from ._number_forms import change_in_sigma_f32 as change_in_sigma_f32
+from ._number_forms import electron_mass_f32 as electron_mass_f32
+from ._number_forms import elementary_charge_f32 as elementary_charge_f32
+from ._number_forms import faraday_f32 as faraday_f32
+from ._number_forms import fine_structure_f32 as fine_structure_f32
+from ._number_forms import gas_constant_f32 as gas_constant_f32
+from ._number_forms import gravitation_f32 as gravitation_f32
+from ._number_forms import measured_in_f32 as measured_in_f32
+from ._number_forms import neutron_mass_f32 as neutron_mass_f32
+from ._number_forms import planck_f32 as planck_f32
+from ._number_forms import proton_mass_f32 as proton_mass_f32
+from ._number_forms import reduced_planck_f32 as reduced_planck_f32
+from ._number_forms import rydberg_f32 as rydberg_f32
+from ._number_forms import speed_of_light_f32 as speed_of_light_f32
+from ._number_forms import stefan_boltzmann_f32 as stefan_boltzmann_f32
+from ._number_forms import vacuum_permeability_f32 as vacuum_permeability_f32
+from ._number_forms import vacuum_permittivity_f32 as vacuum_permittivity_f32
+from ._number_forms import value_in_f32 as value_in_f32
 # Number forms: generated imports end.
 
 __version__ = "0.1.0"
