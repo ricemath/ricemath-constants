@@ -27,3 +27,12 @@ vb/**/obj/
 /docs/pages/bibliography.md
 # Fetched source documents: kept on disk for the extract tools, never in git or in the package.
 /docs/sources/*.pdf
+# Perl distribution build products.
+/perl/Makefile
+/perl/Makefile.old
+/perl/MYMETA.*
+/perl/META.yml
+/perl/blib/
+/perl/pm_to_blib
+/perl/Math-RiceMath-Constants-*/
+/perl/Math-RiceMath-Constants-*.tar.gz
