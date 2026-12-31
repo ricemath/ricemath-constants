@@ -237,7 +237,9 @@ mod exports {
             #[unsafe(no_mangle)]
             pub extern "C" fn $name(c: u32) -> i32 {
                 begin();
-                constant(c).map_or(-1, |k| i32::try_from(put(0, $f(k).as_bytes())).unwrap_or(-1))
+                constant(c).map_or(-1, |k| {
+                    i32::try_from(put(0, $f(k).as_bytes())).unwrap_or(-1)
+                })
             }
         };
     }

@@ -1,7 +1,6 @@
 //! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(target_os = "linux")]
 
-
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -39,8 +38,7 @@ fn skip_when_library_missing() -> std::io::Result<bool> {
         use std::io::Write;
         std::io::stderr()
             .lock()
-            .write_all(b"shared C library is unavailable; SONAME check ended\n")
-            ?;
+            .write_all(b"shared C library is unavailable; SONAME check ended\n")?;
         Ok(true)
     } else {
         Ok(false)
@@ -48,11 +46,7 @@ fn skip_when_library_missing() -> std::io::Result<bool> {
 }
 
 fn needed(binary: &Path) -> std::io::Result<Vec<String>> {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(binary)
-        .output()
-        ?;
+    let out = Command::new("readelf").arg("-d").arg(binary).output()?;
     assert!(out.status.success(), "readelf failed");
     Ok(String::from_utf8_lossy(&out.stdout)
         .lines()
@@ -62,11 +56,7 @@ fn needed(binary: &Path) -> std::io::Result<Vec<String>> {
 }
 
 fn soname(library: &Path) -> std::io::Result<Option<String>> {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(library)
-        .output()
-        ?;
+    let out = Command::new("readelf").arg("-d").arg(library).output()?;
     Ok(String::from_utf8_lossy(&out.stdout)
         .lines()
         .find(|l| l.contains("(SONAME)"))
@@ -101,8 +91,7 @@ fn program_linked_with_the_full_path_needs_only_the_short_name() -> std::io::Res
         .arg(&library)
         .arg("-o")
         .arg(&binary)
-        .status()
-        ?;
+        .status()?;
     assert!(status.success(), "linking failed");
     let names = needed(&binary)?;
     let _ = std::fs::remove_dir_all(&dir);

@@ -1,8 +1,6 @@
 //! The worksheet functions as plain Rust. Each function reads `Arg` values and gives an `Out` or a `Failure`.
 //! A `Failure` has the kind (`#VALUE!` or `#NUM!`), the name of the argument and the reason.
 
-
-
 use core::ffi::c_char;
 use ricemath_constants_capi as c;
 
@@ -185,7 +183,7 @@ type ByConstantText =
     extern "C" fn(u32, *mut c_char, usize, *mut usize, *mut c::rm_constants_detail) -> i32;
 
 fn by_c_f64(a: &[Arg], f: ByConstantF64) -> Result<Out, Failure> {
-    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let k = constant(a.first().unwrap_or(&Arg::Missing))?;
     let mut out = 0.0;
     let mut d = empty_detail();
     let s = f(k, &raw mut out, &raw mut d);
@@ -197,7 +195,7 @@ fn by_c_f64(a: &[Arg], f: ByConstantF64) -> Result<Out, Failure> {
 }
 
 fn is_exact(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let k = constant(a.first().unwrap_or(&Arg::Missing))?;
     let mut out = 0i32;
     let mut d = empty_detail();
     let s = c::rm_constants_is_exact(k, &raw mut out, &raw mut d);
@@ -209,7 +207,7 @@ fn is_exact(a: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn by_c_text(a: &[Arg], f: ByConstantText) -> Result<Out, Failure> {
-    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let k = constant(a.first().unwrap_or(&Arg::Missing))?;
     let mut needed = 0usize;
     let mut d = empty_detail();
     // First call with no buffer: the library gives the size in `needed`.
@@ -229,7 +227,7 @@ fn lookup(
     a: &[Arg],
     f: extern "C" fn(*const c_char, usize, *mut u32, *mut c::rm_constants_detail) -> i32,
 ) -> Result<Out, Failure> {
-    let t = text_arg(a.get(0).unwrap_or(&Arg::Missing), "text")?;
+    let t = text_arg(a.first().unwrap_or(&Arg::Missing), "text")?;
     let mut out = 0u32;
     let mut d = empty_detail();
     let s = f(t.as_ptr().cast(), t.len(), &raw mut out, &raw mut d);
@@ -252,7 +250,7 @@ fn codata_year(_: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn value_in(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let k = constant(a.first().unwrap_or(&Arg::Missing))?;
     let y = year(a.get(1).unwrap_or(&Arg::Missing), "year")?;
     let mut out = 0.0;
     let mut d = empty_detail();
@@ -265,7 +263,7 @@ fn value_in(a: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn is_exact_in(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let k = constant(a.first().unwrap_or(&Arg::Missing))?;
     let y = year(a.get(1).unwrap_or(&Arg::Missing), "year")?;
     let mut out = 0i32;
     let mut d = empty_detail();
@@ -278,7 +276,7 @@ fn is_exact_in(a: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn change_in_sigma(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let k = constant(a.first().unwrap_or(&Arg::Missing))?;
     let from = year(a.get(1).unwrap_or(&Arg::Missing), "from_year")?;
     let to = year(a.get(2).unwrap_or(&Arg::Missing), "to_year")?;
     let mut out = 0.0;

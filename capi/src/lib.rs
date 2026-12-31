@@ -8,7 +8,7 @@
 // A C caller owns the pointers; the exports are plain `extern "C"` functions and check each pointer.
 #![expect(
     clippy::not_unsafe_ptr_arg_deref,
-    reason = "a C caller owns the pointers"
+    reason = "the stable safe C exports must dereference caller-owned pointers to fill their output buffers"
 )]
 
 use core::ffi::c_char;
