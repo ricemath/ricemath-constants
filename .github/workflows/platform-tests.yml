@@ -71,9 +71,11 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          mkdir -p "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated
-          cp -R vendor/generated/num-core "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated/
-          (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"')
+          set -- "$pkg_dir"/"$CRATE_NAME"-*/
+          if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked crate folder"; exit 1; fi
+          mkdir -p "$1/vendor/generated"
+          cp -R vendor/generated/num-core "$1/vendor/generated/"
+          (cd "$1" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"')
       - name: Build C library
         run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: C smoke on Linux and macOS
@@ -134,9 +136,11 @@ jobs:
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
-              mkdir -p /tmp/unpacked/"$CRATE_NAME"-*/vendor/generated
-              cp -R vendor/generated/num-core /tmp/unpacked/"$CRATE_NAME"-*/vendor/generated/
-              (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR=/work/target/package-test cargo test --release --config '"'"'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'"'"')
+              set -- /tmp/unpacked/"$CRATE_NAME"-*/
+              if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked crate folder"; exit 1; fi
+              mkdir -p "$1/vendor/generated"
+              cp -R vendor/generated/num-core "$1/vendor/generated/"
+              (cd "$1" && CARGO_TARGET_DIR=/work/target/package-test cargo test --release --config '"'"'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'"'"')
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
@@ -171,7 +175,9 @@ jobs:
           pkg_dir="$RUNNER_TEMP/unpacked"
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          mkdir -p "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated
-          cp -R vendor/generated/num-core "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated/
+          set -- "$pkg_dir"/"$CRATE_NAME"-*/
+          if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked crate folder"; exit 1; fi
+          mkdir -p "$1/vendor/generated"
+          cp -R vendor/generated/num-core "$1/vendor/generated/"
           export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"
-          (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target "$TARGET" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"' "${extra[@]}")
+          (cd "$1" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target "$TARGET" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"' "${extra[@]}")

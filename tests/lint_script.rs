@@ -1,5 +1,6 @@
 //! tools/lint.sh in a temporary git repository with two language folders and a false linter on a small PATH.
 //! The unpacked crate has no tools/ folder: then the test prints a message and passes.
+#![cfg(unix)]
 
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
