@@ -7,3 +7,6 @@ All five new Python tests pass, including every listed example, exact selector r
 No table value exceeds f32 range; the oversized-value test checks argument rejection because these getters accept no real input. Next: existing fixtures, types and required lints.
 The 16 Python tests, including Rust bit replay and oracle fixtures, pass; fixed the doctest entry point with absolute package imports.
 Formatting, workspace clippy, Ruff, mypy, bibliography, page and language coverage checks pass. Adding focused C-error preservation checks before the final verification.
+Final verification: all 17 Python tests pass (including bit-for-bit Rust replay), doctests pass, and the Rust generator freshness test passes.
+All required lint commands pass with no findings; generated files, joined parts, bibliography, language coverage and user pages are current. The whole gate remains for merge tests, as required by this run.
+Completed: generated Python f32 forms, documentation, coverage and edge cases; no integer or ratio forms were added because the metadata excludes them.
