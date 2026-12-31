@@ -5,11 +5,8 @@ use File::Temp qw(tempfile);
 use Math::RiceMath::Constants::Library ();
 
 # Stubs isolate discovery from the libraries installed on the test machine.
-{
-    package Alien::RiceMath;
-    our @libraries;
-    sub dynamic_libs { return @libraries }
-}
+my @alien_libs;
+local *Alien::RiceMath::dynamic_libs = sub { return @alien_libs };
 local $INC{'Alien/RiceMath.pm'} = __FILE__;
 my ( $handle, $file ) = tempfile( UNLINK => 1 );
 close $handle;
@@ -19,13 +16,13 @@ my @calls;
     local *FFI::CheckLib::find_lib = sub { push @calls, 'system'; return 'system-library' };
     local *Math::RiceMath::Constants::Library::_repository_library = sub { push @calls, 'repository'; return 'repository-library' };
     local $ENV{RICEMATH_CONSTANTS_LIB} = $file;
-    local @Alien::RiceMath::libraries = ($file);
+    @alien_libs = ($file);
     is( Math::RiceMath::Constants::Library::find(), $file, 'explicit path has priority' );
     is_deeply( \@calls, [], 'explicit path avoids later searches' );
     delete $ENV{RICEMATH_CONSTANTS_LIB};
     is( Math::RiceMath::Constants::Library::find(), $file, 'optional Alien library found' );
     is_deeply( \@calls, [], 'Alien precedes system search' );
-    @Alien::RiceMath::libraries = ("$file.absent");
+    @alien_libs = ("$file.absent");
     is( Math::RiceMath::Constants::Library::find(), 'system-library', 'system precedes repository' );
     is_deeply( \@calls, ['system'], 'repository not searched after system success' );
     local *FFI::CheckLib::find_lib = sub { return };

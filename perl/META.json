@@ -1,4 +1,5 @@
 {
+   "version" : "0.1.0",
    "abstract" : "CODATA physical constants with their standard uncertainty",
    "author" : [
       "Kevin J. Rice <info@ricemath.com>"
@@ -44,6 +45,5 @@
          "url" : "https://github.com/ricemath/ricemath-constants.git",
          "web" : "https://github.com/ricemath/ricemath-constants"
       }
-   },
-   "version" : "0.1.0"
+   }
 }

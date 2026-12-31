@@ -1,6 +1,7 @@
 .perlcriticrc
 Changes
 LICENSE
+MANIFEST
 META.json
 Makefile.PL
 README.md
@@ -14,4 +15,4 @@ t/01-coverage.t
 t/02-replay.t
 t/03-errors.t
 t/04-loader.t
-MANIFEST
+t/05-metadata.t
