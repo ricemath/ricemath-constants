@@ -117,3 +117,25 @@ fn invalid_rows_are_nan_and_first_error_is_returned_after_all_rows() {
     ));
     assert!(out[0].is_nan());
 }
+
+#[test]
+fn benchmark_page_has_decisions_and_reasons() {
+    let page = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/benchmarks.md"))
+        .unwrap();
+    for name in [
+        "value",
+        "uncertainty",
+        "relative_uncertainty",
+        "value_in",
+        "change_in_sigma",
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` |")))
+            .unwrap();
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(cells[3].starts_with("Yes") || cells[3] == "No", "{row}");
+        assert!(!cells[2].is_empty() && !cells[4].is_empty(), "{row}");
+    }
+    assert!(page.contains("No timing or speedup was"));
+}

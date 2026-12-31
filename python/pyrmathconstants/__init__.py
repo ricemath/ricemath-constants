@@ -950,16 +950,16 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
         arrays.append((ctype * n)(*converted))
     dest = (ctypes.c_double * n).from_buffer(view)
     args: _Args = []
-    values: _Args = []
+    call_values: _Args = []
     for i, a in enumerate(arrays):
         args.append(ctypes.POINTER(a._type_))
-        values.append(a)
+        call_values.append(a)
         if i == 0:
             args.append(_sz)
-            values.append(n)
+            call_values.append(n)
     args.extend([ctypes.POINTER(ctypes.c_double), _sz, ctypes.POINTER(_sz)])
     failed, detail = _sz(), _Detail()
-    status = _bind("rm_constants_" + fn, args)(*values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
+    status = _bind("rm_constants_" + fn, args)(*call_values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
     if status:
         if conversion is not None and conversion[0] == failed.value:
             result_error = conversion[1]

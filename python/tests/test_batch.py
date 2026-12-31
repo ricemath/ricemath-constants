@@ -4,7 +4,7 @@ import ctypes
 import math
 import struct
 import unittest
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 import pyrmathconstants as rm
 
@@ -12,7 +12,7 @@ import pyrmathconstants as rm
 class BatchTests(unittest.TestCase):
     def test_scalar_bits_at_requested_lengths(self) -> None:
         for n in (0, 1, 63, 64, 65, 200):
-            constants: list[rm.ConstantRef] = (rm.list() * (n + 1))[:n]
+            constants: Sequence[rm.ConstantRef] = (rm.list() * (n + 1))[:n]
             years = [rm.codata_year()] * n
             for batch, scalar in ((rm.value_batch, rm.value),
                                   (rm.uncertainty_batch, rm.uncertainty),
