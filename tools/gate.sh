@@ -165,6 +165,8 @@ ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo fmt --all --check
 step "cargo clippy: the whole workspace"
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
+step "C library: built before the workspace tests, which check its SONAME"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-capi
 step "cargo test: the whole workspace"
 nice -n 10 cargo test --offline --locked -j 2 --workspace
 step "no_std: the library builds without the standard library"
