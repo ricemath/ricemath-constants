@@ -45,6 +45,7 @@ from ._number_forms import stefan_boltzmann_f32 as stefan_boltzmann_f32
 from ._number_forms import vacuum_permeability_f32 as vacuum_permeability_f32
 from ._number_forms import vacuum_permittivity_f32 as vacuum_permittivity_f32
 from ._number_forms import value_in_f32 as value_in_f32
+
 # Number forms: generated imports end.
 
 __version__ = "0.1.0"

@@ -68,7 +68,7 @@ def render() -> tuple[str, str]:
     imports += "".join(
         f"from ._number_forms import {name} as {name}\n" for name in sorted(names)
     )
-    imports += END
+    imports += "\n" + END
     return "".join(source), imports
 
 
