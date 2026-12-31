@@ -20,15 +20,19 @@ are the main ones. The adjustments of 2014 and 2010 are there too (`ValueIn`, `M
 
 ## Install
 
-The assembly calls the C library `ricemath_constants_capi`. Reference `RiceMath.Constants.dll` and put
-the library next to your program. The loader looks for the library in this order:
+Add the package to your .NET project:
 
-1. The file named by the environment variable `RICEMATH_CONSTANTS_LIB`.
-2. The library of the package, in `runtimes/<rid>/native/` next to your program.
-3. The system search path.
+```sh
+dotnet add package RiceMath.Constants
+```
 
-When none works, the error names `RICEMATH_CONSTANTS_LIB` and the expected file name
-(`libricemath_constants_capi.so`, `libricemath_constants_capi.dylib` or `ricemath_constants_capi.dll`).
+The package includes the native library for Linux x64 and ARM64 (`linux-x64`, `linux-arm64`),
+macOS Intel and Apple Silicon (`osx-x64`, `osx-arm64`), and Windows x64 (`win-x64`).
+The loader finds the bundled library automatically. No separate C library installation or
+library environment variable is needed.
+
+For a custom native build, `RICEMATH_CONSTANTS_LIB` selects a library file. It takes precedence
+over the bundled library and the system search path.
 
 ## Example
 

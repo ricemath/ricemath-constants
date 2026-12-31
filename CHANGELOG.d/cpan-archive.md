@@ -1,0 +1,1 @@
+- Complete the CPAN archive and test it outside the checkout; add optional Alien library discovery and a guarded CPAN workflow.
