@@ -15,11 +15,8 @@ The values of the CODATA 2022 table are the main ones. The adjustments of 2014 a
 
 ## Install
 
-Install the Perl module from CPAN:
-
-```
-cpanm Math::RiceMath::Constants
-```
+There is no CPAN release yet. After the first release, install with
+`cpanm Math::RiceMath::Constants`. Until then, use the source checkout instructions below.
 
 The module needs the C library `ricemath_constants_capi` and FFI::Platypus. Get a C library
 archive from [the releases](https://github.com/ricemath/ricemath-constants/releases), or build
