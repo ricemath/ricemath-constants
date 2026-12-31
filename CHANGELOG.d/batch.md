@@ -1,1 +1,2 @@
 - Add five table batch calls in Rust, C and Python, preserving scalar bits and reporting the first invalid row; document SIMD candidates without speed claims.
+- Keep batch and float C exports together in generated headers; let the MATLAB scalar gateway skip batch signatures and refresh PHP declarations.
