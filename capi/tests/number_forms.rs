@@ -97,3 +97,49 @@ fn each_declared_form_has_an_export_or_a_documented_omission() {
         );
     }
 }
+
+#[test]
+fn python_and_perl_coverage_accept_only_documented_number_forms() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let python = Command::new("python3")
+        .args([
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "python/tests",
+            "-p",
+            "test_pyrmathconstants.py",
+            "-k",
+            "TestCoverage",
+        ])
+        .env("PYTHONPATH", root.join("python"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env(
+            "PYRMATHCONSTANTS_LIB",
+            root.join("target/debug/libricemath_constants_capi.so"),
+        )
+        .current_dir(&root)
+        .output()
+        .expect("Python is required for binding coverage");
+    assert!(
+        python.status.success(),
+        "{}",
+        String::from_utf8_lossy(&python.stderr)
+    );
+    let perl = Command::new("prove")
+        .args(["-Ilib", "t/01-coverage.t"])
+        .env(
+            "RICEMATH_CONSTANTS_LIB",
+            root.join("target/debug/libricemath_constants_capi.so"),
+        )
+        .current_dir(root.join("perl"))
+        .output()
+        .expect("Perl is required for binding coverage");
+    assert!(
+        perl.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&perl.stdout),
+        String::from_utf8_lossy(&perl.stderr)
+    );
+}
