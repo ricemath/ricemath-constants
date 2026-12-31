@@ -88,16 +88,24 @@ The values of the CODATA 2022 table are the main ones. The adjustments of 2014 a
 
 ## Install
 
-The module calls the C library `ricemath_constants_capi` through FFI::Platypus. Build the C library
-from the `capi/` folder of this repository, then install the distribution from the `perl/` folder:
+There is no CPAN release yet. After the first release, install with
+`cpanm Math::RiceMath::Constants`. Until then, use the source checkout instructions below.
+
+The module needs the C library `ricemath_constants_capi` and FFI::Platypus. Get a C library
+archive from [the releases](https://github.com/ricemath/ricemath-constants/releases), or build
+it from this repository with `cargo build --locked --release -p ricemath-constants-capi`.
+Set `RICEMATH_CONSTANTS_LIB` to the full path of the library file:
+`libricemath_constants_capi.so` on Linux, `libricemath_constants_capi.dylib` on macOS,
+or `ricemath_constants_capi.dll` on Windows.
+
+Without that variable, the module tries the optional `Alien::RiceMath` module, then the system
+library folders through FFI::CheckLib, then this repository's `target/release` and `target/debug`.
+Alien::RiceMath is never required to install the Perl module. To install from a source checkout:
 
 ```
 cpanm --installdeps ./perl
 cd perl && perl Makefile.PL && make && make test && make install
 ```
-
-Set `RICEMATH_CONSTANTS_LIB=/path/to/libricemath_constants_capi.so` to say where the C library is.
-Without it the module looks for the library in the library path.
 
 ## Example
 

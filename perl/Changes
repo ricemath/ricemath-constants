@@ -1,0 +1,5 @@
+Revision history for Math-RiceMath-Constants
+
+0.1.0
+    First release: CODATA constants, measured values, named functions and errors.
+    Complete CPAN archive with optional Alien and system library discovery.

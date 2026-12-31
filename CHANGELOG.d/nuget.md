@@ -1,0 +1,1 @@
+- The RiceMath.Constants NuGet package bundles native libraries for Linux x64 and ARM64, macOS Intel and Apple Silicon, and Windows x64. A package replay checks the local package without a library setting.

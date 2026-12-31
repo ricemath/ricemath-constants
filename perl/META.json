@@ -1,15 +1,54 @@
 {
+   "version" : "0.1.0",
    "abstract" : "CODATA physical constants with their standard uncertainty",
-   "author" : ["Kevin J. Rice"],
+   "author" : [
+      "Kevin J. Rice <info@ricemath.com>"
+   ],
    "dynamic_config" : 0,
    "generated_by" : "hand",
-   "license" : ["mit", "apache_2_0"],
-   "meta-spec" : {"version" : 2, "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec"},
+   "license" : [
+      "mit",
+      "apache_2_0"
+   ],
+   "meta-spec" : {
+      "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
+      "version" : 2
+   },
    "name" : "Math-RiceMath-Constants",
    "prereqs" : {
-      "runtime" : {"requires" : {"perl" : "5.020", "FFI::Platypus" : "2.00", "FFI::CheckLib" : "0.28"}},
-      "test" : {"requires" : {"Test::More" : "0.98"}}
+      "configure" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "0"
+         }
+      },
+      "runtime" : {
+         "requires" : {
+            "FFI::CheckLib" : "0.28",
+            "FFI::Platypus" : "2.00",
+            "perl" : "5.020"
+         }
+      },
+      "test" : {
+         "requires" : {
+            "Test::More" : "0.98"
+         }
+      },
+      "build" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "0"
+         }
+      }
    },
    "release_status" : "stable",
-   "version" : "0.1.0"
+   "resources" : {
+      "bugtracker" : {
+         "web" : "https://github.com/ricemath/ricemath-constants/issues"
+      },
+      "homepage" : "https://ricemath.com",
+      "repository" : {
+         "type" : "git",
+         "url" : "https://github.com/ricemath/ricemath-constants.git",
+         "web" : "https://github.com/ricemath/ricemath-constants"
+      }
+   }
 }
