@@ -1,0 +1,1 @@
+- The library takes exact integers (`i32`, `u32`, `i64`, `u64`), `Fraction` values and `(numerator, denominator)` pairs of `i64` as inputs of the `_ratio` forms (`ExactNumber`); an integer that `f64` cannot hold is refused.
