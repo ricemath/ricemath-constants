@@ -1,12 +1,12 @@
 //! Replays the fixtures of tests/data/ through the exported worksheet functions (with real XLOPER12 values)
 //! and compares with the Rust crate. Also checks the coverage of the C header, the errors and the registration.
 
-
-
 type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 
 fn column(row: &[String], i: usize) -> TestResult<&str> {
-    row.get(i).map(String::as_str).ok_or_else(|| "missing fixture column".into())
+    row.get(i)
+        .map(String::as_str)
+        .ok_or_else(|| "missing fixture column".into())
 }
 
 use ricemath_constants as rm;
@@ -111,7 +111,10 @@ fn call(name: &str, args: &[Arg]) -> TestResult<Reply> {
         XLTYPE_BOOL => Reply::Out(Out::Bool(unsafe { x.val.w } != 0)),
         _ => match read_arg(r) {
             Arg::Text(t) => Reply::Out(Out::Text(t)),
-            other => { xlAutoFree12(r); return Err(format!("{name}: unexpected result {other:?}").into()); },
+            other => {
+                xlAutoFree12(r);
+                return Err(format!("{name}: unexpected result {other:?}").into());
+            }
         },
     };
     xlAutoFree12(r);
@@ -262,7 +265,7 @@ fn earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings() -> Te
             );
         } else {
             let got = num(&f("CHANGE_IN_SIGMA"), &[k, Arg::Num(from), Arg::Num(y)])?;
-            let c = rm::find(key)?;
+            let c = rm::find(key).map_err(|e| e.to_string())?;
             let from_year: u16 = column(&r, 3)?.parse()?;
             let m = rm::measured_in(c, from_year)?;
             let tolerance = 3e-16 * m.value().abs() / m.std_dev() + 1e-12 * want.abs();
@@ -350,7 +353,10 @@ fn rejected_input_gives_the_kind_and_the_argument() -> TestResult {
         ("FROM_KEY", vec![Arg::Num(3.0)], ErrorKind::Value, "text"),
     ];
     for (name, args, kind, argument) in cases {
-        let spec = FUNCTIONS.iter().find(|s| s.name == f(name)).ok_or("missing function")?;
+        let spec = FUNCTIONS
+            .iter()
+            .find(|s| s.name == f(name))
+            .ok_or("missing function")?;
         let err: Failure = (spec.run)(&args).expect_err(name);
         assert_eq!(
             (err.kind, err.argument.as_str()),
@@ -421,7 +427,7 @@ fn registration_data_is_complete_and_inside_the_excel_limits() -> TestResult {
 #[test]
 fn the_xloper_has_the_size_of_the_excel_structure() -> TestResult {
     #[cfg(target_pointer_width = "64")]
-    assert_eq!(core::mem::size_of::<Xloper12>(), 24);
+    assert_eq!(size_of::<Xloper12>(), 24);
     Ok(())
 }
 
@@ -430,16 +436,19 @@ fn each_c_function_has_a_worksheet_function_or_a_reason_on_the_page() -> TestRes
     let header = std::fs::read_to_string(format!(
         "{}/../capi/include/ricemath_constants.h",
         env!("CARGO_MANIFEST_DIR")
-    ))
-    ?;
-    let page =
-        std::fs::read_to_string(format!("{}/README.md", env!("CARGO_MANIFEST_DIR")))?;
+    ))?;
+    let page = std::fs::read_to_string(format!("{}/README.md", env!("CARGO_MANIFEST_DIR")))?;
     let mut seen = 0;
     for line in header
         .lines()
         .filter(|l| l.starts_with("int32_t rm_constants_"))
     {
-        let c_name = line.strip_prefix("int32_t ").ok_or("missing C return type")?.split('(').next().ok_or("missing C name")?;
+        let c_name = line
+            .strip_prefix("int32_t ")
+            .ok_or("missing C return type")?
+            .split('(')
+            .next()
+            .ok_or("missing C name")?;
         seen += 1;
         if FUNCTIONS.iter().any(|s| s.c_function == c_name) {
             continue;
