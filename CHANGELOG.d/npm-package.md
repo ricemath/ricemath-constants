@@ -1,1 +1,2 @@
 - Ship the WebAssembly file in the npm archive, add explicit `load()` and byte loading, and verify installation outside the repository. Add tag-only npm trusted publishing and manual dry runs.
+- Check that npm validation and publishing use the package build script present in the checkout.
