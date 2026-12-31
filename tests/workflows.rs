@@ -33,6 +33,7 @@ fn files_exist() {
         "release-ci.yml",
         "wheels.yml",
         "c-release.yml",
+        "nuget.yml",
     ] {
         assert!(names.iter().any(|n| n == want), "missing {want}");
     }

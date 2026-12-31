@@ -2,6 +2,13 @@
   <PropertyGroup>
     <AssemblyName>RiceMath.Constants</AssemblyName>
     <RootNamespace>RiceMath.Constants</RootNamespace>
+    <PackageId>RiceMath.Constants</PackageId>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-constants</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>constants;physics;CODATA;uncertainty</PackageTags>
     <Version>0.1.0</Version>
     <Description>CODATA fundamental physical constants with standard uncertainties.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -9,5 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+    <None Include="../README.md" Pack="true" PackagePath="/README.md" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
