@@ -1,3 +1,5 @@
+//! scratch
+#![allow(missing_docs)]
 use ricemath_constants::*;
 #[test]
 fn print() {

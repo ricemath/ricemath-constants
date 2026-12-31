@@ -8,6 +8,20 @@
 
 Each function takes a `Constant`. No input makes a function panic. Doc tests run the examples. For the value with its standard deviation, see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+## Number types
+
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds the result one time. The form `name_u` takes measured numbers and gives a `Measured` with its value and its standard deviation. The form `name_ratio` takes integers and exact ratios. Its result is exact only when the function has a formula of `+`, `-`, `*` and `/` and whole powers; otherwise it rounds the result one time. An integer of 64 bits that `f64` cannot hold is an error, not a rounded number. The file `docs/number-forms.tsv` has the list of which function has which form, and why a form is missing.
+
+Examples, with their output in a comment:
+
+```rust
+let c = ricemath_constants::speed_of_light(); // 299792458
+let single = ricemath_constants::speed_of_light_f32(); // 299792450, rounded one time
+let measured = ricemath_constants::speed_of_light_u(); // value 299792458, standard deviation 0
+```
+
+No function in this release has the `_ratio` form yet; the list shows the functions when it has.
+
 ## `value`
 
 `pub fn value(c: Constant) -> f64`
