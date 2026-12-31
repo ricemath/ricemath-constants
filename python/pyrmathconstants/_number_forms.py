@@ -4,288 +4,88 @@
 from __future__ import annotations
 
 import ctypes
+from collections.abc import Callable
 
 import pyrmathconstants as _api
 
 
-def speed_of_light_f32() -> float:
-    """The f32 form of :func:`speed_of_light`, rounded once by the C library.
+def _named_f32(name: str) -> Callable[[], float]:
+    """Bind a named getter with a shared implementation."""
+    def getter() -> float:
+        value = ctypes.c_float()
+        _api._call(
+            "rm_constants_" + name + "_f32",
+            [ctypes.POINTER(ctypes.c_float)],
+            ctypes.byref(value),
+        )
+        return value.value
 
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_speed_of_light_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
+    getter.__name__ = getter.__qualname__ = name + "_f32"
+    getter.__doc__ = (
+        f"The f32 form of :func:`{name}`, rounded once by the C library.\n\n"
+        "Example: see the Number types section of the package page."
     )
-    return value.value
+    return getter
 
 
-def planck_f32() -> float:
-    """The f32 form of :func:`planck`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_planck_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+speed_of_light_f32 = _named_f32("speed_of_light")
 
 
-def reduced_planck_f32() -> float:
-    """The f32 form of :func:`reduced_planck`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_reduced_planck_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+planck_f32 = _named_f32("planck")
 
 
-def elementary_charge_f32() -> float:
-    """The f32 form of :func:`elementary_charge`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_elementary_charge_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+reduced_planck_f32 = _named_f32("reduced_planck")
 
 
-def boltzmann_f32() -> float:
-    """The f32 form of :func:`boltzmann`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_boltzmann_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+elementary_charge_f32 = _named_f32("elementary_charge")
 
 
-def avogadro_f32() -> float:
-    """The f32 form of :func:`avogadro`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_avogadro_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+boltzmann_f32 = _named_f32("boltzmann")
 
 
-def gas_constant_f32() -> float:
-    """The f32 form of :func:`gas_constant`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_gas_constant_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+avogadro_f32 = _named_f32("avogadro")
 
 
-def gravitation_f32() -> float:
-    """The f32 form of :func:`gravitation`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_gravitation_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+gas_constant_f32 = _named_f32("gas_constant")
 
 
-def electron_mass_f32() -> float:
-    """The f32 form of :func:`electron_mass`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_electron_mass_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+gravitation_f32 = _named_f32("gravitation")
 
 
-def proton_mass_f32() -> float:
-    """The f32 form of :func:`proton_mass`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_proton_mass_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+electron_mass_f32 = _named_f32("electron_mass")
 
 
-def neutron_mass_f32() -> float:
-    """The f32 form of :func:`neutron_mass`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_neutron_mass_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+proton_mass_f32 = _named_f32("proton_mass")
 
 
-def atomic_mass_constant_f32() -> float:
-    """The f32 form of :func:`atomic_mass_constant`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_atomic_mass_constant_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+neutron_mass_f32 = _named_f32("neutron_mass")
 
 
-def fine_structure_f32() -> float:
-    """The f32 form of :func:`fine_structure`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_fine_structure_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+atomic_mass_constant_f32 = _named_f32("atomic_mass_constant")
 
 
-def vacuum_permittivity_f32() -> float:
-    """The f32 form of :func:`vacuum_permittivity`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_vacuum_permittivity_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+fine_structure_f32 = _named_f32("fine_structure")
 
 
-def vacuum_permeability_f32() -> float:
-    """The f32 form of :func:`vacuum_permeability`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_vacuum_permeability_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+vacuum_permittivity_f32 = _named_f32("vacuum_permittivity")
 
 
-def stefan_boltzmann_f32() -> float:
-    """The f32 form of :func:`stefan_boltzmann`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_stefan_boltzmann_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+vacuum_permeability_f32 = _named_f32("vacuum_permeability")
 
 
-def rydberg_f32() -> float:
-    """The f32 form of :func:`rydberg`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_rydberg_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+stefan_boltzmann_f32 = _named_f32("stefan_boltzmann")
 
 
-def bohr_radius_f32() -> float:
-    """The f32 form of :func:`bohr_radius`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_bohr_radius_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+rydberg_f32 = _named_f32("rydberg")
 
 
-def bohr_magneton_f32() -> float:
-    """The f32 form of :func:`bohr_magneton`, rounded once by the C library.
-
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_bohr_magneton_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+bohr_radius_f32 = _named_f32("bohr_radius")
 
 
-def faraday_f32() -> float:
-    """The f32 form of :func:`faraday`, rounded once by the C library.
+bohr_magneton_f32 = _named_f32("bohr_magneton")
 
-    Example: see the Number types section of the package page.
-    """
-    value = ctypes.c_float()
-    _api._call(
-        "rm_constants_faraday_f32",
-        [ctypes.POINTER(ctypes.c_float)],
-        ctypes.byref(value),
-    )
-    return value.value
+
+faraday_f32 = _named_f32("faraday")
 
 
 def value_in_f32(c: _api.ConstantRef, year: int) -> float:
