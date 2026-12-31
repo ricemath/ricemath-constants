@@ -450,11 +450,14 @@ fn npm_tag_step_checks_the_package_version() {
     }
     let text = root_file(".github/workflows/npm.yml");
     let body = text.split_once("        run: |\n").expect("tag script").1;
-    let script: String = body
+    let mut script = String::new();
+    for line in body
         .lines()
         .take_while(|line| line.starts_with("          "))
-        .map(|line| format!("{}\n", line.trim_start()))
-        .collect();
+    {
+        script.push_str(line.trim_start());
+        script.push('\n');
+    }
     let version = root_file("Cargo.toml")
         .lines()
         .find_map(|line| line.strip_prefix("version = \""))

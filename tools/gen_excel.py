@@ -55,6 +55,9 @@ def functions():
     pages = parse_pages((ROOT / "docs/pages/functions.md").read_text())
     out = []
     for name, params, ret, doc in parse_types(dts):
+        # Module initialization has no worksheet result.
+        if name == "load":
+            continue
         if name in NOT_CALLABLE:
             continue
         key = snake(name)

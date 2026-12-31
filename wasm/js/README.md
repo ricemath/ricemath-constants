@@ -9,9 +9,7 @@ The recommended values of the fundamental physical constants (CODATA), each with
 
 ## Install
 
-```sh
-npm install @ricemath/constants
-```
+When the package is published, install it with `npm install @ricemath/constants`.
 
 The package is an ES module (Node 22 or later, or a browser that supports top-level `await`). It loads `constants.wasm` from its own folder when you import it.
 
