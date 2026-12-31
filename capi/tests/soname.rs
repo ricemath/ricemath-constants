@@ -1,9 +1,6 @@
 //! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its full path needs only the short name.
 #![cfg(target_os = "linux")]
-#![expect(
-    clippy::expect_used,
-    reason = "a test stops with a message when a tool is missing"
-)]
+
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -35,7 +32,7 @@ fn build_shared_library() -> Option<PathBuf> {
     None
 }
 
-fn skip_when_library_missing() -> bool {
+fn skip_when_library_missing() -> std::io::Result<bool> {
     let musl = cfg!(target_env = "musl");
     let cross = env!("SONAME_HOST") != env!("SONAME_TARGET");
     if musl || cross {
@@ -43,58 +40,59 @@ fn skip_when_library_missing() -> bool {
         std::io::stderr()
             .lock()
             .write_all(b"shared C library is unavailable; SONAME check ended\n")
-            .expect("write missing-library message");
-        true
+            ?;
+        Ok(true)
     } else {
-        false
+        Ok(false)
     }
 }
 
-fn needed(binary: &Path) -> Vec<String> {
+fn needed(binary: &Path) -> std::io::Result<Vec<String>> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(binary)
         .output()
-        .expect("readelf runs");
+        ?;
     assert!(out.status.success(), "readelf failed");
-    String::from_utf8_lossy(&out.stdout)
+    Ok(String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter(|l| l.contains("(NEEDED)"))
         .filter_map(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned))
-        .collect()
+        .collect())
 }
 
-fn soname(library: &Path) -> Option<String> {
+fn soname(library: &Path) -> std::io::Result<Option<String>> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(library)
         .output()
-        .expect("readelf runs");
-    String::from_utf8_lossy(&out.stdout)
+        ?;
+    Ok(String::from_utf8_lossy(&out.stdout)
         .lines()
         .find(|l| l.contains("(SONAME)"))
-        .and_then(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned))
+        .and_then(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned)))
 }
 
 #[test]
-fn shared_library_has_the_soname_of_its_short_name() {
+fn shared_library_has_the_soname_of_its_short_name() -> std::io::Result<()> {
     let Some(library) = build_shared_library() else {
-        assert!(skip_when_library_missing(), "shared C library is missing");
-        return;
+        assert!(skip_when_library_missing()?, "shared C library is missing");
+        return Ok(());
     };
-    assert_eq!(soname(&library).as_deref(), Some(SHORT_NAME));
+    assert_eq!(soname(&library)?.as_deref(), Some(SHORT_NAME));
+    Ok(())
 }
 
 #[test]
-fn program_linked_with_the_full_path_needs_only_the_short_name() {
+fn program_linked_with_the_full_path_needs_only_the_short_name() -> std::io::Result<()> {
     let Some(library) = build_shared_library() else {
-        assert!(skip_when_library_missing(), "shared C library is missing");
-        return;
+        assert!(skip_when_library_missing()?, "shared C library is missing");
+        return Ok(());
     };
     let dir = std::env::temp_dir().join(format!("rm-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&dir)?;
     let source = dir.join("main.c");
-    std::fs::write(&source, "int main(void) { return 0; }\n").unwrap();
+    std::fs::write(&source, "int main(void) { return 0; }\n")?;
     let binary = dir.join("linked");
     // Given a program that uses no symbol of the library, when it is linked, then --no-as-needed keeps the library in NEEDED.
     let status = Command::new("cc")
@@ -104,13 +102,14 @@ fn program_linked_with_the_full_path_needs_only_the_short_name() {
         .arg("-o")
         .arg(&binary)
         .status()
-        .expect("cc runs");
+        ?;
     assert!(status.success(), "linking failed");
-    let names = needed(&binary);
+    let names = needed(&binary)?;
     let _ = std::fs::remove_dir_all(&dir);
     assert!(names.iter().any(|n| n == SHORT_NAME), "NEEDED is {names:?}");
     assert!(
         names.iter().all(|n| !n.contains('/')),
         "NEEDED has a path: {names:?}"
     );
+    Ok(())
 }

@@ -1,11 +1,7 @@
 //! The worksheet functions as plain Rust. Each function reads `Arg` values and gives an `Out` or a `Failure`.
 //! A `Failure` has the kind (`#VALUE!` or `#NUM!`), the name of the argument and the reason.
 
-#![expect(
-    clippy::borrow_as_ptr,
-    clippy::indexing_slicing,
-    reason = "the C functions take pointers; the argument counts are fixed by each function"
-)]
+
 
 use core::ffi::c_char;
 use ricemath_constants_capi as c;
@@ -136,7 +132,7 @@ fn whole(x: f64, max: f64, name: &str) -> Result<u32, Failure> {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "the range and the whole value are checked above"
+        reason = "Rust has no checked float-to-integer conversion; the preceding finite, whole, and range checks prove this u32 cast is exact"
     )]
     Ok(x as u32)
 }
@@ -153,7 +149,7 @@ fn wrong_type(name: &str, a: &Arg) -> Failure {
 fn find_text(t: &str, name: &str) -> Result<u32, Failure> {
     let mut out = 0u32;
     let mut d = empty_detail();
-    let s = c::rm_constants_find(t.as_ptr().cast(), t.len(), &mut out, &mut d);
+    let s = c::rm_constants_find(t.as_ptr().cast(), t.len(), &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(out)
     } else {
@@ -189,10 +185,10 @@ type ByConstantText =
     extern "C" fn(u32, *mut c_char, usize, *mut usize, *mut c::rm_constants_detail) -> i32;
 
 fn by_c_f64(a: &[Arg], f: ByConstantF64) -> Result<Out, Failure> {
-    let k = constant(&a[0])?;
+    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
     let mut out = 0.0;
     let mut d = empty_detail();
-    let s = f(k, &mut out, &mut d);
+    let s = f(k, &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Num(out))
     } else {
@@ -201,10 +197,10 @@ fn by_c_f64(a: &[Arg], f: ByConstantF64) -> Result<Out, Failure> {
 }
 
 fn is_exact(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(&a[0])?;
+    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
     let mut out = 0i32;
     let mut d = empty_detail();
-    let s = c::rm_constants_is_exact(k, &mut out, &mut d);
+    let s = c::rm_constants_is_exact(k, &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Bool(out != 0))
     } else {
@@ -213,16 +209,16 @@ fn is_exact(a: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn by_c_text(a: &[Arg], f: ByConstantText) -> Result<Out, Failure> {
-    let k = constant(&a[0])?;
+    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
     let mut needed = 0usize;
     let mut d = empty_detail();
     // First call with no buffer: the library gives the size in `needed`.
-    let s = f(k, core::ptr::null_mut(), 0, &mut needed, &mut d);
+    let s = f(k, core::ptr::null_mut(), 0, &raw mut needed, &raw mut d);
     if s != c::RM_CONSTANTS_OK && s != c::RM_CONSTANTS_LENGTH {
         return Err(from_status(s, &d, true, None));
     }
     let mut buf: Vec<c_char> = vec![0; needed];
-    let s = f(k, buf.as_mut_ptr(), buf.len(), &mut needed, &mut d);
+    let s = f(k, buf.as_mut_ptr(), buf.len(), &raw mut needed, &raw mut d);
     if s != c::RM_CONSTANTS_OK {
         return Err(from_status(s, &d, true, None));
     }
@@ -233,10 +229,10 @@ fn lookup(
     a: &[Arg],
     f: extern "C" fn(*const c_char, usize, *mut u32, *mut c::rm_constants_detail) -> i32,
 ) -> Result<Out, Failure> {
-    let t = text_arg(&a[0], "text")?;
+    let t = text_arg(a.get(0).unwrap_or(&Arg::Missing), "text")?;
     let mut out = 0u32;
     let mut d = empty_detail();
-    let s = f(t.as_ptr().cast(), t.len(), &mut out, &mut d);
+    let s = f(t.as_ptr().cast(), t.len(), &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Num(f64::from(out)))
     } else {
@@ -247,7 +243,7 @@ fn lookup(
 fn codata_year(_: &[Arg]) -> Result<Out, Failure> {
     let mut out = 0u16;
     let mut d = empty_detail();
-    let s = c::rm_constants_codata_year(&mut out, &mut d);
+    let s = c::rm_constants_codata_year(&raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Num(f64::from(out)))
     } else {
@@ -256,11 +252,11 @@ fn codata_year(_: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn value_in(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(&a[0])?;
-    let y = year(&a[1], "year")?;
+    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let y = year(a.get(1).unwrap_or(&Arg::Missing), "year")?;
     let mut out = 0.0;
     let mut d = empty_detail();
-    let s = c::rm_constants_value_in(k, y, &mut out, &mut d);
+    let s = c::rm_constants_value_in(k, y, &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Num(out))
     } else {
@@ -269,11 +265,11 @@ fn value_in(a: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn is_exact_in(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(&a[0])?;
-    let y = year(&a[1], "year")?;
+    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let y = year(a.get(1).unwrap_or(&Arg::Missing), "year")?;
     let mut out = 0i32;
     let mut d = empty_detail();
-    let s = c::rm_constants_is_exact_in(k, y, &mut out, &mut d);
+    let s = c::rm_constants_is_exact_in(k, y, &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Bool(out != 0))
     } else {
@@ -282,12 +278,12 @@ fn is_exact_in(a: &[Arg]) -> Result<Out, Failure> {
 }
 
 fn change_in_sigma(a: &[Arg]) -> Result<Out, Failure> {
-    let k = constant(&a[0])?;
-    let from = year(&a[1], "from_year")?;
-    let to = year(&a[2], "to_year")?;
+    let k = constant(a.get(0).unwrap_or(&Arg::Missing))?;
+    let from = year(a.get(1).unwrap_or(&Arg::Missing), "from_year")?;
+    let to = year(a.get(2).unwrap_or(&Arg::Missing), "to_year")?;
     let mut out = 0.0;
     let mut d = empty_detail();
-    let s = c::rm_constants_change_in_sigma(k, from, to, &mut out, &mut d);
+    let s = c::rm_constants_change_in_sigma(k, from, to, &raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Num(out))
     } else {
@@ -298,7 +294,7 @@ fn change_in_sigma(a: &[Arg]) -> Result<Out, Failure> {
 fn named(f: extern "C" fn(*mut f64, *mut c::rm_constants_detail) -> i32) -> Result<Out, Failure> {
     let mut out = 0.0;
     let mut d = empty_detail();
-    let s = f(&mut out, &mut d);
+    let s = f(&raw mut out, &raw mut d);
     if s == c::RM_CONSTANTS_OK {
         Ok(Out::Num(out))
     } else {
