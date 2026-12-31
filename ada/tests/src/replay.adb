@@ -12,13 +12,15 @@ with Ricemath_Constants;       use Ricemath_Constants;
 
 procedure Replay is
 
+   Test_Failure : exception;
+
    Checks : Natural := 0;
 
    procedure Fail (Text : String) is
    begin
       Ada.Text_IO.Put_Line ("FAILED: " & Text);
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-      raise Program_Error with Text;
+      raise Test_Failure with Text;
    end Fail;
 
    procedure Check (Ok : Boolean; Text : String) is
