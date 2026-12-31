@@ -100,6 +100,8 @@ def number_forms():
     tests = []
     for row in rows:
         name = "rm_constants_" + row["function"]
+        if row["ratio"] != "-" or row["integer"] != "-":
+            sys.exit(f"gen_capi: implement the newly listed ratio/integer form of {name}")
         if row["f32"] == "-":
             continue
         params = plain[name]
@@ -120,7 +122,7 @@ def number_forms():
                 inputs.append(key)
         body = [f"    check!(detail, {', '.join(outputs)});"]
         body += [f"    let mut {key}_wide = 0.0;" for key in outputs]
-        call = inputs + [f"&mut {key}_wide" for key in outputs] + ["detail"]
+        call = inputs + [f"&raw mut {key}_wide" for key in outputs] + ["detail"]
         body += [f"    let status = crate::{name}({', '.join(call)});",
                  "    if status != RM_CONSTANTS_OK { return status; }"]
         for key in outputs:
@@ -140,8 +142,8 @@ def number_forms():
         test = [f"    #[test]\n    fn {row['function']}_example() {{",
                 "        let detail = core::ptr::null_mut();"]
         test += [f"        let mut {key}_wide = 0.0; let mut {key}_single = 0.0;" for key in outputs]
-        wide = ", ".join(f"&mut {key}_wide" for key in outputs)
-        single = ", ".join(f"&mut {key}_single" for key in outputs)
+        wide = ", ".join(f"&raw mut {key}_wide" for key in outputs)
+        single = ", ".join(f"&raw mut {key}_single" for key in outputs)
         test += [f"        assert_eq!(crate::{name}({prefix}{wide}, detail), 0);",
                  f"        assert_eq!({name}_f32({prefix}{single}, detail), 0);"]
         test += [f"        assert_eq!({key}_single.to_bits(), ({key}_wide as f32).to_bits());" for key in outputs]
@@ -150,8 +152,8 @@ def number_forms():
     out += ["#[cfg(test)]\n",
             '#[expect(clippy::cast_possible_truncation, reason = "compare the single rounding with the plain C output")]\n',
             "mod tests {\n    use super::*;\n", "\n".join(tests), "\n}\n"]
-    result = subprocess.run(
-        [shutil.which("rustfmt"), "--edition", "2024"], input="\n".join(out),
+    result = subprocess.run(  # noqa: S603 - rustfmt receives generated Rust, never shell text.
+        [shutil.which("rustfmt"), "--edition", "2024"], input="".join(out),
         text=True, capture_output=True, check=True,
     )
     return result.stdout

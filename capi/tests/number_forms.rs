@@ -42,18 +42,18 @@ fn errors_preserve_float_outputs() {
         RM_CONSTANTS_NULL_POINTER
     );
     assert_eq!(
-        rm_constants_value_in_f32(u32::MAX, 2022, &mut value, detail),
+        rm_constants_value_in_f32(u32::MAX, 2022, &raw mut value, detail),
         RM_CONSTANTS_INVALID_INPUT
     );
     assert_eq!(value.to_bits(), 1_f32.to_bits());
     assert_eq!(
-        rm_constants_measured_in_f32(0, 0, &mut value, &mut deviation, detail),
+        rm_constants_measured_in_f32(0, 0, &raw mut value, &raw mut deviation, detail),
         RM_CONSTANTS_INVALID_INPUT
     );
     assert_eq!(value.to_bits(), 1_f32.to_bits());
     assert_eq!(deviation.to_bits(), 2_f32.to_bits());
     assert_eq!(
-        rm_constants_measured_in_f32(0, 2022, &mut value, core::ptr::null_mut(), detail),
+        rm_constants_measured_in_f32(0, 2022, &raw mut value, core::ptr::null_mut(), detail),
         RM_CONSTANTS_NULL_POINTER
     );
     assert_eq!(value.to_bits(), 1_f32.to_bits());
