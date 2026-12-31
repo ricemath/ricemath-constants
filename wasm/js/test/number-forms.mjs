@@ -13,8 +13,8 @@ const types = read('../number-forms.d.ts');
 const page = read('../README.md');
 const expected = [];
 assert.equal(page.split('## Number types').length, 2);
-assert.match(page, /no real parameter/i);
-assert.match(page, /integer and ratio forms/i);
+assert.match(page, /no function has a real parameter/i);
+assert.match(page, /integer and ratio\s+forms/i);
 
 for (const row of rows) {
   const name = camel(row.function);
