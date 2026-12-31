@@ -32,6 +32,11 @@
          "requires" : {
             "Test::More" : "0.98"
          }
+      },
+      "build" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "0"
+         }
       }
    },
    "release_status" : "stable",
