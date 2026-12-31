@@ -1,14 +1,16 @@
 //! Given table rows, batch calls preserve the scalar bits and isolate errors.
 use ricemath_constants::{batch::*, *};
 
+type BatchCall = fn(&[Constant], &mut [f64]) -> Result<(), BatchError>;
+type CallPair = (BatchCall, fn(Constant) -> f64);
+
 #[test]
 fn scalar_bits_at_requested_lengths() {
     for n in [0, 1, 63, 64, 65, 200] {
         let constants: Vec<_> = Constant::ALL.iter().copied().cycle().take(n).collect();
         let years = vec![codata_year(); n];
         let mut out = vec![f64::NAN; n];
-        type Call = fn(&[Constant], &mut [f64]) -> Result<(), BatchError>;
-        let calls: [(Call, fn(Constant) -> f64); 3] = [
+        let calls: [CallPair; 3] = [
             (value_batch, value),
             (uncertainty_batch, uncertainty),
             (relative_uncertainty_batch, relative_uncertainty),
