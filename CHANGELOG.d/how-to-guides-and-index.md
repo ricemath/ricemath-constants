@@ -1,0 +1,1 @@
+- Five task guides in docs/guide/ with an index; each example runs in tests/guide_tasks.rs.
