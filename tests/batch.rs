@@ -96,7 +96,7 @@ fn invalid_rows_are_nan_and_first_error_is_returned_after_all_rows() {
             Err(_) => assert!(v.is_nan()),
         }
     }
-    let from = [ricemath_constants::years()[0]; 5];
+    let from = [years()[0]; 5];
     assert_eq!(
         change_in_sigma_batch(&c, &from, &y, &mut out),
         Err(BatchError::Element {
