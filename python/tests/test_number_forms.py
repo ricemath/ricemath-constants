@@ -70,6 +70,18 @@ class TestNumberForms(unittest.TestCase):
                     self.assertIs(type(single), float)
                     self.assertEqual(single, rounded(plain))
 
+    def test_named_getters_share_implementation(self) -> None:
+        """Named f32 getters share code while retaining their public metadata."""
+        getters = [
+            getattr(rm, row["function"] + "_f32")
+            for row in rows() if row["module"] == "named" and row["f32"] != "-"
+        ]
+        self.assertEqual(len({fn.__code__ for fn in getters}), 1)
+        for fn in getters:
+            with self.subTest(function=fn.__name__):
+                self.assertEqual(fn.__qualname__, fn.__name__)
+                self.assertIn(fn.__name__.removesuffix("_f32"), inspect.getdoc(fn))
+
     def test_real_arguments_and_unlisted_forms_are_refused(self) -> None:
         """There is no ratio input: named getters reject all supplied arguments."""
         for row in rows():
@@ -96,7 +108,7 @@ class TestNumberForms(unittest.TestCase):
                 fn = getattr(rm, row["function"] + suffix)
                 for index in range(len(args)):
                     for bad in (2**53 + 1, True, Fraction(1, 2)):
-                        changed: list[Any] = list(args)
+                        changed: list[Any] = args.copy()
                         changed[index] = bad
                         with (
                             self.subTest(function=fn.__name__, index=index, value=bad),
@@ -116,7 +128,7 @@ class TestNumberForms(unittest.TestCase):
                 with self.subTest(function=fn.__name__), self.assertRaises(TypeError):
                     fn(above)
             for index in range(len(args)):
-                changed: list[Any] = list(args)
+                changed: list[Any] = args.copy()
                 changed[index] = above
                 with (
                     self.subTest(function=fn.__name__, index=index),
