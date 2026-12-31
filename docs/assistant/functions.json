@@ -1,0 +1,1215 @@
+{
+ "library": "pyrmathconstants",
+ "groups": [
+  {
+   "id": "table",
+   "title": "Value, error, unit and name of a constant"
+  },
+  {
+   "id": "lookup",
+   "title": "Find a constant by key, name or words"
+  },
+  {
+   "id": "history",
+   "title": "Older CODATA adjustments and the change between them"
+  },
+  {
+   "id": "named",
+   "title": "One call for each well-known constant, in the SI unit"
+  }
+ ],
+ "functions": [
+  {
+   "function": "atomic_mass_constant",
+   "summary": "Mass of one atomic mass unit, a twelfth of a carbon-12 atom",
+   "other_names": [
+    "amu",
+    "dalton",
+    "unified atomic mass unit",
+    "m u"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "kg",
+     "meaning": "the atomic mass constant"
+    }
+   ],
+   "forms": [
+    "atomic_mass_constant_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "avogadro",
+   "summary": "Number of particles in one mole of a substance",
+   "other_names": [
+    "N A",
+    "avogadro number",
+    "particles per mole",
+    "mole constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "mol-1",
+     "meaning": "the Avogadro constant"
+    }
+   ],
+   "forms": [
+    "avogadro_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "bohr_magneton",
+   "summary": "Natural unit of the magnetic moment of an electron",
+   "other_names": [
+    "mu B",
+    "electron magnetic moment",
+    "magnetic moment unit",
+    "muB"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "J T-1",
+     "meaning": "the Bohr magneton"
+    }
+   ],
+   "forms": [
+    "bohr_magneton_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "bohr_radius",
+   "summary": "Size of a hydrogen atom in its ground state",
+   "other_names": [
+    "a 0",
+    "hydrogen radius",
+    "atomic radius",
+    "bohr length"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "the Bohr radius"
+    }
+   ],
+   "forms": [
+    "bohr_radius_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "boltzmann",
+   "summary": "Link between temperature and energy of one particle",
+   "other_names": [
+    "k",
+    "boltzmann constant",
+    "kB",
+    "energy per kelvin"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "J K-1",
+     "meaning": "the Boltzmann constant"
+    }
+   ],
+   "forms": [
+    "boltzmann_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "change_in_sigma",
+   "summary": "How far a constant moved between two CODATA adjustments, in standard deviations",
+   "other_names": [
+    "shift between editions",
+    "drift in sigma",
+    "change between years",
+    "how much it changed"
+   ],
+   "group": "history",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    },
+    {
+     "name": "from_year",
+     "unit": "1",
+     "meaning": "the earlier year"
+    },
+    {
+     "name": "to_year",
+     "unit": "1",
+     "meaning": "the later year"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "change",
+     "unit": "1",
+     "meaning": "the change in units of the earlier standard uncertainty"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "electron_mass",
+     "from_year": 2014,
+     "to_year": 2022
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "codata_year",
+   "summary": "Year of the CODATA adjustment behind the main table",
+   "other_names": [
+    "CODATA edition",
+    "current adjustment",
+    "latest CODATA",
+    "table year"
+   ],
+   "group": "history",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "year",
+     "unit": "1",
+     "meaning": "the year of the main table"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "electron_mass",
+   "summary": "Rest mass of an electron",
+   "other_names": [
+    "m e",
+    "mass of electron",
+    "electron weight",
+    "me"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "kg",
+     "meaning": "the electron mass"
+    }
+   ],
+   "forms": [
+    "electron_mass_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "elementary_charge",
+   "summary": "Electric charge of one proton, the smallest free charge",
+   "other_names": [
+    "e",
+    "charge of electron",
+    "proton charge",
+    "unit charge"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "C",
+     "meaning": "the elementary charge"
+    }
+   ],
+   "forms": [
+    "elementary_charge_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "faraday",
+   "summary": "Electric charge of one mole of electrons",
+   "other_names": [
+    "F",
+    "faraday constant",
+    "charge per mole",
+    "electrolysis constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "C mol-1",
+     "meaning": "the Faraday constant"
+    }
+   ],
+   "forms": [
+    "faraday_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "find",
+   "summary": "Position in the table of the constant that matches a name, symbol or key",
+   "other_names": [
+    "lookup",
+    "locate constant",
+    "match constant",
+    "index of constant"
+   ],
+   "group": "lookup",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "1",
+     "meaning": "a key, symbol or name"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "index",
+     "unit": "1",
+     "meaning": "the index of the constant"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "speed_of_light"
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fine_structure",
+   "summary": "Strength of the electromagnetic force, a pure number near 1/137",
+   "other_names": [
+    "alpha",
+    "sommerfeld constant",
+    "fine structure constant",
+    "coupling constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the fine-structure constant"
+    }
+   ],
+   "forms": [
+    "fine_structure_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "from_key",
+   "summary": "Position in the table of the constant with exactly this key",
+   "other_names": [
+    "exact key lookup",
+    "index from key",
+    "key to index",
+    "find by key"
+   ],
+   "group": "lookup",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "key_text",
+     "unit": "1",
+     "meaning": "the exact key, case-sensitive"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "index",
+     "unit": "1",
+     "meaning": "the index of the constant"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "key_text": "speed_of_light"
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gas_constant",
+   "summary": "Ideal gas law constant, energy per mole and kelvin",
+   "other_names": [
+    "R",
+    "universal gas constant",
+    "molar gas constant",
+    "ideal gas constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "J mol-1 K-1",
+     "meaning": "the molar gas constant"
+    }
+   ],
+   "forms": [
+    "gas_constant_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "gravitation",
+   "summary": "Strength of gravity between two masses, big G of Newton",
+   "other_names": [
+    "G",
+    "newtonian constant",
+    "gravitational constant",
+    "universal gravitation"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m3 kg-1 s-2",
+     "meaning": "the Newtonian constant of gravitation"
+    }
+   ],
+   "forms": [
+    "gravitation_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "is_exact",
+   "summary": "Whether a physical constant has no error, by the SI definition",
+   "other_names": [
+    "exact constant",
+    "defined value",
+    "exactly defined",
+    "has uncertainty"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "is_exact",
+     "unit": "1",
+     "meaning": "true when the constant is exact"
+    }
+   ],
+   "forms": [
+    "is_exact_in"
+   ],
+   "example": {
+    "arguments": {
+     "c": "planck"
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "is_exact_in",
+   "summary": "Whether a constant had no error in an older CODATA adjustment",
+   "other_names": [
+    "was exact",
+    "exact in year",
+    "defined in year",
+    "exact in old edition"
+   ],
+   "group": "history",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    },
+    {
+     "name": "year",
+     "unit": "1",
+     "meaning": "the year of a CODATA adjustment, for example 2014"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "is_exact",
+     "unit": "1",
+     "meaning": "true when exact in that year"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "planck",
+     "year": 2014
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "key",
+   "summary": "Short identifier in snake case of a physical constant",
+   "other_names": [
+    "identifier",
+    "constant id",
+    "snake case name",
+    "code name"
+   ],
+   "group": "lookup",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "key",
+     "unit": "1",
+     "meaning": "the key as text"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": 0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "list",
+   "summary": "Positions of every constant in the table, in table order",
+   "other_names": [
+    "all constants",
+    "list constants",
+    "enumerate constants",
+    "every constant"
+   ],
+   "group": "lookup",
+   "whole_task": false,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "indexes",
+     "unit": "1",
+     "meaning": "all indexes in the order of the table"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "measured",
+   "summary": "Number of a physical constant together with its margin of error",
+   "other_names": [
+    "value with uncertainty",
+    "value and sigma",
+    "measurement",
+    "uncertain number"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "as unit(c)",
+     "meaning": "the value"
+    },
+    {
+     "name": "std_dev",
+     "unit": "as unit(c)",
+     "meaning": "the standard uncertainty"
+    }
+   ],
+   "forms": [
+    "measured_in"
+   ],
+   "example": {
+    "arguments": {
+     "c": "electron_mass"
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "measured_in",
+   "summary": "Number and margin of error of a constant in an older CODATA adjustment",
+   "other_names": [
+    "historical uncertainty",
+    "old value with sigma",
+    "value and error in year",
+    "previous measurement"
+   ],
+   "group": "history",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    },
+    {
+     "name": "year",
+     "unit": "1",
+     "meaning": "the year of a CODATA adjustment, for example 2014"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "as unit(c)",
+     "meaning": "the value"
+    },
+    {
+     "name": "std_dev",
+     "unit": "as unit(c)",
+     "meaning": "the standard uncertainty"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "electron_mass",
+     "year": 2014
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "name",
+   "summary": "Plain-words title of a physical constant, from its key or index",
+   "other_names": [
+    "constant name",
+    "description",
+    "label",
+    "title"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "name",
+     "unit": "1",
+     "meaning": "the name in plain words"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "speed_of_light"
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "neutron_mass",
+   "summary": "Rest mass of a neutron",
+   "other_names": [
+    "m n",
+    "mass of neutron",
+    "neutron weight",
+    "mn"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "kg",
+     "meaning": "the neutron mass"
+    }
+   ],
+   "forms": [
+    "neutron_mass_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "planck",
+   "summary": "Smallest unit of action, the quantum of action in the energy and frequency link",
+   "other_names": [
+    "h",
+    "planck constant",
+    "quantum of action",
+    "photon energy constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "J Hz-1",
+     "meaning": "the Planck constant"
+    }
+   ],
+   "forms": [
+    "planck_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "proton_mass",
+   "summary": "Rest mass of a proton",
+   "other_names": [
+    "m p",
+    "mass of proton",
+    "proton weight",
+    "mp"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "kg",
+     "meaning": "the proton mass"
+    }
+   ],
+   "forms": [
+    "proton_mass_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "reduced_planck",
+   "summary": "Planck constant divided by two pi, the quantum of angular momentum",
+   "other_names": [
+    "h bar",
+    "hbar",
+    "dirac constant",
+    "reduced planck constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "J s",
+     "meaning": "the reduced Planck constant"
+    }
+   ],
+   "forms": [
+    "reduced_planck_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "relative_uncertainty",
+   "summary": "Margin of error of a constant as a fraction of its value",
+   "other_names": [
+    "relative error",
+    "relative standard uncertainty",
+    "precision",
+    "percent error"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "relative_uncertainty",
+     "unit": "1",
+     "meaning": "uncertainty divided by value"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "electron_mass"
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rydberg",
+   "summary": "Wave number scale of hydrogen spectral lines",
+   "other_names": [
+    "R infinity",
+    "rydberg constant",
+    "spectral line constant",
+    "hydrogen spectrum"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m-1",
+     "meaning": "the Rydberg constant"
+    }
+   ],
+   "forms": [
+    "rydberg_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "search",
+   "summary": "Positions of all constants whose text contains the words typed",
+   "other_names": [
+    "text search",
+    "find constants",
+    "look up by words",
+    "browse constants"
+   ],
+   "group": "lookup",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "1",
+     "meaning": "the text to look for; empty matches all"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "indexes",
+     "unit": "1",
+     "meaning": "the indexes of the matching constants"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "proton"
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "speed_of_light",
+   "summary": "Speed of light in vacuum",
+   "other_names": [
+    "c",
+    "lightspeed",
+    "velocity of light",
+    "light speed in vacuum"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m s-1",
+     "meaning": "the speed of light in vacuum"
+    }
+   ],
+   "forms": [
+    "speed_of_light_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "stefan_boltzmann",
+   "summary": "Power radiated by a hot black body per area and fourth power of temperature",
+   "other_names": [
+    "sigma",
+    "black body constant",
+    "thermal radiation constant",
+    "stefan constant"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "W m-2 K-4",
+     "meaning": "the Stefan-Boltzmann constant"
+    }
+   ],
+   "forms": [
+    "stefan_boltzmann_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "uncertainty",
+   "summary": "Margin of error of a physical constant, one standard deviation",
+   "other_names": [
+    "standard uncertainty",
+    "error bar",
+    "sigma",
+    "measurement error"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "uncertainty",
+     "unit": "as unit(c)",
+     "meaning": "the standard uncertainty; 0 when exact"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "electron_mass"
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "unit",
+   "summary": "Unit of measurement in which a physical constant is given",
+   "other_names": [
+    "units",
+    "SI unit",
+    "measurement unit",
+    "dimension"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "unit",
+     "unit": "1",
+     "meaning": "the unit as text, for example m s-1; 1 when it has none"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "speed_of_light"
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "vacuum_permeability",
+   "summary": "How well empty space allows a magnetic field, mu zero",
+   "other_names": [
+    "mu 0",
+    "magnetic constant",
+    "permeability of free space",
+    "mu0"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N A-2",
+     "meaning": "the vacuum magnetic permeability"
+    }
+   ],
+   "forms": [
+    "vacuum_permeability_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "vacuum_permittivity",
+   "summary": "How well empty space allows an electric field, epsilon zero",
+   "other_names": [
+    "epsilon 0",
+    "electric constant",
+    "permittivity of free space",
+    "eps0"
+   ],
+   "group": "named",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "F m-1",
+     "meaning": "the vacuum electric permittivity"
+    }
+   ],
+   "forms": [
+    "vacuum_permittivity_u"
+   ],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "value",
+   "summary": "Number that a physical constant has, in its unit",
+   "other_names": [
+    "constant value",
+    "get constant",
+    "physical constant",
+    "CODATA value"
+   ],
+   "group": "table",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "as unit(c)",
+     "meaning": "the value of the constant"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "speed_of_light"
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "value_in",
+   "summary": "Number that a physical constant had in an older CODATA adjustment",
+   "other_names": [
+    "historical value",
+    "old CODATA value",
+    "value in year",
+    "previous edition"
+   ],
+   "group": "history",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the constant: its index in the table or its key or name as text"
+    },
+    {
+     "name": "year",
+     "unit": "1",
+     "meaning": "the year of a CODATA adjustment, for example 2014"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "as unit(c)",
+     "meaning": "the value in that adjustment"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": "electron_mass",
+     "year": 2014
+    },
+    "result": null
+   },
+   "source": "mohr2024"
+  },
+  {
+   "function": "years",
+   "summary": "Years of all CODATA adjustments that the library holds, oldest first",
+   "other_names": [
+    "available years",
+    "adjustment years",
+    "older editions",
+    "CODATA editions"
+   ],
+   "group": "history",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "years",
+     "unit": "1",
+     "meaning": "the years, from the oldest"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": null
+   },
+   "source": "definition"
+  }
+ ]
+}
