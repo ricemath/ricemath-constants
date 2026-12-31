@@ -73,7 +73,7 @@ fn column<'a>(fields: &[&'a str], i: usize) -> Result<&'a str, &'static str> {
     fields.get(i).copied().ok_or("missing fixture column")
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut rows: Vec<(String, Stat)> = Vec::new();
     let stat = |name: &str, rows: &mut Vec<(String, Stat)>| -> usize {
         if let Some(i) = rows.iter().position(|r| r.0 == name) {

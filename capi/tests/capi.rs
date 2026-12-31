@@ -10,6 +10,7 @@ const TABLE: &str = include_str!("../../tests/data/codata_relations.tsv");
 const YEARS: &str = include_str!("../../tests/data/earlier_years.tsv");
 
 type Detail = rm_constants_detail;
+type TextFunction = extern "C" fn(u32, *mut c_char, usize, *mut usize, *mut Detail) -> i32;
 
 fn detail() -> Detail {
     Detail {
@@ -134,7 +135,6 @@ fn named_fixture_has_the_same_bits_as_rust() {
 #[test]
 fn table_fixture_has_the_same_bits_as_rust() {
     let mut n = 0;
-    type TextFunction = extern "C" fn(u32, *mut c_char, usize, *mut usize, *mut Detail) -> i32;
     for line in TABLE.lines().skip(1) {
         let key = line.split('\t').next().unwrap();
         let c = rm::from_key(key).unwrap();
@@ -314,7 +314,7 @@ fn input_that_rust_rejects_gives_status_1_detail_and_no_output() {
     assert_eq!(rm_constants_value(u32::MAX, &raw mut v, &raw mut d), 1);
     assert_eq!(rm_constants_value_in(0, 2018, &raw mut v, &raw mut d), 1);
     assert_eq!(text(&d.argument), "year");
-    assert!(!text(&d.reason).is_empty());
+    assert_ne!(text(&d.reason), "");
     assert_eq!(
         rm_constants_measured_in(0, 2018, &raw mut v, &raw mut sd, &raw mut d),
         1
@@ -334,15 +334,15 @@ fn input_that_rust_rejects_gives_status_1_detail_and_no_output() {
     let mut i = 99u32;
     let bad = "no such constant";
     assert_eq!(
-        rm_constants_find(bad.as_ptr().cast(), bad.len(), &mut i, &raw mut d),
+        rm_constants_find(bad.as_ptr().cast(), bad.len(), &raw mut i, &raw mut d),
         1
     );
     assert_eq!(
-        rm_constants_from_key("Planck".as_ptr().cast(), 6, &mut i, &raw mut d),
+        rm_constants_from_key("Planck".as_ptr().cast(), 6, &raw mut i, &raw mut d),
         1
     );
     assert_eq!(
-        rm_constants_find([0xffu8, 0xfe].as_ptr().cast(), 2, &mut i, &raw mut d),
+        rm_constants_find([0xffu8, 0xfe].as_ptr().cast(), 2, &raw mut i, &raw mut d),
         1
     );
     assert_eq!(
@@ -361,7 +361,7 @@ fn input_that_rust_rejects_gives_status_1_detail_and_no_output() {
 fn a_small_buffer_gives_status_2_and_the_needed_size() {
     let mut d = detail();
     let i = index("speed_of_light");
-    let (mut buf, mut needed) = ([9 as c_char; 4], 0usize);
+    let (mut buf, mut needed) = ([9; 4], 0usize);
     assert_eq!(
         rm_constants_key(i, buf.as_mut_ptr(), buf.len(), &raw mut needed, &raw mut d),
         RM_CONSTANTS_LENGTH
@@ -369,7 +369,7 @@ fn a_small_buffer_gives_status_2_and_the_needed_size() {
     assert_eq!((needed, buf), ("speed_of_light".len() + 1, [9; 4]));
     assert_eq!(text(&d.argument), "buf_len");
     // The exact size fits.
-    let mut exact = vec![0 as c_char; needed];
+    let mut exact = vec![0; needed];
     assert_eq!(
         rm_constants_key(i, exact.as_mut_ptr(), needed, &raw mut needed, null_mut()),
         0
