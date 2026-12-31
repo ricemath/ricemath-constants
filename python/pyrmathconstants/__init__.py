@@ -970,25 +970,55 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
 
 
 def value_batch(c: Any, out: Any) -> None:
-    """Write scalar values into any writable contiguous native double buffer."""
+    """Write scalar values into any writable contiguous native double buffer.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> value_batch(['planck'], out)
+    """
     _batch("value_batch", c, out)
 
 
 def uncertainty_batch(c: Any, out: Any) -> None:
-    """Write scalar standard uncertainties into a double buffer."""
+    """Write scalar standard uncertainties into a double buffer.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> uncertainty_batch(['planck'], out)
+    """
     _batch("uncertainty_batch", c, out)
 
 
 def relative_uncertainty_batch(c: Any, out: Any) -> None:
-    """Write scalar relative uncertainties into a double buffer."""
+    """Write scalar relative uncertainties into a double buffer.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> relative_uncertainty_batch(['planck'], out)
+    """
     _batch("relative_uncertainty_batch", c, out)
 
 
 def value_in_batch(c: Any, year: Any, out: Any) -> None:
-    """Write adjustment values; raise the first indexed error after processing all rows."""
+    """Write adjustment values; raise the first indexed error after processing all rows.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> value_in_batch(['planck'], [codata_year()], out)
+    """
     _batch("value_in_batch", c, out, ("year", year))
 
 
 def change_in_sigma_batch(c: Any, from_year: Any, to_year: Any, out: Any) -> None:
-    """Write changes in uncertainty units; failures get NaN and the first error has index."""
+    """Write changes in uncertainty units; failures get NaN and the first error has index.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> change_in_sigma_batch(['fine_structure_constant'], [years()[0]], [codata_year()], out)
+    """
     _batch("change_in_sigma_batch", c, out, ("from_year", from_year), ("to_year", to_year))
