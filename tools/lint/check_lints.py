@@ -50,6 +50,22 @@ def tables() -> list[str]:
     return bad
 
 
+def baseline() -> list[str]:
+    """Return the `PATH COUNT` lines of baseline.txt and baseline.d/*.txt (`-PATH` removes one)."""
+    sources = [BASE] if BASE.is_file() else []
+    sources += sorted((ROOT / "tools/lint/baseline.d").glob("*.txt"))
+    found: dict[str, str] = {}
+    for source in sources:
+        for line in source.read_text(encoding="utf-8").splitlines():
+            if not line or line[0] == "#":
+                continue
+            if line[0] == "-":
+                found.pop(line[1:].strip(), None)
+            else:
+                found[line.split()[0]] = line
+    return list(found.values())
+
+
 def main() -> None:
     """Run each rule and print the faults."""
     bad = tables()
@@ -65,9 +81,7 @@ def main() -> None:
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
     if "--write" in sys.argv:
         BASE.write_text(text, encoding="utf-8")
-    old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
-    lines = [x for x in old.splitlines() if x and x[0] != "#"]
-    if sorted(lines) != sorted(text.splitlines()[1:]):
+    if sorted(baseline()) != sorted(text.splitlines()[1:]):
         bad.append("tools/lint/baseline.txt: does not agree with the expect attributes")
     if bad:
         sys.exit("\n".join(bad))
