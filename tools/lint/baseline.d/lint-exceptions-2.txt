@@ -1,3 +1,5 @@
 -capi/tests/capi.rs
 examples/validation_data.rs 1
 -excel-xll/tests/replay.rs
+-tests/named_constants.rs
+excel-xll/src/xl.rs 1

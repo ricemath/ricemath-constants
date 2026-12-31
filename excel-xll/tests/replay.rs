@@ -153,6 +153,36 @@ fn idx(i: usize) -> TestResult<Arg> {
     Ok(Arg::Num(f64::from(u32::try_from(i)?)))
 }
 
+fn check_years(i: usize, c: rm::Constant) -> TestResult {
+    for y in rm::years() {
+        let want = rm::value_in(c, *y);
+        match want {
+            Ok(v) => {
+                assert_eq!(
+                    num(&f("VALUE_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?.to_bits(),
+                    v.to_bits()
+                );
+                assert_eq!(
+                    call(&f("IS_EXACT_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?,
+                    Reply::Out(Out::Bool(rm::is_exact_in(c, *y)?))
+                );
+            }
+            Err(_) => assert_eq!(
+                call(&f("VALUE_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?,
+                Reply::Err(XLERR_NUM)
+            ),
+        }
+        for z in rm::years() {
+            let a = [idx(i)?, Arg::Num(f64::from(*y)), Arg::Num(f64::from(*z))];
+            match rm::change_in_sigma(c, *y, *z) {
+                Ok(v) => assert_eq!(num(&f("CHANGE_IN_SIGMA"), &a)?.to_bits(), v.to_bits()),
+                Err(_) => assert!(matches!(call(&f("CHANGE_IN_SIGMA"), &a)?, Reply::Err(_))),
+            }
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn every_constant_equals_the_rust_result_bit_for_bit() -> TestResult {
     for (i, c) in rm::list().enumerate() {
@@ -188,32 +218,7 @@ fn every_constant_equals_the_rust_result_bit_for_bit() -> TestResult {
             num(&f("FROM_KEY"), &[Arg::Text(rm::key(c).to_string())])?,
             f64::from(u32::try_from(i)?)
         );
-        for y in rm::years() {
-            let want = rm::value_in(c, *y);
-            match want {
-                Ok(v) => {
-                    assert_eq!(
-                        num(&f("VALUE_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?.to_bits(),
-                        v.to_bits()
-                    );
-                    assert_eq!(
-                        call(&f("IS_EXACT_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?,
-                        Reply::Out(Out::Bool(rm::is_exact_in(c, *y)?))
-                    );
-                }
-                Err(_) => assert_eq!(
-                    call(&f("VALUE_IN"), &[idx(i)?, Arg::Num(f64::from(*y))])?,
-                    Reply::Err(XLERR_NUM)
-                ),
-            }
-            for z in rm::years() {
-                let a = [idx(i)?, Arg::Num(f64::from(*y)), Arg::Num(f64::from(*z))];
-                match rm::change_in_sigma(c, *y, *z) {
-                    Ok(v) => assert_eq!(num(&f("CHANGE_IN_SIGMA"), &a)?.to_bits(), v.to_bits()),
-                    Err(_) => assert!(matches!(call(&f("CHANGE_IN_SIGMA"), &a)?, Reply::Err(_))),
-                }
-            }
-        }
+        check_years(i, c)?;
     }
     assert_eq!(num(&f("CODATA_YEAR"), &[])?, f64::from(rm::codata_year()));
     Ok(())
@@ -278,9 +283,10 @@ fn earlier_year_fixtures_replay_with_the_tolerance_of_the_other_bindings() -> Te
     Ok(())
 }
 
-#[test]
-fn rejected_input_gives_the_kind_and_the_argument() -> TestResult {
-    let cases: Vec<(&str, Vec<Arg>, ErrorKind, &str)> = vec![
+type RejectedCase = (&'static str, Vec<Arg>, ErrorKind, &'static str);
+
+fn rejected_cases() -> Vec<RejectedCase> {
+    vec![
         ("VALUE", vec![Arg::Num(100_000.0)], ErrorKind::Num, "c"),
         ("VALUE", vec![Arg::Num(-1.0)], ErrorKind::Num, "c"),
         ("VALUE", vec![Arg::Num(1.5)], ErrorKind::Num, "c"),
@@ -351,8 +357,12 @@ fn rejected_input_gives_the_kind_and_the_argument() -> TestResult {
             "text",
         ),
         ("FROM_KEY", vec![Arg::Num(3.0)], ErrorKind::Value, "text"),
-    ];
-    for (name, args, kind, argument) in cases {
+    ]
+}
+
+#[test]
+fn rejected_input_gives_the_kind_and_the_argument() -> TestResult {
+    for (name, args, kind, argument) in rejected_cases() {
         let spec = FUNCTIONS
             .iter()
             .find(|s| s.name == f(name))
@@ -388,7 +398,7 @@ fn the_functions_still_work_after_errors() -> TestResult {
 }
 
 #[test]
-fn exports_and_functions_agree() -> TestResult {
+fn exports_and_functions_agree() {
     // The exports and the table agree: each export has a function and each function an export.
     for s in FUNCTIONS {
         assert!(
@@ -398,11 +408,10 @@ fn exports_and_functions_agree() -> TestResult {
         );
     }
     assert_eq!(EXPORTS.len(), FUNCTIONS.len());
-    Ok(())
 }
 
 #[test]
-fn registration_data_is_complete_and_inside_the_excel_limits() -> TestResult {
+fn registration_data_is_complete_and_inside_the_excel_limits() {
     let mut names = std::collections::HashSet::new();
     for s in FUNCTIONS {
         let r = register_call(s);
@@ -421,14 +430,12 @@ fn registration_data_is_complete_and_inside_the_excel_limits() -> TestResult {
         assert!(s.args.len() <= 3);
     }
     assert!(FUNCTIONS.len() <= 50);
-    Ok(())
 }
 
 #[test]
-fn the_xloper_has_the_size_of_the_excel_structure() -> TestResult {
+fn the_xloper_has_the_size_of_the_excel_structure() {
     #[cfg(target_pointer_width = "64")]
     assert_eq!(size_of::<Xloper12>(), 24);
-    Ok(())
 }
 
 #[test]
