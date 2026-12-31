@@ -1,1 +1,2 @@
 - Generate the C float forms from the shared number-forms index, check their examples, and document integer and ratio omissions.
+- Let Python and Perl binding coverage use the documented C float-form omissions while continuing to require every plain binding.
