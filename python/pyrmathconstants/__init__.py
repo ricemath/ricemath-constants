@@ -925,10 +925,17 @@ __all__ = [
 
 def _batch_output(out: Any) -> memoryview:
     """Validate and flatten the caller's writable native double buffer."""
-    view: Any = memoryview(out)
+    view = memoryview(out)
     if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d"):
         raise _error("invalid_input", "out", "must be a writable contiguous native double buffer")
     return view.cast("B").cast("d")
+
+
+def _batch_lengths(n: int, *columns: tuple[str, Any]) -> None:
+    """Reject mismatched columns before the batch writes any output."""
+    for name, values in columns:
+        if len(values) != n:
+            raise _error("length", name, "all slice lengths must equal c length")
 
 
 # Batch inputs are constant references and integer years; out is a writable double buffer.
@@ -938,9 +945,7 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
     n = len(constants)
     view = _batch_output(out)
     columns = [(name, builtins.list(values)) for name, values in year_columns]
-    for name, values in (("out", view), *columns):
-        if len(values) != n:
-            raise _error("length", name, "all slice lengths must equal c length")
+    _batch_lengths(n, ("out", view), *columns)
     conversion = None
     arrays = []
     for name, values, ctype in (("c", constants, _u32), *((name, values, _u16) for name, values in columns)):
