@@ -1,0 +1,1 @@
+- Number forms: `tools/gen_number_forms.py` writes the `f32` and ratio forms of each function and their lists; the gate checks them.

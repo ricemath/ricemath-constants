@@ -1,0 +1,43 @@
+parts: ok, 6 joined files
+
+== Made files: generated table and fixtures are current
+gen_table: src/table_2022.rs is current
+gen_table: src/table_2014.rs is current
+gen_table: src/table_2010.rs is current
+earlier_years: tests/data/earlier_years.tsv is current
+
+== Made files: release files and validation report
+release files: agree with Cargo.toml (ricemath-constants 0.1.0)
+validation report: docs/validation-report.json is current
+capi header is current
+
+== Made files: third-party licence texts in NOTICE and its copies
+
+== Made files: bibliography register
+bibliography: ok
+
+== Made files: generators of the languages
+gen_go: table.go is current
+gen_go: named.go is current
+gen_perl: files are current
+gen_matlab: 19 files are current
+gen_cobol: RMKEYS.cpy is current
+gen_cobol: RMNAMED.cpy is current
+
+== Made files: exact numbers
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.047s
+
+OK
+check_exact_numbers: ok
+
+== crate package: file list and size
+crates.io package: 32 files, 59020 bytes
+
+== crate package: tests run from the unpacked package, with no python3, node or git
+package test: 92 tests passed in the unpacked package
+
+== Lint: lint standard v1, tables, exceptions, ruff
+lint standard v1: ok, 52 exceptions
+All checks passed!
