@@ -53,7 +53,7 @@ class TestNumberForms(unittest.TestCase):
                     self.assertFalse(hasattr(rm, name + "_f32"))
                     continue
                 fn = getattr(rm, name + "_f32")
-                self.assertTrue(inspect.getdoc(fn))
+                self.assertTrue(inspect.getdoc(fn) or "")
                 self.assertEqual(
                     list(inspect.signature(fn).parameters),
                     list(inspect.signature(getattr(rm, name)).parameters),
@@ -80,7 +80,7 @@ class TestNumberForms(unittest.TestCase):
         for fn in getters:
             with self.subTest(function=fn.__name__):
                 self.assertEqual(fn.__qualname__, fn.__name__)
-                self.assertIn(fn.__name__.removesuffix("_f32"), inspect.getdoc(fn))
+                self.assertIn(fn.__name__.removesuffix("_f32"), inspect.getdoc(fn) or "")
 
     def test_real_arguments_and_unlisted_forms_are_refused(self) -> None:
         """There is no ratio input: named getters reject all supplied arguments."""
