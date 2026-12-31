@@ -1,49 +1,49 @@
 {
-   "abstract": "CODATA physical constants with their standard uncertainty",
-   "author": [
+   "abstract" : "CODATA physical constants with their standard uncertainty",
+   "author" : [
       "Kevin J. Rice <info@ricemath.com>"
    ],
-   "dynamic_config": 0,
-   "generated_by": "hand",
-   "license": [
+   "dynamic_config" : 0,
+   "generated_by" : "hand",
+   "license" : [
       "mit",
       "apache_2_0"
    ],
-   "meta-spec": {
-      "url": "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
-      "version": 2
+   "meta-spec" : {
+      "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
+      "version" : 2
    },
-   "name": "Math-RiceMath-Constants",
-   "prereqs": {
-      "configure": {
-         "requires": {
-            "ExtUtils::MakeMaker": "0"
+   "name" : "Math-RiceMath-Constants",
+   "prereqs" : {
+      "configure" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "0"
          }
       },
-      "runtime": {
-         "requires": {
-            "FFI::CheckLib": "0.28",
-            "FFI::Platypus": "2.00",
-            "perl": "5.020"
+      "runtime" : {
+         "requires" : {
+            "FFI::CheckLib" : "0.28",
+            "FFI::Platypus" : "2.00",
+            "perl" : "5.020"
          }
       },
-      "test": {
-         "requires": {
-            "Test::More": "0.98"
+      "test" : {
+         "requires" : {
+            "Test::More" : "0.98"
          }
       }
    },
-   "release_status": "stable",
-   "resources": {
-      "bugtracker": {
-         "web": "https://github.com/ricemath/ricemath-constants/issues"
+   "release_status" : "stable",
+   "resources" : {
+      "bugtracker" : {
+         "web" : "https://github.com/ricemath/ricemath-constants/issues"
       },
-      "homepage": "https://ricemath.com",
-      "repository": {
-         "type": "git",
-         "url": "https://github.com/ricemath/ricemath-constants.git",
-         "web": "https://github.com/ricemath/ricemath-constants"
+      "homepage" : "https://ricemath.com",
+      "repository" : {
+         "type" : "git",
+         "url" : "https://github.com/ricemath/ricemath-constants.git",
+         "web" : "https://github.com/ricemath/ricemath-constants"
       }
    },
-   "version": "0.1.0"
+   "version" : "0.1.0"
 }

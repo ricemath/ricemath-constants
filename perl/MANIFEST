@@ -1,0 +1,17 @@
+.perlcriticrc
+Changes
+LICENSE
+META.json
+Makefile.PL
+README.md
+cpanfile
+lib/Math/RiceMath/Constants.pm
+lib/Math/RiceMath/Constants/Error.pm
+lib/Math/RiceMath/Constants/Library.pm
+lib/Math/RiceMath/Constants/Named.pm
+t/00-load.t
+t/01-coverage.t
+t/02-replay.t
+t/03-errors.t
+t/04-loader.t
+MANIFEST
