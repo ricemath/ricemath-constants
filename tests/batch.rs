@@ -1,0 +1,85 @@
+//! Given table rows, batch calls preserve the scalar bits and isolate errors.
+use ricemath_constants::{batch::*, *};
+
+#[test]
+fn scalar_bits_at_requested_lengths() {
+    for n in [0, 1, 63, 64, 65, 200] {
+        let constants: Vec<_> = list().cycle().take(n).collect();
+        let years = vec![codata_year(); n];
+        let mut out = vec![f64::NAN; n];
+        for (batch, scalar) in [
+            (value_batch as fn(&[Constant], &mut [f64]) -> _, value as fn(Constant) -> f64),
+            (uncertainty_batch, uncertainty),
+            (relative_uncertainty_batch, relative_uncertainty),
+        ] {
+            assert_eq!(batch(&constants, &mut out), Ok(()));
+            for (&c, &v) in constants.iter().zip(&out) {
+                assert_eq!(v.to_bits(), scalar(c).to_bits());
+            }
+        }
+        assert_eq!(value_in_batch(&constants, &years, &mut out), Ok(()));
+        for (&c, &v) in constants.iter().zip(&out) {
+            assert_eq!(v.to_bits(), value_in(c, codata_year()).unwrap().to_bits());
+        }
+        let constants = vec![Constant::FineStructureConstant; n];
+        let from = vec![ricemath_constants::years()[0]; n];
+        assert_eq!(change_in_sigma_batch(&constants, &from, &years, &mut out), Ok(()));
+        for &v in &out {
+            assert_eq!(v.to_bits(), change_in_sigma(Constant::FineStructureConstant, from.first().copied().unwrap_or(0), codata_year()).unwrap().to_bits());
+        }
+    }
+}
+
+#[test]
+fn every_length_error_leaves_output_unchanged() {
+    let c = [Constant::Planck];
+    let y = [codata_year()];
+    let mut out = [f64::INFINITY; 2];
+    for batch in [value_batch, uncertainty_batch, relative_uncertainty_batch] {
+        assert!(matches!(batch(&c, &mut out), Err(BatchError::Length { input: "out", .. })));
+        assert!(out.iter().all(|v| v.is_infinite()));
+        assert!(batch(&c, &mut []).is_err());
+    }
+    for (c, y, n) in [(&c[..], &[][..], 1), (&[][..], &y[..], 0), (&c[..], &y[..], 2)] {
+        assert!(value_in_batch(c, y, &mut out[..n]).is_err());
+        assert!(out.iter().all(|v| v.is_infinite()));
+    }
+    for (c, from, to, n) in [
+        (&c[..], &[][..], &y[..], 1), (&c[..], &y[..], &[][..], 1),
+        (&[][..], &y[..], &y[..], 0), (&c[..], &y[..], &y[..], 2),
+    ] {
+        assert!(change_in_sigma_batch(c, from, to, &mut out[..n]).is_err());
+        assert!(out.iter().all(|v| v.is_infinite()));
+    }
+}
+
+#[test]
+fn invalid_rows_are_nan_and_first_error_is_returned_after_all_rows() {
+    let c = [Constant::FineStructureConstant; 5];
+    let mut y = [codata_year(); 5];
+    y[1] = 0;
+    y[3] = u16::MAX;
+    let mut out = [f64::INFINITY; 5];
+    assert_eq!(value_in_batch(&c, &y, &mut out), Err(BatchError::Element {
+        index: 1, error: value_in(c[1], y[1]).unwrap_err(),
+    }));
+    for (i, v) in out.iter().enumerate() {
+        match value_in(c[i], y[i]) {
+            Ok(expected) => assert_eq!(v.to_bits(), expected.to_bits()),
+            Err(_) => assert!(v.is_nan()),
+        }
+    }
+    let from = [ricemath_constants::years()[0]; 5];
+    assert_eq!(change_in_sigma_batch(&c, &from, &y, &mut out), Err(BatchError::Element {
+        index: 1, error: change_in_sigma(c[1], from[1], y[1]).unwrap_err(),
+    }));
+    for (i, v) in out.iter().enumerate() {
+        match change_in_sigma(c[i], from[i], y[i]) {
+            Ok(expected) => assert_eq!(v.to_bits(), expected.to_bits()),
+            Err(_) => assert!(v.is_nan()),
+        }
+    }
+    let exact = [Constant::SpeedOfLight];
+    assert!(matches!(change_in_sigma_batch(&exact, &[codata_year()], &[codata_year()], &mut out[..1]), Err(BatchError::Element { index: 0, .. })));
+    assert!(out[0].is_nan());
+}
