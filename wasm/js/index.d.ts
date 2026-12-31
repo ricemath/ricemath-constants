@@ -1,4 +1,7 @@
 /** An index in the table (from `list`), or the key of a constant. */
+export * from './number-forms.js';
+
+/** An index in the table (from `list`), or the key of a constant. */
 export type ConstantRef = number | string;
 
 /** A value with its standard uncertainty (0 for an exact constant). */
