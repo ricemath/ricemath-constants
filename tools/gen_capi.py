@@ -152,8 +152,11 @@ def number_forms():
     out += ["#[cfg(test)]\n",
             '#[expect(clippy::cast_possible_truncation, reason = "compare the single rounding with the plain C output")]\n',
             "mod tests {\n    use super::*;\n", "\n".join(tests), "\n}\n"]
-    result = subprocess.run(  # noqa: S603 - rustfmt receives generated Rust, never shell text.
-        [shutil.which("rustfmt"), "--edition", "2024"], input="".join(out),
+    rustfmt = shutil.which("rustfmt")
+    if rustfmt is None:
+        sys.exit("gen_capi: rustfmt is required to format the generated number forms")
+    result = subprocess.run(
+        [rustfmt, "--edition", "2024"], input="".join(out),
         text=True, capture_output=True, check=True,
     )
     return result.stdout
