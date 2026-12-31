@@ -959,7 +959,7 @@ def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
             call_values.append(n)
     args.extend([ctypes.POINTER(ctypes.c_double), _sz, ctypes.POINTER(_sz)])
     failed, detail = _sz(), _Detail()
-    status = _bind("rm_constants_" + fn, args)(*call_values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
+    status = _bind(fn, args)(*call_values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
     if status:
         if conversion is not None and conversion[0] == failed.value:
             result_error = conversion[1]
@@ -977,7 +977,7 @@ def value_batch(c: Any, out: Any) -> None:
         >>> out = array("d", [0.0])
         >>> value_batch(['planck'], out)
     """
-    _batch("value_batch", c, out)
+    _batch("rm_constants_value_batch", c, out)
 
 
 def uncertainty_batch(c: Any, out: Any) -> None:
@@ -988,7 +988,7 @@ def uncertainty_batch(c: Any, out: Any) -> None:
         >>> out = array("d", [0.0])
         >>> uncertainty_batch(['planck'], out)
     """
-    _batch("uncertainty_batch", c, out)
+    _batch("rm_constants_uncertainty_batch", c, out)
 
 
 def relative_uncertainty_batch(c: Any, out: Any) -> None:
@@ -999,7 +999,7 @@ def relative_uncertainty_batch(c: Any, out: Any) -> None:
         >>> out = array("d", [0.0])
         >>> relative_uncertainty_batch(['planck'], out)
     """
-    _batch("relative_uncertainty_batch", c, out)
+    _batch("rm_constants_relative_uncertainty_batch", c, out)
 
 
 def value_in_batch(c: Any, year: Any, out: Any) -> None:
@@ -1010,7 +1010,7 @@ def value_in_batch(c: Any, year: Any, out: Any) -> None:
         >>> out = array("d", [0.0])
         >>> value_in_batch(['planck'], [codata_year()], out)
     """
-    _batch("value_in_batch", c, out, ("year", year))
+    _batch("rm_constants_value_in_batch", c, out, ("year", year))
 
 
 def change_in_sigma_batch(c: Any, from_year: Any, to_year: Any, out: Any) -> None:
@@ -1021,4 +1021,4 @@ def change_in_sigma_batch(c: Any, from_year: Any, to_year: Any, out: Any) -> Non
         >>> out = array("d", [0.0])
         >>> change_in_sigma_batch(['fine_structure_constant'], [years()[0]], [codata_year()], out)
     """
-    _batch("change_in_sigma_batch", c, out, ("from_year", from_year), ("to_year", to_year))
+    _batch("rm_constants_change_in_sigma_batch", c, out, ("from_year", from_year), ("to_year", to_year))

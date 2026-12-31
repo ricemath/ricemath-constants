@@ -22,4 +22,3 @@ note = "Calls value_in for every row, preserving its result bits and scalar erro
 kind = "definition"
 method = "docs/methods/batch.md#change_in_sigma_batch"
 note = "Calls change_in_sigma for every row, preserving its result bits and scalar errors."
-

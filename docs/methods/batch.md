@@ -42,4 +42,3 @@ result unchanged. All input slices and the output must have equal lengths; check
 lengths before writing. On a scalar error write NaN and continue through every
 row, then return the first error and its index. No allocation or reordered
 arithmetic is used. Inputs are constant identifiers and integer years.
-
