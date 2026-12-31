@@ -65,8 +65,9 @@ forms. A `bigint` or `{ num, den }` is not an accepted index or year. In particu
 
 Functions that return an index, a year, text, a flag or a list have no `F32` form:
 `find`, `fromKey`, `search`, `list`, `codataYear`, `years`, `isExact`, `isExactIn`,
-`unit`, `name` and `key`. The current inventory also omits `value`, `uncertainty`,
-`relativeUncertainty`, `measured` and the named `U` getters; use their usual forms.
+`unit`, `name` and `key`. The general getters `value`, `uncertainty`,
+`relativeUncertainty`, `measured` and the named `U` getters also have no `F32`
+form; use their usual forms to keep double precision.
 The existing lists and measured objects require no new allocation in the
 WebAssembly library.
 
