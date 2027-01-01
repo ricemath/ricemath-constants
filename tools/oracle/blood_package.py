@@ -92,11 +92,11 @@ def generated() -> dict[str, str]:
     ]
     for year in (2010, 2014, 2022):
         source = (ROOT / f"src/table_{year}.rs").read_text(encoding="utf-8")
-        for variant, key in [
+        for variant, key in (
             ("Planck", "planck"),
             ("BoltzmannConstant", "boltzmann_constant"),
             ("SpeedOfLight", "speed_of_light"),
-        ]:
+        ):
             if year == 2022:
                 row = re.search(
                     r'Entry \{ key: "'
