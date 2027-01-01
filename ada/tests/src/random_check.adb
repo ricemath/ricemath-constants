@@ -257,8 +257,12 @@ procedure Random_Check is
       Got    : Answer;
    begin
       for K in 2 .. Last - 1 loop
-         exit when K - 1 > Inputs'Last or else Field (Line, K)'Length < 3 or else Field (Line, K) (1) /= 'i';
-         Inputs (K - 1) := Integer'Value (Field (Line, K) (3 .. Field (Line, K)'Last));
+         declare
+            Text : constant String := Field (Line, K);
+         begin
+            exit when K - 1 > Inputs'Last or else Text'Length < 3 or else Text (Text'First) /= 'i';
+            Inputs (K - 1) := Integer'Value (Text (Text'First + 2 .. Text'Last));
+         end;
       end loop;
       Got := Form_Call (Name, Inputs);
       Cases := Cases + 1;
