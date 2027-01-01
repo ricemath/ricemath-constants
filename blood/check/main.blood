@@ -265,11 +265,58 @@ priv fn constant(n: u64) -> ricemath_constants.Constant fails { Invalid } {
 priv const ACCESSORS: [str; 8] = ["value", "uncertainty", "relative_uncertainty",
     "unit", "is_exact", "measured", "name", "key"]
 
+priv const YEAR_FUNCTIONS: [str; 5] = ["value_in", "value_in_f32", "measured_in", "measured_in_f32", "is_exact_in"]
+priv const SIGMA_FUNCTIONS: [str; 2] = ["change_in_sigma", "change_in_sigma_f32"]
+priv const YEAR_INPUTS: [u16; 8] = [2010, 2014, 2022, 0, 2009, 2018, 2019, 65535]
+
+priv fn year_number(text: str) -> u16 fails { Invalid } {
+    let n = index(text)?
+    if n > 65535 { fail .Table }
+    n.to_u16()
+}
+priv fn single_hex(x: f32) -> str { std.text.fmt_hex_u64(std.f32.to_bits(x).to_u64(), 8) }
+
+priv fn evaluate_year(fields: Vec<str>) -> str fails { Invalid, ricemath_constants.Error } {
+    let f = fields[0]
+    if f == "years" {
+        if fields.len() != 3 || index(fields[1])? >= 3 { fail .Table }
+        let y = ricemath_constants.years()
+        return "${y[0]},${y[1]},${y[2]}"
+    }
+    let c = constant(index(fields[1])?)?
+    let y = year_number(fields[2])?
+    if f == "change_in_sigma" || f == "change_in_sigma_f32" {
+        if fields.len() != 5 { fail .Table }
+        let to = year_number(fields[3])?
+        return if f == "change_in_sigma" { hex(ricemath_constants.change_in_sigma(c, y, to)?) }
+            else { single_hex(ricemath_constants.change_in_sigma_f32(c, y, to)?) }
+    }
+    if fields.len() != 4 { fail .Table }
+    match f {
+        "value_in" => hex(ricemath_constants.value_in(c, y)?),
+        "value_in_f32" => single_hex(ricemath_constants.value_in_f32(c, y)?),
+        "measured_in" => pair(ricemath_constants.measured_in(c, y)?),
+        "measured_in_f32" => pair(ricemath_constants.measured_in_f32(c, y)?),
+        "is_exact_in" => { let exact = ricemath_constants.is_exact_in(c, y)?
+            "$exact" },
+        _ => { fail .Table },
+    }
+}
+
 // Mirrors the Rust example's inputs. No result or persistent comparison state.
 priv fn inventory() -> Set<str> {
     let keys = Set.new<str>()
     for function in ACCESSORS {
         for i in 0..226 { keys.insert("$function\t$i") }
+    }
+    for repeat in 0..3 { keys.insert("years\t$repeat") }
+    for i in 0..226 {
+        for year in YEAR_INPUTS {
+            for f in YEAR_FUNCTIONS { keys.insert("$f\t$i\t$year") }
+            for to in YEAR_INPUTS {
+                for f in SIGMA_FUNCTIONS { keys.insert("$f\t$i\t$year\t$to") }
+            }
+        }
     }
     let inputs: [(f64, f64); 9] = [(1.0, -1.0), (1.0, std.f64.NAN),
         (1.0, std.f64.INFINITY), (1.0, -std.f64.INFINITY),
@@ -315,6 +362,16 @@ priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
                 "key" => ricemath_constants.key(c),
                 _ => { fail .Table },
             }
+        }
+    }
+    if function == "years" || YEAR_FUNCTIONS.contains(function) || SIGMA_FUNCTIONS.contains(function) {
+        if fields.len() < 3 { fail .Table }
+        return evaluate_year(fields) catch {
+            ricemath_constants.Error.OutOfRange { input, rule } => {
+                let e = ricemath_constants.Error.OutOfRange { input: input.clone(), rule: rule.clone() }
+                "OutOfRange:$e"
+            },
+            ricemath_constants.Error.NotFinite { .. } => { fail Invalid.Table },
         }
     }
     match function {
