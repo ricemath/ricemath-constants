@@ -233,7 +233,7 @@ type NamedGetter = (
     fn() -> f32,
 );
 
-fn named_getters() -> [NamedGetter; 10] {
+fn named_getters() -> [NamedGetter; 20] {
     use ricemath_constants as c;
     [
         (
@@ -281,6 +281,56 @@ fn named_getters() -> [NamedGetter; 10] {
             c::proton_mass_u,
             c::proton_mass_f32,
         ),
+        (
+            "neutron_mass",
+            c::neutron_mass,
+            c::neutron_mass_u,
+            c::neutron_mass_f32,
+        ),
+        (
+            "atomic_mass_constant",
+            c::atomic_mass_constant,
+            c::atomic_mass_constant_u,
+            c::atomic_mass_constant_f32,
+        ),
+        (
+            "fine_structure",
+            c::fine_structure,
+            c::fine_structure_u,
+            c::fine_structure_f32,
+        ),
+        (
+            "vacuum_permittivity",
+            c::vacuum_permittivity,
+            c::vacuum_permittivity_u,
+            c::vacuum_permittivity_f32,
+        ),
+        (
+            "vacuum_permeability",
+            c::vacuum_permeability,
+            c::vacuum_permeability_u,
+            c::vacuum_permeability_f32,
+        ),
+        (
+            "stefan_boltzmann",
+            c::stefan_boltzmann,
+            c::stefan_boltzmann_u,
+            c::stefan_boltzmann_f32,
+        ),
+        ("rydberg", c::rydberg, c::rydberg_u, c::rydberg_f32),
+        (
+            "bohr_radius",
+            c::bohr_radius,
+            c::bohr_radius_u,
+            c::bohr_radius_f32,
+        ),
+        (
+            "bohr_magneton",
+            c::bohr_magneton,
+            c::bohr_magneton_u,
+            c::bohr_magneton_f32,
+        ),
+        ("faraday", c::faraday, c::faraday_u, c::faraday_f32),
     ]
 }
 

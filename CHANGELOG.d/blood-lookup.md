@@ -1,1 +1,1 @@
-- Add native Blood lookup, bounded search, list and adjustment year with unit and replay coverage.
+- Complete native Blood lookup and all 40 named declarations with generated single precision forms, native tests and strict Rust bit replay.

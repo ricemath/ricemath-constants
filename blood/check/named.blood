@@ -1,6 +1,6 @@
 namespace check
 
-priv const NAMED_FUNCTIONS: [str; 30] = [
+priv const NAMED_FUNCTIONS: [str; 60] = [
     "speed_of_light", "speed_of_light_u", "speed_of_light_f32",
     "planck", "planck_u", "planck_f32",
     "reduced_planck", "reduced_planck_u", "reduced_planck_f32",
@@ -11,6 +11,16 @@ priv const NAMED_FUNCTIONS: [str; 30] = [
     "gravitation", "gravitation_u", "gravitation_f32",
     "electron_mass", "electron_mass_u", "electron_mass_f32",
     "proton_mass", "proton_mass_u", "proton_mass_f32",
+    "neutron_mass", "neutron_mass_u", "neutron_mass_f32",
+    "atomic_mass_constant", "atomic_mass_constant_u", "atomic_mass_constant_f32",
+    "fine_structure", "fine_structure_u", "fine_structure_f32",
+    "vacuum_permittivity", "vacuum_permittivity_u", "vacuum_permittivity_f32",
+    "vacuum_permeability", "vacuum_permeability_u", "vacuum_permeability_f32",
+    "stefan_boltzmann", "stefan_boltzmann_u", "stefan_boltzmann_f32",
+    "rydberg", "rydberg_u", "rydberg_f32",
+    "bohr_radius", "bohr_radius_u", "bohr_radius_f32",
+    "bohr_magneton", "bohr_magneton_u", "bohr_magneton_f32",
+    "faraday", "faraday_u", "faraday_f32",
 ]
 
 priv fn evaluate_named(fields: Vec<str>) -> str fails { Invalid } {
@@ -46,6 +56,36 @@ priv fn evaluate_named(fields: Vec<str>) -> str fails { Invalid } {
         "proton_mass" => hex(ricemath_constants.proton_mass()),
         "proton_mass_u" => pair(ricemath_constants.proton_mass_u()),
         "proton_mass_f32" => single_hex(ricemath_constants.proton_mass_f32()),
+        "neutron_mass" => hex(ricemath_constants.neutron_mass()),
+        "neutron_mass_u" => pair(ricemath_constants.neutron_mass_u()),
+        "neutron_mass_f32" => single_hex(ricemath_constants.neutron_mass_f32()),
+        "atomic_mass_constant" => hex(ricemath_constants.atomic_mass_constant()),
+        "atomic_mass_constant_u" => pair(ricemath_constants.atomic_mass_constant_u()),
+        "atomic_mass_constant_f32" => single_hex(ricemath_constants.atomic_mass_constant_f32()),
+        "fine_structure" => hex(ricemath_constants.fine_structure()),
+        "fine_structure_u" => pair(ricemath_constants.fine_structure_u()),
+        "fine_structure_f32" => single_hex(ricemath_constants.fine_structure_f32()),
+        "vacuum_permittivity" => hex(ricemath_constants.vacuum_permittivity()),
+        "vacuum_permittivity_u" => pair(ricemath_constants.vacuum_permittivity_u()),
+        "vacuum_permittivity_f32" => single_hex(ricemath_constants.vacuum_permittivity_f32()),
+        "vacuum_permeability" => hex(ricemath_constants.vacuum_permeability()),
+        "vacuum_permeability_u" => pair(ricemath_constants.vacuum_permeability_u()),
+        "vacuum_permeability_f32" => single_hex(ricemath_constants.vacuum_permeability_f32()),
+        "stefan_boltzmann" => hex(ricemath_constants.stefan_boltzmann()),
+        "stefan_boltzmann_u" => pair(ricemath_constants.stefan_boltzmann_u()),
+        "stefan_boltzmann_f32" => single_hex(ricemath_constants.stefan_boltzmann_f32()),
+        "rydberg" => hex(ricemath_constants.rydberg()),
+        "rydberg_u" => pair(ricemath_constants.rydberg_u()),
+        "rydberg_f32" => single_hex(ricemath_constants.rydberg_f32()),
+        "bohr_radius" => hex(ricemath_constants.bohr_radius()),
+        "bohr_radius_u" => pair(ricemath_constants.bohr_radius_u()),
+        "bohr_radius_f32" => single_hex(ricemath_constants.bohr_radius_f32()),
+        "bohr_magneton" => hex(ricemath_constants.bohr_magneton()),
+        "bohr_magneton_u" => pair(ricemath_constants.bohr_magneton_u()),
+        "bohr_magneton_f32" => single_hex(ricemath_constants.bohr_magneton_f32()),
+        "faraday" => hex(ricemath_constants.faraday()),
+        "faraday_u" => pair(ricemath_constants.faraday_u()),
+        "faraday_f32" => single_hex(ricemath_constants.faraday_f32()),
         _ => { fail .Table },
     }
 }

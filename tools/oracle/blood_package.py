@@ -149,11 +149,11 @@ def generated() -> dict[str, str]:
     named = (ROOT / "src/named.rs").read_text(encoding="utf-8")
     declarations = re.findall(r"^pub (?:const )?fn (\w+)\(", named, re.MULTILINE)
     assert len(declarations) == 40
-    selected = declarations[:20]
+    selected = declarations
     pairs = re.findall(
         r"pub const fn (\w+)\(\) -> f64 \{\s*"
         r"TABLE\[Constant::(\w+) as usize\].value\s*\}", named,
-    )[:10]
+    )
     assert selected == [form for name, _ in pairs for form in (name, name + "_u")]
     single = (ROOT / "src/generated/named.rs").read_text(encoding="utf-8")
     tests = ["namespace ricemath_constants", "",

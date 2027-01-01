@@ -101,7 +101,7 @@ def restrictions(root: Path) -> list[str]:
             require(path, call is None, f"prohibited math call: {call[1] if call else ''}")
     # Source declaration order defines the group: measured getters count separately.
     rust = (root / "src/named.rs").read_text(encoding="utf-8")
-    declarations = re.findall(r"^pub (?:const )?fn (\w+)\(", rust, re.MULTILINE)[:20]
+    declarations = re.findall(r"^pub (?:const )?fn (\w+)\(", rust, re.MULTILINE)
     generated = (root / "src/generated/named.rs").read_text(encoding="utf-8")
     twins = [name + "_f32" for name in declarations
              if re.search(r"pub fn " + name + r"_f32\(", generated)]
@@ -112,7 +112,7 @@ def restrictions(root: Path) -> list[str]:
     omitted = set(re.findall(r"^// Not ported: (\w+): .+", text, re.MULTILINE))
     require(named, len(exports) == len(set(exports)), "duplicate named export")
     require(named, set(exports).isdisjoint(omitted), "export is also marked not ported")
-    require(named, set(exports) | omitted == required, "named group differs from declarations 1-20")
+    require(named, set(exports) | omitted == required, "named group differs from all 40 declarations")
     replay = root / "blood/check/named.blood"
     text = code(replay.read_text(encoding="utf-8"))
     inventory = re.search(r"NAMED_FUNCTIONS: \[str; \d+\] = \[(.*?)\]", text, re.DOTALL)
