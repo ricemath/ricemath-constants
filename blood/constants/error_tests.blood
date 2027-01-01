@@ -1,0 +1,40 @@
+namespace ricemath_constants
+
+test "plain errors preserve Rust fields and display reasons" {
+    let finite = Error.NotFinite { input: "x" }
+    assert "$finite" == "`x` is NaN or infinite"
+    let range = Error.OutOfRange { input: "x", rule: "positive" }
+    assert "$range" == "`x` is out of range: positive"
+    assert finite == Error.NotFinite { input: "x" }
+    assert range == Error.OutOfRange { input: "x", rule: "positive" }
+}
+
+test "measured new rejects every Rust invalid standard deviation" {
+    let bad_values: [f64; 4] = [-1.0, std.f64.NAN, std.f64.INFINITY, -std.f64.INFINITY]
+    for bad in bad_values {
+        let rejected = false
+        let m = Measured.new(1.0, bad) catch {
+            UncertainError.BadStdDev(input) => {
+                assert input == ""
+                rejected = true
+                Measured.exact(1.0)
+            }
+        }
+        assert rejected
+        assert m.std_dev() == 0.0
+    }
+}
+
+test "measured constructor accepts Rust zero and unchecked value edges" {
+    assert Measured.new(std.f64.NAN, 0.0)?.std_dev() == 0.0
+    assert Measured.exact(2.0).std_dev() == 0.0
+    assert Measured.exact(2.0).value() == 2.0
+    assert Measured.new(1.0, -0.0)?.std_dev() == 0.0
+    let m = Measured.new(-std.f64.INFINITY, 1.0)?
+    assert m.value() == -std.f64.INFINITY
+    assert m.std_dev() == 1.0
+    let plain = UncertainError.BadStdDev { input: "" }
+    assert "$plain" == "std_dev is negative, infinite or NaN"
+    let named = UncertainError.BadStdDev { input: "mass" }
+    assert "$named" == "std_dev of input `mass` is negative, infinite or NaN"
+}

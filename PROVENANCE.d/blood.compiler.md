@@ -1,0 +1,1 @@
+| Blood 0.0.25 installed compiler help | offline tool output only; no upstream code used | licence: missing; syntax and package reference only | `blood guide language`, `packages`, `traps`, `testing` and command help | direct |
