@@ -235,7 +235,8 @@ def self_test() -> None:
         ["/bin/sh", "-c", "step() { :; }; " + preflight],
         env={"PATH": "/nonexistent"}, capture_output=True, text=True, check=False, timeout=5,
     )
-    assert missing.returncode != 0 and "blood" in missing.stdout
+    assert missing.returncode != 0
+    assert "blood" in missing.stdout
     assert not re.search(r"\b(?:skip|pass)\b", missing.stdout, re.IGNORECASE)
     n = test_count(ROOT)
     summary = f"picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0"
