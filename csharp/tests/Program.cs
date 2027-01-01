@@ -287,9 +287,15 @@ internal static class Program
         Check(failed == 0, "4 threads: " + failed + " mismatches");
     }
 
-    private static int Main()
+    private static int Main(string[] args)
     {
         var root = Root();
+        if (args is ["--coverage-only"])
+        {
+            Coverage(root);
+            Console.WriteLine($"{checks} coverage checks, {failures} failures");
+            return failures == 0 ? 0 : 1;
+        }
         var steps = new (string, Action)[]
         {
             ("coverage", () => Coverage(root)),

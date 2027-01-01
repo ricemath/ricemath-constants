@@ -329,3 +329,49 @@ fn csharp_page_explains_batch_omissions_and_scalar_alternatives() {
         assert!(row.contains("loop") && row.contains("C#"), "{row}");
     }
 }
+
+#[test]
+fn csharp_header_coverage_accepts_documented_batch_omissions() {
+    // Given the C header, the C# coverage check requires a method or a documented reason.
+    let output = std::process::Command::new("dotnet")
+        .args([
+            "run",
+            "--project",
+            "csharp/tests",
+            "-p:RestoreSources=",
+            "--",
+            "--coverage-only",
+        ])
+        .env("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
+        .env("DOTNET_NOLOGO", "1")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("dotnet runs the C# header coverage check");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn java_page_explains_batch_omissions_and_scalar_alternatives() {
+    // Given C batch exports, Java users can find each omission and its scalar loop alternative.
+    let page =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/java/README.md")).unwrap();
+    for (batch, scalar) in [
+        ("value_batch", "value"),
+        ("uncertainty_batch", "uncertainty"),
+        ("relative_uncertainty_batch", "relativeUncertainty"),
+        ("value_in_batch", "valueIn"),
+        ("change_in_sigma_batch", "changeInSigma"),
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("- `{batch}`: ")))
+            .unwrap_or_else(|| panic!("Java page has no reason for {batch}"));
+        assert!(row.contains(&format!("`Codata.{scalar}`")), "{row}");
+        assert!(row.contains("loop") && row.contains("Java"), "{row}");
+    }
+}
