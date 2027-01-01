@@ -1,6 +1,7 @@
 # @ricemath/constants
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-constants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-constants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-constants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-constants/blob/main/vb/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-constants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-constants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-constants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-constants/blob/main/vb/README.md) | [Blood](https://github.com/ricemath/ricemath-constants/blob/main/blood/README.md)
+
 
 
 
@@ -11,16 +12,16 @@ The recommended values of the fundamental physical constants (CODATA), each with
 
 ## Install
 
-```sh
-npm install ./path/to/ricemath-constants/wasm/js
-```
+When the package is published, install it with `npm install @ricemath/constants`.
 
-The package is an ES module (Node 18 or later, or a browser that supports top-level `await`). It loads `constants.wasm` from its own folder when you import it.
+The package is an ES module (Node 22 or later, or a browser that supports top-level `await`). It loads `constants.wasm` from its own folder when you import it.
 
 ## Example
 
 ```js
 import * as c from '@ricemath/constants';
+
+await c.load();
 
 console.log(c.value('speed_of_light'));
 console.log(c.measured('fine_structure_constant'));
@@ -96,6 +97,10 @@ Every error is a `ConstantsError` (it extends `Error`) with three fields:
 - Named constants (value only): `speedOfLight()`, `planck()`, `reducedPlanck()`, `elementaryCharge()`, `boltzmann()`, `avogadro()`, `gasConstant()`, `gravitation()`, `electronMass()`, `protonMass()`, `neutronMass()`, `atomicMassConstant()`, `fineStructure()`, `vacuumPermittivity()`, `vacuumPermeability()`, `stefanBoltzmann()`, `rydberg()`, `bohrRadius()`, `bohrMagneton()`, `faraday()`.
 - The same with their uncertainty, as `{ value, uncertainty }`: `speedOfLightU()`, `planckU()`, `reducedPlanckU()`, `elementaryChargeU()`, `boltzmannU()`, `avogadroU()`, `gasConstantU()`, `gravitationU()`, `electronMassU()`, `protonMassU()`, `neutronMassU()`, `atomicMassConstantU()`, `fineStructureU()`, `vacuumPermittivityU()`, `vacuumPermeabilityU()`, `stefanBoltzmannU()`, `rydbergU()`, `bohrRadiusU()`, `bohrMagnetonU()`, `faradayU()`.
 
+`await load()` loads `constants.wasm` next to the wrapper in Node or a browser.
+`await load(bytes)` accepts an `ArrayBuffer` or a typed array instead. Existing calls
+without `load()` also work: the module initializes when imported.
+
 TypeScript types are in `index.d.ts`.
 
 ## Licence
@@ -109,6 +114,24 @@ MIT OR Apache-2.0, at your option.
 - First release for JavaScript and TypeScript: all the constants of CODATA 2022 with value, uncertainty, unit and exact flag.
 - Lookup by key and search; the adjustments of 2014 and 2010; `changeInSigma`.
 - TypeScript types in `index.d.ts`.
+
+## Batch calls
+
+`valueBatch`, `uncertaintyBatch`, `relativeUncertaintyBatch`, `valueInBatch`
+and `changeInSigmaBatch` write results into a caller-owned `Float64Array`.
+They take one array per input, with the output last. All lengths must agree.
+For example:
+
+```js
+const output = new Float64Array(2);
+c.valueBatch(['planck', 'speed_of_light'], output);
+```
+
+Each result has the bits of the scalar call. Invalid rows get NaN; later rows
+are still evaluated, and the first error is thrown with its zero-based `index`.
+A length error leaves the output unchanged. The wrapper uses fixed buffers in
+chunks of up to 16 rows. These batch calls have no f32, integer or ratio forms:
+they take identifiers and years and write doubles.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

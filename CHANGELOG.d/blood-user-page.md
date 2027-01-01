@@ -1,0 +1,1 @@
+- Add the Blood user page blood/README.md, the tested example in blood/example/ and a check of the public names of the Rust library against the Blood package.

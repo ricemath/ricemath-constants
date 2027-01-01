@@ -16,6 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_constants.h")
 
 CTYPES = {
+    "*const u32": "const uint32_t *", "*const u16": "const uint16_t *",
     "u32": "uint32_t", "u16": "uint16_t", "i32": "int32_t", "usize": "size_t", "f64": "double", "f32": "float",
     "*const c_char": "const char *", "*mut c_char": "char *", "*mut f64": "double *", "*mut f32": "float *",
     "*mut u32": "uint32_t *", "*mut u16": "uint16_t *", "*mut i32": "int32_t *",
@@ -75,6 +76,10 @@ def exports():
         found.append((m.start(), m.group(3), docs, (BY_F64 if m.group(1) == "f64" else BY_TEXT) + [DETAIL]))
     found.sort()
     items += [(n, d, [p for p in ps if not p.endswith("*detail")] + [DETAIL]) for _, n, d, ps in found]
+    batch = read("capi/src/batch.rs")
+    for m in re.finditer(r'pub extern "C" fn (rm_constants_\w+)\(([^)]*)\)\s*->\s*i32', batch):
+        items.append((m[1], doc_of(batch, batch.rfind("#[unsafe(no_mangle)]", 0, m.start())),
+                      c_params(m[2])))
     generated_path = os.path.join(ROOT, "capi/src/number_forms.rs")
     if Path(generated_path).exists():
         generated = read("capi/src/number_forms.rs")
@@ -162,7 +167,8 @@ def header():
  *
  * Every function returns an int32_t status: RM_CONSTANTS_OK (0) or an error kind. The last argument is
  * an optional detail struct (NULL is allowed). On an error the outputs are unchanged (one exception:
- * `needed`, `count` give the size that the caller must provide). No function allocates, keeps state
+ * `needed`, `count` give the size that the caller must provide; batch calls write NaN for failed
+ * rows and continue, with the first failing index in `failed`). No function allocates, keeps state
  * between calls or panics. A constant is a uint32_t index; rm_constants_list gives the indexes.
  */
 #ifndef RICEMATH_CONSTANTS_H

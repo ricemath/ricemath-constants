@@ -2,7 +2,8 @@
  *
  * Every function returns an int32_t status: RM_CONSTANTS_OK (0) or an error kind. The last argument is
  * an optional detail struct (NULL is allowed). On an error the outputs are unchanged (one exception:
- * `needed`, `count` give the size that the caller must provide). No function allocates, keeps state
+ * `needed`, `count` give the size that the caller must provide; batch calls write NaN for failed
+ * rows and continue, with the first failing index in `failed`). No function allocates, keeps state
  * between calls or panics. A constant is a uint32_t index; rm_constants_list gives the indexes.
  */
 #ifndef RICEMATH_CONSTANTS_H
@@ -88,6 +89,23 @@ int32_t rm_constants_is_exact_in(uint32_t c, uint16_t year, int32_t *out, rm_con
 
 /* The change of a constant between two adjustments, in units of the earlier standard uncertainty. */
 int32_t rm_constants_change_in_sigma(uint32_t c, uint16_t from_year, uint16_t to_year, double *out, rm_constants_detail *detail);
+
+/* Values for `c_len` constant indexes. All lengths must agree; length errors leave outputs unchanged. */
+/* Failed rows get NaN; failed receives the first failing index, or `SIZE_MAX` on success. */
+/* Empty inputs may be NULL. Other pointers must be aligned and valid; all input and output regions must be disjoint. */
+int32_t rm_constants_value_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+
+/* Standard uncertainties. Memory, length and failure rules are those of `rm_constants_value_batch`. */
+int32_t rm_constants_uncertainty_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+
+/* Relative uncertainties. Memory, length and failure rules are those of `rm_constants_value_batch`. */
+int32_t rm_constants_relative_uncertainty_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+
+/* The year array has `c_len` elements. Adjustment values. Memory, length and failure rules are those of `rm_constants_value_batch`. */
+int32_t rm_constants_value_in_batch(const uint32_t *c, size_t c_len, const uint16_t *year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+
+/* Both year arrays have `c_len` elements. Changes in standard uncertainty units. Memory, length and failure rules are those of `rm_constants_value_batch`. */
+int32_t rm_constants_change_in_sigma_batch(const uint32_t *c, size_t c_len, const uint16_t *from_year, const uint16_t *to_year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
 
 /* The float form; outputs are unchanged on error. */
 int32_t rm_constants_speed_of_light_f32(float *out, rm_constants_detail *detail);

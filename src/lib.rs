@@ -19,6 +19,7 @@
     reason = "a variant is its own index into the table"
 )]
 
+pub mod batch;
 mod error;
 mod lookup;
 mod named;

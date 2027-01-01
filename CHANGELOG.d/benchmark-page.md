@@ -1,0 +1,2 @@
+- Document why the five Rust batch calls use scalar loops in Go, with each scalar alternative, and check those explanations in the Rust batch tests.
+- Document each Perl batch omission with its scalar loop alternative; coverage requires the policy, the matching scalar function, its POD and the per-call reason, with negative regression cases.

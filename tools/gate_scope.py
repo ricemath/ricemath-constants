@@ -20,9 +20,14 @@ GATE = ROOT / "tools/gate.sh"
 WHOLE = 3
 # Language: the start of its step titles, its folders, and the names of its pages and tools.
 LANGUAGES = {
+    "blood": (r"Blood", ("blood/",), ("blood",)),
     "wasm": (r"WebAssembly|wasm", ("wasm/",), ("wasm",)),
     "excel": (r"Excel(?! XLL)", ("excel/",), ("excel",)),
-    "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
+    "xll": (
+        r"XLL|Excel XLL",
+        ("excel-xll/", "xll/"),
+        ("excel-xll", "excel_xll", "xll"),
+    ),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
     "python": (r"Python", ("python/",), ("python",)),
@@ -54,16 +59,36 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = (
+    "CHANGELOG.d/",
+    "PROVENANCE.d/",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "README.md",
+    "docs/language-coverage.md",
+)
+# Pages and text files that no language step reads; the checks that read them run in each gate.
+PAGES = re.compile(r"docs/[^/]+\.(md|txt)|docs/(methods|bibliography|sources)/.+")
+# A file of these folders belongs to the language that its name has; without one, to the whole gate.
+NAMED = re.compile(r"tools/(gate\.d/.+|language_gaps.*|lint/.+)")
+CORE_MARK = "*"  # the owner of tests/: the Rust steps run, and no language step
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
-END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
+END = re.compile(
+    r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)"
+)
 
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
+    if name.startswith(NEUTRAL) or PAGES.fullmatch(name):
         return ""
+    if name.startswith("tests/"):
+        return CORE_MARK
+    if NAMED.fullmatch(name):
+        words = set(re.split(r"[^a-z0-9#+]+", name.lower()))
+        found = [k for k, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        return found[0] if len(found) == 1 else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -89,7 +114,9 @@ def kept(changed: list[str]) -> set[str] | None:
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
     found = [
-        k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
+        k
+        for k, (words, _, _) in LANGUAGES.items()
+        if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
     listed = re.match(r"[^:(]*(,| and )[^:(]*:", title) and not title.startswith(
         "MATLAB and Octave"
@@ -132,7 +159,9 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
     variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
-    functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
+    functions = re.findall(
+        r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE
+    )
     return {*variables, *functions}
 
 
@@ -160,13 +189,19 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and CORE_MARK not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
-        later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
+        later = "".join(
+            body for k, (_, body) in enumerate(parts) if k > i and k not in out
+        )
         body = parts[i][1]
         shared = folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
@@ -181,7 +216,12 @@ async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
     """Run a program with a text as its input; return its exit code and its output."""
     pipe = asyncio.subprocess.PIPE
     done = await asyncio.create_subprocess_exec(
-        program, *args, cwd=ROOT, stdin=pipe, stdout=pipe, stderr=asyncio.subprocess.DEVNULL
+        program,
+        *args,
+        cwd=ROOT,
+        stdin=pipe,
+        stdout=pipe,
+        stderr=asyncio.subprocess.DEVNULL,
     )
     out, _ = await done.communicate(text.encode())
     return done.returncode or 0, out.decode()
@@ -211,6 +251,19 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php", "tests/x.rs"], {"php", "*"}),
+            (["tests/x.rs"], {"*"}),
+            (["tests/x.rs", "src/lib.rs"], None),
+            (["capi/a.rs"], None),
+            (["tools/gate.d/70-java-jar.sh"], {"java", "kotlin"}),
+            (["tools/gate.d/58-cpan-archive.sh"], None),
+            (["tools/gate.d/99-extra.sh", "php/a.php"], None),
+            (["tools/language_gaps.txt", "php/a.php"], None),
+            (["tools/lint/baseline.d/go-x.txt"], {"go"}),
+            (["tools/lint/check_lints.py"], None),
+            (["php/a.php", "AGENTS.md", "README.md", "docs/x.md"], {"php"}),
+            (["php/a.php", "docs/unknown/x.png"], None),
+            (["new_file_unknown.xyz"], None),
         )
         if kept(files) != want
     ]
@@ -222,6 +275,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    rust, _ = shorten(text, {CORE_MARK})
+    if "cargo test" not in rust or "Perl:" in rust or "Java:" in rust:
+        errors.append("tests only: wrong steps")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
@@ -237,7 +293,11 @@ def main() -> int:
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
-    print("\n".join(f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out))
+    print(
+        "\n".join(
+            f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out
+        )
+    )
     return 0
 
 

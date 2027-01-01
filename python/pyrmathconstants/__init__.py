@@ -56,6 +56,7 @@ __all__ = [
     "ConstantsOverflowError",
     "Measured",
     "change_in_sigma",
+    "change_in_sigma_batch",
     "codata_year",
     "find",
     "from_key",
@@ -67,11 +68,15 @@ __all__ = [
     "measured_in",
     "name",
     "relative_uncertainty",
+    "relative_uncertainty_batch",
     "search",
     "uncertainty",
+    "uncertainty_batch",
     "unit",
     "value",
+    "value_batch",
     "value_in",
+    "value_in_batch",
     "years",
 ]
 
@@ -95,6 +100,7 @@ class ConstantsError(ValueError):
         self.kind = kind
         self.name = name
         self.reason = reason
+        self.index: int | None = None
 
 
 class ConstantsOverflowError(ConstantsError, OverflowError):
@@ -943,4 +949,114 @@ __all__ = [
     "years",
 ]
 
+
+def _batch_output(out: Any) -> memoryview[float]:
+    """Validate and flatten the caller's writable native double buffer."""
+    view = memoryview(out)
+    if view.readonly or not view.c_contiguous or view.format not in ("d", "@d", "=d", "<d" if sys.byteorder == "little" else ">d"):
+        raise _error("invalid_input", "out", "must be a writable contiguous native double buffer")
+    return view.cast("B").cast("d")
+
+
+def _batch_lengths(n: int, *columns: tuple[str, Any]) -> None:
+    """Reject mismatched columns before the batch writes any output."""
+    for name, values in columns:
+        if len(values) != n:
+            raise _error("length", name, "all slice lengths must equal c length")
+
+
+# Batch inputs are constant references and integer years; out is a writable double buffer.
+def _batch(fn: str, c: Any, out: Any, *year_columns: tuple[str, Any]) -> None:
+    """One C call; all failed rows become NaN, and the raised error has an index."""
+    constants = builtins.list(c)
+    n = len(constants)
+    view = _batch_output(out)
+    columns = [(name, builtins.list(values)) for name, values in year_columns]
+    _batch_lengths(n, ("out", view), *columns)
+    conversion = None
+    arrays = []
+    for name, values, ctype in (("c", constants, _u32), *((name, values, _u16) for name, values in columns)):
+        converted = []
+        for i, v in enumerate(values):
+            try:
+                converted.append(_index(v) if name == "c" else _int(name, v, 0xFFFF))
+            except ConstantsError as conversion_error:
+                converted.append(0xFFFFFFFF if name == "c" else 0)
+                if conversion is None or i < conversion[0]:
+                    conversion = (i, conversion_error)
+        arrays.append((ctype * n)(*converted))
+    dest = (ctypes.c_double * n).from_buffer(view)
+    args: _Args = []
+    call_values: _Args = []
+    for i, a in enumerate(arrays):
+        args.append(ctypes.POINTER(a._type_))
+        call_values.append(a)
+        if i == 0:
+            args.append(_sz)
+            call_values.append(n)
+    args.extend([ctypes.POINTER(ctypes.c_double), _sz, ctypes.POINTER(_sz)])
+    failed, detail = _sz(), _Detail()
+    status = _bind(fn, args)(*call_values, dest, n, ctypes.byref(failed), ctypes.byref(detail))
+    if status:
+        if conversion is not None and conversion[0] == failed.value:
+            result_error = conversion[1]
+        else:
+            result_error = _error(_KINDS.get(status, "internal"), detail.argument.decode(), detail.reason.decode())
+        result_error.index = failed.value
+        raise result_error
+
+
+def value_batch(c: Any, out: Any) -> None:
+    """Write scalar values into any writable contiguous native double buffer.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> value_batch(['planck'], out)
+    """
+    _batch("rm_constants_value_batch", c, out)
+
+
+def uncertainty_batch(c: Any, out: Any) -> None:
+    """Write scalar standard uncertainties into a double buffer.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> uncertainty_batch(['planck'], out)
+    """
+    _batch("rm_constants_uncertainty_batch", c, out)
+
+
+def relative_uncertainty_batch(c: Any, out: Any) -> None:
+    """Write scalar relative uncertainties into a double buffer.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> relative_uncertainty_batch(['planck'], out)
+    """
+    _batch("rm_constants_relative_uncertainty_batch", c, out)
+
+
+def value_in_batch(c: Any, year: Any, out: Any) -> None:
+    """Write adjustment values; raise the first indexed error after processing all rows.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> value_in_batch(['planck'], [codata_year()], out)
+    """
+    _batch("rm_constants_value_in_batch", c, out, ("year", year))
+
+
+def change_in_sigma_batch(c: Any, from_year: Any, to_year: Any, out: Any) -> None:
+    """Write changes in uncertainty units; failures get NaN and the first error has index.
+
+    Example:
+        >>> from array import array
+        >>> out = array("d", [0.0])
+        >>> change_in_sigma_batch(['fine_structure_constant'], [years()[0]], [codata_year()], out)
+    """
+    _batch("rm_constants_change_in_sigma_batch", c, out, ("from_year", from_year), ("to_year", to_year))
 __all__ += [name for name in globals() if name.endswith("_f32")]

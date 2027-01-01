@@ -1,0 +1,1 @@
+- Keep caller-owned batch buffers outside the Excel worksheet registry and document all five batch calls on its generated page; add a Rust generator regression test.

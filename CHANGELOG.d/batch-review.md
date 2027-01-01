@@ -1,0 +1,2 @@
+- Resolve Excel and TypeScript merge conflicts while preserving loader and batch APIs.
+- Document batch buffer omissions and scalar loop alternatives for Kotlin, PHP and Swift, with regression coverage.
