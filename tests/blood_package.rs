@@ -13,7 +13,12 @@ fn workspace_manifests() {
         return;
     }
     let workspace = read("blood/workspace.blood");
-    assert!(workspace.contains("members: [\"constants\", \"check\", \"example\"]"));
+    assert!(workspace.contains("members: [\"constants\", \"check\", \"example\", \"bench\"]"));
+    let bench = read("blood/bench/package.blood");
+    assert!(bench.contains("name: \"bench\""));
+    assert!(bench.contains("deps: [Dep { name: \"ricemath_constants\" }]"));
+    assert!(bench.contains("caps: []") && !bench.contains("ffi") && !bench.contains("entry"));
+    assert!(!read("blood/bench/main.blood").contains("extern"));
     assert!(workspace.contains("toolchain: \"0.0.25\""));
     let library = read("blood/constants/package.blood");
     assert!(library.contains("name: \"ricemath_constants\""));
