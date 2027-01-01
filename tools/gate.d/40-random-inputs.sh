@@ -15,6 +15,8 @@ import pathlib
 import sys
 
 lines = pathlib.Path(sys.argv[1]).read_text().splitlines()
-if len(lines) < 2 or not lines[0].startswith("# seed "):
+if not lines or not lines[0].startswith("# seed ") or not any(
+    line and not line.startswith("#") and "\t" in line for line in lines[1:]
+):
     sys.exit("random check: table has no case")
 PY

@@ -209,6 +209,18 @@ fn gate_step_requires_python_tool_library_and_nonempty_table() {
         !empty_table.status.success(),
         "gate must independently reject an absent table"
     );
+    let fake_tools = folder.join("header-only/tools");
+    std::fs::create_dir_all(&fake_tools).expect("create stand-in tool directory");
+    std::fs::write(fake_tools.join("random_check.py"),
+        "import pathlib, sys\nif '--table' in sys.argv:\n    pathlib.Path(sys.argv[-1]).write_text('# seed empty\\n')\n")
+        .expect("write a stand-in that produces only a header");
+    let header_only = Command::new("/bin/sh")
+        .arg(&step)
+        .current_dir(fake_tools.parent().expect("stand-in root"))
+        .output()
+        .expect("shell starts with real Python");
+    assert!(!header_only.status.success());
+    assert!(String::from_utf8_lossy(&header_only.stderr).contains("table has no case"));
 }
 
 #[test]
