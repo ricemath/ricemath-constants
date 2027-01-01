@@ -1,0 +1,1 @@
+- Add `--reference` to `tools/random_check.py`: new random inputs are compared with mpmath results of `tools/oracle/` programs; lists in `tools/random_reference.d/`, gate step `41-random-reference.sh` with `--complete`.
