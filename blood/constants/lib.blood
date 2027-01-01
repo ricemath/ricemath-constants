@@ -2,7 +2,7 @@ namespace ricemath_constants
 
 // Concrete f64 storage required by measured; other number forms belong to later modules.
 @derive(Copy, Eq)
-pub struct Measured { priv raw_value: f64, priv raw_std_dev: f64 }
+pub struct Measured { priv value: f64, priv std_dev: f64 }
 
 @derive(Eq)
 pub enum UncertainError { BadStdDev { input: str } }
@@ -22,17 +22,17 @@ impl std.Show for UncertainError {
 
 pub fn Measured.new(value: f64, std_dev: f64) -> Measured fails { UncertainError } {
     if std.f64.is_finite(std_dev) && std_dev >= 0.0 {
-        Measured { raw_value: value, raw_std_dev: std_dev }
+        Measured { value: value, std_dev: std_dev }
     } else {
         fail .BadStdDev { input: "" }
     }
 }
 
 pub fn Measured.exact(value: f64) -> Measured {
-    Measured { raw_value: value, raw_std_dev: 0.0 }
+    Measured { value: value, std_dev: 0.0 }
 }
-pub fn Measured.value(m: Measured) -> f64 { m.raw_value }
-pub fn Measured.std_dev(m: Measured) -> f64 { m.raw_std_dev }
+pub fn Measured.value(m: Measured) -> f64 { m.value }
+pub fn Measured.std_dev(m: Measured) -> f64 { m.std_dev }
 
 pub fn value(c: Constant) -> f64 { entry(c).value }
 pub fn uncertainty(c: Constant) -> f64 { entry(c).uncertainty }
