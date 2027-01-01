@@ -38,6 +38,24 @@ META = {
     "is_exact_in": ("True when a constant is exact in the adjustment of a year.", [CREF, YEAR("year")], "Logical array.", "is_exact_in('speed_of_light', 2010)", "1"),
     "change_in_sigma": ("The change of a constant between two adjustments, in units of the earlier standard uncertainty.", [CREF, YEAR("from_year"), YEAR("to_year")], "Change, with no unit.", "change_in_sigma('electron_mass', 2014, 2022) > 0", "1"),
 }
+F32_NOTE = "The C form for single precision: the plain result rounded one time to single."
+NAMED_F32 = {  # named getter -> its key
+    "speed_of_light": "speed_of_light", "planck": "planck", "reduced_planck": "hbar", "elementary_charge": "elementary_charge",
+    "boltzmann": "boltzmann_constant", "avogadro": "avogadro_constant", "gas_constant": "molar_gas_constant",
+    "gravitation": "newtonian_gravitation", "electron_mass": "electron_mass", "proton_mass": "proton_mass",
+    "neutron_mass": "neutron_mass", "atomic_mass_constant": "atomic_mass_constant", "fine_structure": "fine_structure_constant",
+    "vacuum_permittivity": "epsilon_0", "vacuum_permeability": "mu_0", "stefan_boltzmann": "stefan_boltzmann_constant",
+    "rydberg": "rydberg_constant", "bohr_radius": "bohr_radius", "bohr_magneton": "bohr_magneton", "faraday": "faraday_constant",
+}
+for _n, _k in NAMED_F32.items():
+    META[_n + "_f32"] = (f"The value of a named constant as single precision (key {_k}).", [], "A single: the value rounded one time.",
+                         f"class({_n}_f32())", "single")
+META["value_in_f32"] = ("The value of a constant in the adjustment of a year, as single precision.", [CREF, YEAR("year")],
+                        "A single: the value rounded one time. Same size as the inputs.", "class(value_in_f32('speed_of_light', 2014))", "single")
+META["measured_in_f32"] = ("The value and standard uncertainty of a constant in the adjustment of a year, as single precision.",
+                           [CREF, YEAR("year")], "[v, s]: two singles, each rounded one time.", "[v, s] = measured_in_f32('electron_mass', 2014); class(v)", "single")
+META["change_in_sigma_f32"] = ("The change of a constant between two adjustments as single precision.", [CREF, YEAR("from_year"), YEAR("to_year")],
+                               "A single: the change rounded one time, with no unit.", "class(change_in_sigma_f32('electron_mass', 2014, 2022))", "single")
 ERRORS = ("ricemath:constants:invalid_input (not a number, not a whole number, not text, or no such constant), "
           "ricemath:constants:overflow (a number outside the range of its type), "
           "ricemath:constants:length, ricemath:constants:null_pointer, ricemath:constants:internal. "
@@ -49,8 +67,9 @@ def prototypes():
     found = []
     for m in re.finditer(r"int32_t rm_constants_(\w+)\(([^)]*)\);", text):
         # MATLAB maps arrays through scalar calls; batch buffers are listed in
-        # docs/language-coverage.md. Number forms have their own language task.
-        if m.group(1).endswith(("_batch", "_f32", "_ratio", "_i64")):
+        # docs/language-coverage.md. The forms _ratio and _i64 carry a structure or an integer
+        # result that this binding does not expose; matlab/README.md gives the reason.
+        if m.group(1).endswith(("_batch", "_ratio", "_i64")):
             continue
         params = [p.strip() for p in m.group(2).split(",")]
         assert params[-1] == "rm_constants_detail *detail", m.group(0)
@@ -81,6 +100,7 @@ def classify(name, params):
         ("char *buf", "size_t buf_len", "size_t *needed"): "s", ("uint32_t *out",): "u",
         ("uint32_t *out", "size_t out_len", "size_t *count"): "l",
         ("uint16_t *out", "size_t out_len", "size_t *count"): "y", ("uint16_t *out",): "w",
+        ("float *out",): "f", ("float *value", "float *std_dev"): "q",
     }
     key = tuple(outs)
     if key not in table:
@@ -102,7 +122,7 @@ def call_expr(name, kinds, out):
     args += {"d": ["&r->d[0]"], "b": ["&r->b"], "p": ["&r->d[0]", "&r->d[1]"],
              "s": ["r->buf", "r->buflen", "&r->needed"], "u": ["&r->u"],
              "l": ["r->v32", "r->vlen", "&r->count"], "y": ["r->v16", "r->vlen", "&r->count"],
-             "w": ["&r->w"]}[out]
+             "w": ["&r->w"], "f": ["&r->f[0]"], "q": ["&r->f[0]", "&r->f[1]"]}[out]
     return f"rm_constants_{name}({', '.join(args)}, det)"
 
 
@@ -131,6 +151,7 @@ typedef struct {
 
 typedef struct {
     double d[2];
+    float f[2];
     int32_t b;
     uint32_t u;
     uint16_t w;
@@ -144,7 +165,7 @@ typedef struct {
 typedef struct {
     const char *name;
     const char *in; /* C index, Y year, T text */
-    char out;       /* d b p s u l y w */
+    char out;       /* d b p s u l y w, f single, q two single */
 } entry_t;
 
 static const char *kind_id(int32_t kind)
@@ -340,6 +361,7 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     rm_constants_detail det;
     mxArray *o0 = NULL, *o1 = NULL;
     double *p0 = NULL, *p1 = NULL;
+    float *f0 = NULL, *f1 = NULL;
 
     if (nrhs < 1) fail(RM_CONSTANTS_INVALID_INPUT, "function", "missing");
     fname = text_of("function", prhs[0], &flen);
@@ -378,6 +400,13 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else if (e->out == 'b') {
         o0 = ci ? mxCreateLogicalArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape))
                 : mxCreateLogicalScalar(0);
+    } else if (e->out == 'f' || e->out == 'q') {
+        o0 = ci ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxSINGLE_CLASS, mxREAL)
+                : mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+        if (e->out == 'q') {
+            o1 = ci ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxSINGLE_CLASS, mxREAL)
+                    : mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+        }
     } else {
         o0 = ci ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxDOUBLE_CLASS, mxREAL)
                 : mxCreateDoubleScalar(0.0);
@@ -388,6 +417,9 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (e->out == 'b') {
         /* logical data is mxLogical */
+    } else if (e->out == 'f' || e->out == 'q') {
+        f0 = (float *)mxGetData(o0);
+        if (o1 != NULL) f1 = (float *)mxGetData(o1);
     } else if (e->out != 's') {
         p0 = mxGetPr(o0);
         if (o1 != NULL) p1 = mxGetPr(o1);
@@ -401,6 +433,8 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         switch (e->out) {
         case 'd': p0[i] = r.d[0]; break;
         case 'p': p0[i] = r.d[0]; p1[i] = r.d[1]; break;
+        case 'f': f0[i] = r.f[0]; break;
+        case 'q': f0[i] = r.f[0]; f1[i] = r.f[1]; break;
         case 'b': mxGetLogicals(o0)[i] = r.b != 0; break;
         case 'u': p0[i] = (double)r.u; break;
         case 'w': p0[i] = (double)r.w; break;
@@ -414,7 +448,7 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     (void)as_cell;
     plhs[0] = o0;
-    if (e->out == 'p' && nlhs > 1) plhs[1] = o1;
+    if ((e->out == 'p' || e->out == 'q') && nlhs > 1) plhs[1] = o1;
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
@@ -443,7 +477,7 @@ def gateway(protos):
 def m_file(name, meta):
     summary, ins, outs, example, result = meta
     args = ", ".join(n for n, _ in ins)
-    lhs = "[v, s]" if name in ("measured", "measured_in") else "r"
+    lhs = "[v, s]" if name in ("measured", "measured_in", "measured_in_f32") else "r"
     upper = name.upper()
     lines = [f"function {lhs} = {name}({args})",
              f"% {upper}  {summary}",

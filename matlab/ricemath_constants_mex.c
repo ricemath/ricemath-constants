@@ -23,6 +23,7 @@ typedef struct {
 
 typedef struct {
     double d[2];
+    float f[2];
     int32_t b;
     uint32_t u;
     uint16_t w;
@@ -36,7 +37,7 @@ typedef struct {
 typedef struct {
     const char *name;
     const char *in; /* C index, Y year, T text */
-    char out;       /* d b p s u l y w */
+    char out;       /* d b p s u l y w, f single, q two single */
 } entry_t;
 
 static const char *kind_id(int32_t kind)
@@ -235,6 +236,29 @@ static const entry_t table[] = {
     {"measured_in", "CY", 'p'},
     {"is_exact_in", "CY", 'b'},
     {"change_in_sigma", "CYY", 'd'},
+    {"speed_of_light_f32", "", 'f'},
+    {"planck_f32", "", 'f'},
+    {"reduced_planck_f32", "", 'f'},
+    {"elementary_charge_f32", "", 'f'},
+    {"boltzmann_f32", "", 'f'},
+    {"avogadro_f32", "", 'f'},
+    {"gas_constant_f32", "", 'f'},
+    {"gravitation_f32", "", 'f'},
+    {"electron_mass_f32", "", 'f'},
+    {"proton_mass_f32", "", 'f'},
+    {"neutron_mass_f32", "", 'f'},
+    {"atomic_mass_constant_f32", "", 'f'},
+    {"fine_structure_f32", "", 'f'},
+    {"vacuum_permittivity_f32", "", 'f'},
+    {"vacuum_permeability_f32", "", 'f'},
+    {"stefan_boltzmann_f32", "", 'f'},
+    {"rydberg_f32", "", 'f'},
+    {"bohr_radius_f32", "", 'f'},
+    {"bohr_magneton_f32", "", 'f'},
+    {"faraday_f32", "", 'f'},
+    {"value_in_f32", "CY", 'f'},
+    {"measured_in_f32", "CY", 'q'},
+    {"change_in_sigma_f32", "CYY", 'f'},
     {"speed_of_light", "", 'd'},
     {"speed_of_light_u", "", 'p'},
     {"planck", "", 'd'},
@@ -300,46 +324,69 @@ static int invoke(int idx, const args_t *a, res_t *r, rm_constants_detail *det)
     case 15: return rm_constants_measured_in(a->c, a->y[0], &r->d[0], &r->d[1], det);
     case 16: return rm_constants_is_exact_in(a->c, a->y[0], &r->b, det);
     case 17: return rm_constants_change_in_sigma(a->c, a->y[0], a->y[1], &r->d[0], det);
-    case 18: return rm_constants_speed_of_light(&r->d[0], det);
-    case 19: return rm_constants_speed_of_light_u(&r->d[0], &r->d[1], det);
-    case 20: return rm_constants_planck(&r->d[0], det);
-    case 21: return rm_constants_planck_u(&r->d[0], &r->d[1], det);
-    case 22: return rm_constants_reduced_planck(&r->d[0], det);
-    case 23: return rm_constants_reduced_planck_u(&r->d[0], &r->d[1], det);
-    case 24: return rm_constants_elementary_charge(&r->d[0], det);
-    case 25: return rm_constants_elementary_charge_u(&r->d[0], &r->d[1], det);
-    case 26: return rm_constants_boltzmann(&r->d[0], det);
-    case 27: return rm_constants_boltzmann_u(&r->d[0], &r->d[1], det);
-    case 28: return rm_constants_avogadro(&r->d[0], det);
-    case 29: return rm_constants_avogadro_u(&r->d[0], &r->d[1], det);
-    case 30: return rm_constants_gas_constant(&r->d[0], det);
-    case 31: return rm_constants_gas_constant_u(&r->d[0], &r->d[1], det);
-    case 32: return rm_constants_gravitation(&r->d[0], det);
-    case 33: return rm_constants_gravitation_u(&r->d[0], &r->d[1], det);
-    case 34: return rm_constants_electron_mass(&r->d[0], det);
-    case 35: return rm_constants_electron_mass_u(&r->d[0], &r->d[1], det);
-    case 36: return rm_constants_proton_mass(&r->d[0], det);
-    case 37: return rm_constants_proton_mass_u(&r->d[0], &r->d[1], det);
-    case 38: return rm_constants_neutron_mass(&r->d[0], det);
-    case 39: return rm_constants_neutron_mass_u(&r->d[0], &r->d[1], det);
-    case 40: return rm_constants_atomic_mass_constant(&r->d[0], det);
-    case 41: return rm_constants_atomic_mass_constant_u(&r->d[0], &r->d[1], det);
-    case 42: return rm_constants_fine_structure(&r->d[0], det);
-    case 43: return rm_constants_fine_structure_u(&r->d[0], &r->d[1], det);
-    case 44: return rm_constants_vacuum_permittivity(&r->d[0], det);
-    case 45: return rm_constants_vacuum_permittivity_u(&r->d[0], &r->d[1], det);
-    case 46: return rm_constants_vacuum_permeability(&r->d[0], det);
-    case 47: return rm_constants_vacuum_permeability_u(&r->d[0], &r->d[1], det);
-    case 48: return rm_constants_stefan_boltzmann(&r->d[0], det);
-    case 49: return rm_constants_stefan_boltzmann_u(&r->d[0], &r->d[1], det);
-    case 50: return rm_constants_rydberg(&r->d[0], det);
-    case 51: return rm_constants_rydberg_u(&r->d[0], &r->d[1], det);
-    case 52: return rm_constants_bohr_radius(&r->d[0], det);
-    case 53: return rm_constants_bohr_radius_u(&r->d[0], &r->d[1], det);
-    case 54: return rm_constants_bohr_magneton(&r->d[0], det);
-    case 55: return rm_constants_bohr_magneton_u(&r->d[0], &r->d[1], det);
-    case 56: return rm_constants_faraday(&r->d[0], det);
-    case 57: return rm_constants_faraday_u(&r->d[0], &r->d[1], det);
+    case 18: return rm_constants_speed_of_light_f32(&r->f[0], det);
+    case 19: return rm_constants_planck_f32(&r->f[0], det);
+    case 20: return rm_constants_reduced_planck_f32(&r->f[0], det);
+    case 21: return rm_constants_elementary_charge_f32(&r->f[0], det);
+    case 22: return rm_constants_boltzmann_f32(&r->f[0], det);
+    case 23: return rm_constants_avogadro_f32(&r->f[0], det);
+    case 24: return rm_constants_gas_constant_f32(&r->f[0], det);
+    case 25: return rm_constants_gravitation_f32(&r->f[0], det);
+    case 26: return rm_constants_electron_mass_f32(&r->f[0], det);
+    case 27: return rm_constants_proton_mass_f32(&r->f[0], det);
+    case 28: return rm_constants_neutron_mass_f32(&r->f[0], det);
+    case 29: return rm_constants_atomic_mass_constant_f32(&r->f[0], det);
+    case 30: return rm_constants_fine_structure_f32(&r->f[0], det);
+    case 31: return rm_constants_vacuum_permittivity_f32(&r->f[0], det);
+    case 32: return rm_constants_vacuum_permeability_f32(&r->f[0], det);
+    case 33: return rm_constants_stefan_boltzmann_f32(&r->f[0], det);
+    case 34: return rm_constants_rydberg_f32(&r->f[0], det);
+    case 35: return rm_constants_bohr_radius_f32(&r->f[0], det);
+    case 36: return rm_constants_bohr_magneton_f32(&r->f[0], det);
+    case 37: return rm_constants_faraday_f32(&r->f[0], det);
+    case 38: return rm_constants_value_in_f32(a->c, a->y[0], &r->f[0], det);
+    case 39: return rm_constants_measured_in_f32(a->c, a->y[0], &r->f[0], &r->f[1], det);
+    case 40: return rm_constants_change_in_sigma_f32(a->c, a->y[0], a->y[1], &r->f[0], det);
+    case 41: return rm_constants_speed_of_light(&r->d[0], det);
+    case 42: return rm_constants_speed_of_light_u(&r->d[0], &r->d[1], det);
+    case 43: return rm_constants_planck(&r->d[0], det);
+    case 44: return rm_constants_planck_u(&r->d[0], &r->d[1], det);
+    case 45: return rm_constants_reduced_planck(&r->d[0], det);
+    case 46: return rm_constants_reduced_planck_u(&r->d[0], &r->d[1], det);
+    case 47: return rm_constants_elementary_charge(&r->d[0], det);
+    case 48: return rm_constants_elementary_charge_u(&r->d[0], &r->d[1], det);
+    case 49: return rm_constants_boltzmann(&r->d[0], det);
+    case 50: return rm_constants_boltzmann_u(&r->d[0], &r->d[1], det);
+    case 51: return rm_constants_avogadro(&r->d[0], det);
+    case 52: return rm_constants_avogadro_u(&r->d[0], &r->d[1], det);
+    case 53: return rm_constants_gas_constant(&r->d[0], det);
+    case 54: return rm_constants_gas_constant_u(&r->d[0], &r->d[1], det);
+    case 55: return rm_constants_gravitation(&r->d[0], det);
+    case 56: return rm_constants_gravitation_u(&r->d[0], &r->d[1], det);
+    case 57: return rm_constants_electron_mass(&r->d[0], det);
+    case 58: return rm_constants_electron_mass_u(&r->d[0], &r->d[1], det);
+    case 59: return rm_constants_proton_mass(&r->d[0], det);
+    case 60: return rm_constants_proton_mass_u(&r->d[0], &r->d[1], det);
+    case 61: return rm_constants_neutron_mass(&r->d[0], det);
+    case 62: return rm_constants_neutron_mass_u(&r->d[0], &r->d[1], det);
+    case 63: return rm_constants_atomic_mass_constant(&r->d[0], det);
+    case 64: return rm_constants_atomic_mass_constant_u(&r->d[0], &r->d[1], det);
+    case 65: return rm_constants_fine_structure(&r->d[0], det);
+    case 66: return rm_constants_fine_structure_u(&r->d[0], &r->d[1], det);
+    case 67: return rm_constants_vacuum_permittivity(&r->d[0], det);
+    case 68: return rm_constants_vacuum_permittivity_u(&r->d[0], &r->d[1], det);
+    case 69: return rm_constants_vacuum_permeability(&r->d[0], det);
+    case 70: return rm_constants_vacuum_permeability_u(&r->d[0], &r->d[1], det);
+    case 71: return rm_constants_stefan_boltzmann(&r->d[0], det);
+    case 72: return rm_constants_stefan_boltzmann_u(&r->d[0], &r->d[1], det);
+    case 73: return rm_constants_rydberg(&r->d[0], det);
+    case 74: return rm_constants_rydberg_u(&r->d[0], &r->d[1], det);
+    case 75: return rm_constants_bohr_radius(&r->d[0], det);
+    case 76: return rm_constants_bohr_radius_u(&r->d[0], &r->d[1], det);
+    case 77: return rm_constants_bohr_magneton(&r->d[0], det);
+    case 78: return rm_constants_bohr_magneton_u(&r->d[0], &r->d[1], det);
+    case 79: return rm_constants_faraday(&r->d[0], det);
+    case 80: return rm_constants_faraday_u(&r->d[0], &r->d[1], det);
     default: return RM_CONSTANTS_INTERNAL;
     }
 }
@@ -357,6 +404,7 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     rm_constants_detail det;
     mxArray *o0 = NULL, *o1 = NULL;
     double *p0 = NULL, *p1 = NULL;
+    float *f0 = NULL, *f1 = NULL;
 
     if (nrhs < 1) fail(RM_CONSTANTS_INVALID_INPUT, "function", "missing");
     fname = text_of("function", prhs[0], &flen);
@@ -395,6 +443,13 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else if (e->out == 'b') {
         o0 = ci ? mxCreateLogicalArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape))
                 : mxCreateLogicalScalar(0);
+    } else if (e->out == 'f' || e->out == 'q') {
+        o0 = ci ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxSINGLE_CLASS, mxREAL)
+                : mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+        if (e->out == 'q') {
+            o1 = ci ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxSINGLE_CLASS, mxREAL)
+                    : mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+        }
     } else {
         o0 = ci ? mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxDOUBLE_CLASS, mxREAL)
                 : mxCreateDoubleScalar(0.0);
@@ -405,6 +460,9 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (e->out == 'b') {
         /* logical data is mxLogical */
+    } else if (e->out == 'f' || e->out == 'q') {
+        f0 = (float *)mxGetData(o0);
+        if (o1 != NULL) f1 = (float *)mxGetData(o1);
     } else if (e->out != 's') {
         p0 = mxGetPr(o0);
         if (o1 != NULL) p1 = mxGetPr(o1);
@@ -418,6 +476,8 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         switch (e->out) {
         case 'd': p0[i] = r.d[0]; break;
         case 'p': p0[i] = r.d[0]; p1[i] = r.d[1]; break;
+        case 'f': f0[i] = r.f[0]; break;
+        case 'q': f0[i] = r.f[0]; f1[i] = r.f[1]; break;
         case 'b': mxGetLogicals(o0)[i] = r.b != 0; break;
         case 'u': p0[i] = (double)r.u; break;
         case 'w': p0[i] = (double)r.w; break;
@@ -431,7 +491,7 @@ static void mex_main(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     (void)as_cell;
     plhs[0] = o0;
-    if (e->out == 'p' && nlhs > 1) plhs[1] = o1;
+    if ((e->out == 'p' || e->out == 'q') && nlhs > 1) plhs[1] = o1;
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
