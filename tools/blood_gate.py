@@ -112,13 +112,15 @@ def restrictions(root: Path) -> list[str]:
     omitted = set(re.findall(r"^// Not ported: (\w+): .+", text, re.MULTILINE))
     require(named, len(exports) == len(set(exports)), "duplicate named export")
     require(named, set(exports).isdisjoint(omitted), "export is also marked not ported")
-    require(named, set(exports) | omitted == required, "named group differs from declarations 1–20")
+    require(named, set(exports) | omitted == required, "named group differs from declarations 1-20")
     replay = root / "blood/check/named.blood"
     text = code(replay.read_text(encoding="utf-8"))
     inventory = re.search(r"NAMED_FUNCTIONS: \[str; \d+\] = \[(.*?)\]", text, re.DOTALL)
     names = re.findall(r'"(\w+)"', inventory[1]) if inventory else []
     require(replay, len(names) == len(set(names)), "duplicate named replay export")
-    require(replay, set(names) == set(exports), "named export has no replay inventory or vice versa")
+    require(
+        replay, set(names) == set(exports), "named export has no replay inventory or vice versa"
+    )
     return errors
 
 
