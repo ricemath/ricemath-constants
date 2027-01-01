@@ -3,6 +3,7 @@
 import argparse
 import re
 import shutil
+import sys
 import tempfile
 import tomllib
 from pathlib import Path
@@ -36,7 +37,7 @@ MATH = [
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
 
 
-def code(text: str, strings: bool = False) -> str:
+def code(text: str, *, strings: bool = False) -> str:
     """Remove comments, and optionally strings, while retaining line boundaries."""
 
     def replace(match: re.Match[str]) -> str:
@@ -52,7 +53,7 @@ def restrictions(root: Path) -> list[str]:
     """Return file-specific failures for the pinned, dependency-free native package."""
     errors = []
 
-    def require(path: Path, valid: bool, reason: str) -> None:
+    def require(path: Path, valid: object, reason: str) -> None:
         if not valid:
             errors.append(f"{path.relative_to(root)}: {reason}")
 
@@ -154,7 +155,8 @@ def self_test() -> None:
                 original.replace(old, new, 1) if old else original + new, encoding="utf-8"
             )
             errors = restrictions(root)
-            assert errors and any(str(path.relative_to(root)) in e for e in errors), (name, new)
+            assert errors
+            assert any(str(path.relative_to(root)) in e for e in errors), (name, new)
             path.write_text(original, encoding="utf-8")
         path = root / "blood/constants/lib.blood"
         with path.open("a", encoding="utf-8") as stream:
@@ -184,8 +186,6 @@ def self_test() -> None:
 
 def main() -> None:
     """Read sources or a live compiler stream; never read stored execution output."""
-    import sys
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--counts", action="store_true")
@@ -194,9 +194,8 @@ def main() -> None:
         self_test()
     elif args.counts:
         if not counts(sys.stdin.read(), test_count(ROOT)):
-            raise SystemExit(
-                "ERROR: Blood test counts missing, cached or inconsistent with sources"
-            )
+            message = "ERROR: Blood test counts missing, cached or inconsistent with sources"
+            raise SystemExit(message)
         print(f"Blood live tests: {test_count(ROOT)} picked, executed and passed")
     else:
         errors = restrictions(ROOT)

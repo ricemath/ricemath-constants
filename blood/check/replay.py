@@ -1,4 +1,4 @@
-"""Read the freshly generated Rust reference bits and exercise the already compiled Blood gate program.
+"""Replay fresh Rust reference bits through the compiled Blood gate program.
 
 Run from the repository root after the fresh Blood check/test/lint/build steps:
 python3 -I blood/check/replay.py target/blood/check-main
