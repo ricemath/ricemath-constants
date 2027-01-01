@@ -3,6 +3,7 @@
 import argparse
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -83,6 +84,24 @@ def restrictions(root: Path) -> list[str]:
         not re.search(r"\b(?:deps|test_deps)\b", code(text, strings=True)),
         "library must have no deps or test_deps",
     )
+    checker = root / "blood/check/package.blood"
+    text = code(checker.read_text(encoding="utf-8"))
+    require(
+        checker,
+        re.sub(r"\s+", "", text)
+        == 'Package{name:"check"version:"' + version
+        + '"entry:"check.main"deps:[Dep{name:"ricemath_constants"}]caps:[.Env,.Fs,.Stdio]}',
+        "checker must depend only on the native Blood constants package",
+    )
+    gate = root / "tools/gate.d/75-blood.sh"
+    text = "\n".join(line for line in gate.read_text(encoding="utf-8").splitlines()
+                     if not line.lstrip().startswith("#"))
+    require(
+        gate,
+        not re.search(r"\b(?:cc|gcc|clang|rustc|cargo\s+(?:build|rustc))\b", text)
+        and not re.search(r"\b(?:LD_LIBRARY_PATH|DYLD_LIBRARY_PATH|LIBRARY_PATH)\s*=", text),
+        "Blood step must build no native library and set no library path",
+    )
     for path in sorted((root / "blood").rglob("*.blood")):
         if ".blood" in path.relative_to(root / "blood").parts:
             continue
@@ -162,6 +181,9 @@ def self_test() -> None:
         (root / "src/generated").mkdir(parents=True)
         for source in ("named.rs", "generated/named.rs"):
             shutil.copyfile(ROOT / "src" / source, root / "src" / source)
+        (root / "tools/gate.d").mkdir(parents=True)
+        gate = Path("tools/gate.d/75-blood.sh")
+        shutil.copyfile(ROOT / gate, root / gate)
         assert not restrictions(root), restrictions(root)
         cases = [
             ("workspace.blood", 'toolchain: "0.0.25"', ""),
@@ -171,6 +193,7 @@ def self_test() -> None:
             ("constants/package.blood", "caps: []", "caps: [], deps: []"),
             ("constants/package.blood", "caps: []", "caps: [], test_deps: []"),
             ("check/package.blood", "Package {", "Package { ffi: []"),
+            ("check/package.blood", 'name: "ricemath_constants"', 'name: "native_library"'),
             ("constants/lib.blood", "", "\nextern fn bad()\n"),
             ("constants/lib.blood", "", "\nstd.sys.Fs.read()\n"),
         ]
@@ -190,6 +213,14 @@ def self_test() -> None:
             assert errors
             assert any(str(path.relative_to(root)) in e for e in errors), (name, new)
             path.write_text(original, encoding="utf-8")
+        path = root / gate
+        original = path.read_text(encoding="utf-8")
+        for added in ("cargo build -p ricemath-constants-capi", "cc bridge.c -lconstants",
+                      "LD_LIBRARY_PATH=target/debug blood test",
+                      "DYLD_LIBRARY_PATH=target/debug blood test"):
+            path.write_text(original + "\n" + added + "\n", encoding="utf-8")
+            assert any(str(gate) in error for error in restrictions(root)), added
+        path.write_text(original, encoding="utf-8")
         path = root / "blood/constants/lib.blood"
         with path.open("a", encoding="utf-8") as stream:
             stream.write(
@@ -197,6 +228,15 @@ def self_test() -> None:
                 "/* extern fn bad; std.sys.Fs; std.f64.exp(1) */\n"
             )
         assert not restrictions(root), restrictions(root)
+    # Exercise the actual gate preflight with a PATH that cannot contain Blood.
+    gate = (ROOT / "tools/gate.d/75-blood.sh").read_text(encoding="utf-8")
+    preflight = gate.split("python3 -I tools/blood_gate.py", 1)[0]
+    missing = subprocess.run(  # noqa: S603 - fixed local gate preflight, no compiler execution.
+        ["/bin/sh", "-c", "step() { :; }; " + preflight],
+        env={"PATH": "/nonexistent"}, capture_output=True, text=True, check=False, timeout=5,
+    )
+    assert missing.returncode != 0 and "blood" in missing.stdout
+    assert not re.search(r"\b(?:skip|pass)\b", missing.stdout, re.IGNORECASE)
     n = test_count(ROOT)
     summary = f"picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0"
     assert counts(summary, n)
