@@ -7,6 +7,7 @@ import ast
 import contextlib
 import csv
 import ctypes
+import importlib.util
 import io
 import math
 import os
@@ -16,6 +17,7 @@ import secrets
 import struct
 import sys
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -362,7 +364,8 @@ def run(library: Library | StandIn, functions: list[Function], options: RunOptio
     print(f"random check: seed {seed}")
     rng = random.Random(seed)
     metadata = examples(root)
-    ranges = rows(root / "tools/random_inputs.d/ranges.tsv")
+    ranges = [r for path in sorted((root / "tools/random_inputs.d").glob("ranges*.tsv"))
+              for r in rows(path)]
     findings = {r["function"] for r in rows(root / "tools/random_inputs.d/findings.tsv")}
     print(f"open findings: {len(findings)}")
     context = CheckContext(seed, {f.name: f for f in functions}, metadata)
@@ -403,6 +406,173 @@ def run(library: Library | StandIn, functions: list[Function], options: RunOptio
         return 1
     print(f"random check: {cases} cases, {drawn} functions, 0 failures")
     return 0
+
+
+@dataclass
+class RefLine:
+    """One reference line: a callable of a program and the limit of its stored-table test."""
+
+    function: str
+    args: list[str]
+    call: Callable[..., object]
+    rel: float
+    absolute: float | Callable[..., object]
+    source: str
+
+
+def load_references(root: Path) -> tuple[dict[str, list[RefLine]], dict[str, str]]:
+    """Read tools/random_reference.d/*.tsv; programs are imported as modules, never run."""
+    lines: dict[str, list[RefLine]] = {}
+    none: dict[str, str] = {}
+    modules: dict[str, object] = {}
+    for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
+        for row in rows(path):
+            name = row["function"]
+            if row["program"] == "none":
+                none[name] = row["source"]
+                continue
+            if row["program"] not in modules:
+                spec = importlib.util.spec_from_file_location(
+                    Path(row["program"]).stem, root / row["program"])
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                modules[row["program"]] = module
+            module = modules[row["program"]]
+            absolute = row["abs"]
+            limit: float | Callable[..., object] = (
+                float(absolute) if absolute[:1].isdigit() else getattr(module, absolute))
+            lines.setdefault(name, []).append(RefLine(
+                name, row["args"].split(","), getattr(module, row["callable"]),
+                float(row["rel"]), limit, row["source"]))
+    return lines, none
+
+
+def reference_args(line: RefLine, function: Function, inputs: list[Value],
+                   keys: list[str]) -> list[object]:
+    """Build the arguments: an input name, `key:NAME` (row key of a constant index), `@function`."""
+    named = {p.name: nominal(v) for p, v in zip(function.inputs, inputs, strict=True)}
+    out: list[object] = []
+    for item in line.args:
+        if item == "@function":
+            out.append(function.name)
+        elif item.startswith("key:"):
+            out.append(keys[int(named[item[4:]])])
+        elif item:
+            out.append(named[item])
+    return out
+
+
+def reference_result(lines: list[RefLine], function: Function, inputs: list[Value],
+                     keys: list[str]) -> tuple[object, float, float] | None:
+    """Return the first reference that has a result: (result, relative limit, absolute limit)."""
+    for line in lines:
+        args = reference_args(line, function, inputs, keys)
+        result = line.call(*args)
+        if result is not None:
+            absolute = line.absolute(*args) if callable(line.absolute) else line.absolute
+            return result, line.rel, absolute
+    return None
+
+
+def reference_failure(seed: int, function: Function, inputs: list[Value], actual: Value,
+                      result: tuple[object, float, float], delta: object) -> None:
+    """Print the seed, the function, the inputs, both results, the difference and the limit."""
+    presented = ", ".join(diagnostic(v) for v in inputs)
+    expected, rel, absolute = result
+    print(f"failure: seed {seed}; function {function.name}; inputs {presented}; "
+          f"rust {diagnostic(actual)}; reference {expected}; "
+          f"difference {delta}; limit relative {rel} absolute {absolute}")
+
+
+def reference_within(actual: Value, result: tuple[object, float, float]) -> tuple[bool, object]:
+    """Compare a value, or a value and its uncertainty, with the reference and its limit."""
+    expected, rel, absolute = result
+    got = [actual.value, actual.std_dev] if isinstance(actual, Measured) else [actual]
+    want = list(expected) if isinstance(expected, tuple) else [expected]
+    worst: object = 0
+    good = len(got) == len(want)
+    for a, b in zip(got, want, strict=False):
+        delta = abs(b - a)
+        limit = max(rel * abs(b), absolute)
+        good = good and math.isfinite(a) and delta <= limit
+        worst = max(worst, delta)
+    return good, worst
+
+
+def run_reference(library: Library | StandIn, functions: list[Function], options: RunOptions,
+                  references: tuple[dict[str, list[RefLine]], dict[str, str]],
+                  *, complete: bool = False) -> int:
+    """Draw new inputs for each function with a reference line and compare; return a status."""
+    seed, count, root = options.seed, options.count, options.root
+    print(f"random check: seed {seed}")
+    rng = random.Random(seed)
+    metadata = examples(root)
+    ranges = [r for path in sorted((root / "tools/random_inputs.d").glob("ranges*.tsv"))
+              for r in rows(path)]
+    findings = {r["function"] for r in rows(root / "tools/random_inputs.d/findings.tsv")}
+    lines, none = references
+    constants = root / "spec/constants.tsv"
+    keys = [r["key"] for r in rows(constants)] if constants.exists() else []
+    failures = cases = drawn = skipped = 0
+    no_line, with_reference, with_none = [], set(), set()
+    for function in functions:
+        if function.reason or function.name in findings or function.base in findings:
+            continue
+        example = example_values(function, metadata.get(function.base, {}), root)
+        if draw(function, rng, ranges, example) is None:
+            continue
+        if function.name != function.base:
+            continue
+        if function.name in lines:
+            with_reference.add(function.name)
+        elif function.name in none:
+            with_none.add(function.name)
+            continue
+        else:
+            no_line.append(function.name)
+            continue
+        drawn += 1
+        for _case in range(count):
+            status, inputs, actual = sample(library, function, rng, ranges, example)
+            if status:
+                failures += 1
+                failure(seed, function, inputs, (float(status), 0, float(status), 0))
+                continue
+            result = reference_result(lines[function.name], function, inputs, keys)
+            if result is None:
+                skipped += 1
+                continue
+            cases += 1
+            good, delta = reference_within(actual, result)
+            if not good:
+                failures += 1
+                reference_failure(seed, function, inputs, actual, result, delta)
+    print(f"reference: {len(with_reference)} functions, none: {len(with_none)}, "
+          f"no line: {len(no_line)}, open findings: {len(findings)}")
+    if no_line:
+        print("no line: " + ", ".join(no_line))
+        failures += complete
+    print(f"cases with no reference value: {skipped}")
+    if cases == 0:
+        failures += 1
+        print("failure: no case was compared")
+    if failures:
+        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={seed}")
+        return 1
+    print(f"random check: {cases} cases, {drawn} functions, 0 failures")
+    return 0
+
+
+def check_mpmath() -> bool:
+    """The reference mode needs mpmath 1.3.0; a missing tool is a failure, never a skip."""
+    try:
+        import mpmath  # noqa: PLC0415
+    except ImportError:
+        mpmath = None
+    if mpmath is None or mpmath.__version__ != "1.3.0":
+        print("MISSING TOOL: mpmath (version 1.3.0)")
+        return False
+    return True
 
 
 class StandIn:
@@ -467,6 +637,37 @@ def self_test_layouts(root: Path, functions: list[Function]) -> None:
     assert not difference(-0.0, 0.0, "u", "rounded")[0]
 
 
+def self_test_reference(root: Path, functions: list[Function]) -> None:
+    """A right reference passes; a wrong one exits 1 with all the facts and the repeat line."""
+    seed = secrets.randbits(63)
+
+    def right(x: float) -> float:
+        return x
+
+    def wrong(x: float) -> float:
+        return x + 1.0
+
+    def status(call: Callable[..., object]) -> tuple[int, str]:
+        line = RefLine("probe", ["x"], call, 1e-12, 0.0, "self-test")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = run_reference(StandIn(), functions, RunOptions(seed, 2, root),
+                                 ({"probe": [line]}, {}))
+        return code, output.getvalue()
+
+    assert status(right)[0] == 0
+    code, text = status(wrong)
+    assert code == 1
+    for word in (f"seed {seed}", "function probe", "inputs", "rust", "reference", "difference",
+                 "limit", f"repeat with RICEMATH_RANDOM_SEED={seed}"):
+        assert word in text
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        assert run_reference(StandIn(), functions, RunOptions(seed, 2, root), ({}, {}),
+                             complete=True) == 1
+    assert "no line: 1" in output.getvalue()
+
+
 def self_test(*, fault: bool = False) -> int:
     """Prove seed, retry, failure, coverage, and bit-table contracts using a stand-in."""
     functions = prototypes("int32_t rm_constants_probe(double x, double *out, "
@@ -508,8 +709,9 @@ def self_test(*, fault: bool = False) -> int:
             assert rejected.calls == MAX_REDRAWS + 1
             assert run(StandIn(), [], RunOptions(seeds[0], 1, root)) == 1
         self_test_layouts(root, functions)
+        self_test_reference(root, functions[:1])
     print("random check self-test: fresh seeds, repeatable, wrong result, retries, "
-          "missing dependencies, header coverage, table cells: ok")
+          "missing dependencies, header coverage, table cells, wrong reference: ok")
     return 0
 
 
@@ -520,6 +722,10 @@ def main() -> int:
     parser.add_argument("--table", type=Path)
     parser.add_argument("--library", type=Path,
                         default=ROOT / "target/debug/libricemath_constants_capi.so")
+    parser.add_argument("--reference", action="store_true",
+                        help="compare with the independent mpmath references")
+    parser.add_argument("--complete", action="store_true",
+                        help="with --reference: a drawn function with no line fails")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--self-test-fault", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -527,10 +733,16 @@ def main() -> int:
         return self_test(fault=args.self_test_fault)
     if args.count < 1:
         parser.error("--count must be positive")
+    if args.reference and not check_mpmath():
+        return 1
     seed = choose_seed()
     try:
         functions = prototypes((ROOT / "capi/include/ricemath_constants.h").read_text())
         coverage(functions, rows(ROOT / "tools/random_inputs.d/not-drawn.tsv"))
+        if args.reference:
+            return run_reference(Library(args.library), functions,
+                                 RunOptions(seed, args.count, ROOT),
+                                 load_references(ROOT), complete=args.complete)
         return run(Library(args.library), functions, RunOptions(seed, args.count, ROOT, args.table))
     except (OSError, ValueError, AttributeError, OverflowError) as error:
         print(f"random check: seed {seed}")

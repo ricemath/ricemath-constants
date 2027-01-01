@@ -64,6 +64,21 @@ def current_uncertainty(key):
     return row[1] if row else None
 
 
+def current_exact(key):
+    """1 when the constant is exact in the newest adjustment, else 0; None with no row."""
+    return exact_of(key, 2022)
+
+
+def current_measured(key):
+    """(value, uncertainty) in the newest adjustment, or None."""
+    return value_in(key, 2022)
+
+
+def measured_of(key, year):
+    """(value, uncertainty) in an adjustment, or None."""
+    return value_in(key, year)
+
+
 def value_of(key, year):
     """Value in an adjustment, or None."""
     row = value_in(key, year)
