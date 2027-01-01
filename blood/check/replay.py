@@ -1,4 +1,4 @@
-"""Generate Rust reference bits and exercise the already compiled Blood gate program.
+"""Read the freshly generated Rust reference bits and exercise the already compiled Blood gate program.
 
 Run from the repository root after the fresh Blood check/test/lint/build steps:
 python3 -I blood/check/replay.py target/blood/check-main
@@ -16,15 +16,10 @@ def main() -> None:
     executable = Path(sys.argv[1]).resolve()
     directory = Path("target/blood")
     directory.mkdir(parents=True, exist_ok=True)
-    table = subprocess.run(
-        ["nice", "-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2",
-         "--quiet", "--example", "blood_table"],
-        check=True, capture_output=True, text=True, timeout=60,
-    ).stdout
+    table = (directory / "table.tsv").read_text(encoding="utf-8")
     rows = table.splitlines()
     if not rows:
         raise RuntimeError("Rust emitted no cases")
-    (directory / "table.tsv").write_text(table, encoding="utf-8")
 
     def run(label: str, text: str, valid: bool = False) -> None:
         path = directory / f"{label}.tsv"
@@ -42,6 +37,8 @@ def main() -> None:
                       and output[-1].startswith("ERROR: the Blood functions and the table"))
         if not passed:
             raise RuntimeError(f"{label}: exit {result.returncode}: {output}")
+        if valid:
+            print(result.stdout.strip())
         print(f"{label}: ok ({elapsed:.3f}s)")
 
     run("intact", table, valid=True)

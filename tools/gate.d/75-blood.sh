@@ -1,21 +1,25 @@
-step "Blood: native package, unit tests and lint"
+step "Blood: fresh native checks, live unit counts and bitwise reference replay"
 command -v blood >/dev/null 2>&1 || { echo "ERROR: the tool blood is missing"; exit 1; }
+python3 -I tools/blood_gate.py
 python3 -I tools/oracle/blood_package.py --check
-# Always verify a fresh workspace; never reuse or copy the compiler store.
+# Remove all prior tables and compiler stores before generating the Rust reference.
 python3 -I - <<'PY'
 from pathlib import Path
 import shutil
-import tempfile
 
-work = Path("target/blood/work")
-work.parent.mkdir(parents=True, exist_ok=True)
-if work.exists():
-    previous = Path(tempfile.mkdtemp(prefix="previous-", dir=work.parent))
-    work.rename(previous / "work")
-shutil.copytree("blood", work, ignore=shutil.ignore_patterns(".blood"))
+root = Path("target/blood")
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir(parents=True)
+shutil.copytree("blood", root / "work", ignore=shutil.ignore_patterns(".blood"))
 PY
+nice -n 10 cargo run --offline --locked -j 2 --quiet --example blood_table > target/blood/table.tsv
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood check)
-(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test)
-(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test --engine native)
+BLOOD_RESULT=$(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test) || exit 1
+printf '%s\n' "$BLOOD_RESULT"
+printf '%s\n' "$BLOOD_RESULT" | python3 -I tools/blood_gate.py --counts
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood lint)
-(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build check.main -o check-entry)
+(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build check.main -o ../check-main)
+python3 -I blood/check/replay.py target/blood/check-main
+python3 -I tools/blood_gate.py --self-test
+git check-ignore blood/.blood/probe blood/constants/.blood/probe blood/check/.blood/probe

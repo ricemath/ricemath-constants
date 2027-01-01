@@ -1,0 +1,1 @@
+- Blood: verify a fresh offline native workspace, live test counts and bitwise Rust reference replay, including damaged-table rejection and native source restrictions.
