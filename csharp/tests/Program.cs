@@ -39,9 +39,14 @@ internal static class Program
     private static string Pascal(string snake) =>
         string.Concat(snake.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
-    // C number forms are covered by their own language task; the page lists each name.
+    // Each omitted C call has an explicit reason on the user page.
     private static readonly Dictionary<string, string> NotBound = new()
     {
+        ["change_in_sigma_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.ChangeInSigma`.",
+        ["value_in_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.ValueIn`.",
+        ["relative_uncertainty_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.RelativeUncertainty`.",
+        ["uncertainty_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.Uncertainty`.",
+        ["value_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.Value`.",
         ["speed_of_light_f32"] = "The forms of this language come with its own task.",
         ["planck_f32"] = "The forms of this language come with its own task.",
         ["reduced_planck_f32"] = "The forms of this language come with its own task.",
@@ -79,9 +84,11 @@ internal static class Program
             Check(methods.Contains(Pascal(n)) || NotBound.ContainsKey(n), "no C# method for rm_constants_" + n);
             Check(readme.Contains("`" + Pascal(n) + "(", StringComparison.Ordinal) || NotBound.ContainsKey(n), "README lacks " + Pascal(n));
         }
-        foreach (var n in NotBound.Keys)
+        foreach (var (n, reason) in NotBound)
         {
+            Check(names.Contains(n), "omitted function is absent from the C header: " + n);
             Check(readme.Contains(n, StringComparison.Ordinal), "README lacks the reason for " + n);
+            Check(readme.Contains(reason, StringComparison.Ordinal), "README lacks the stated reason for " + n);
         }
     }
 
