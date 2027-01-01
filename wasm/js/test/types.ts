@@ -77,3 +77,10 @@ const bohrMagnetonMeasured: c.Measured = c.bohrMagnetonU();
 const faradayValue: number = c.faraday();
 const faradayMeasured: c.Measured = c.faradayU();
 void [v, u, r, e, m, s, i, l, vi, mi, ei, sg];
+
+const loaded: Promise<void> = c.load();
+const loadedBytes: Promise<void> = c.load(new Uint8Array());
+const loadedBuffer: Promise<void> = c.load(new ArrayBuffer(0));
+// @ts-expect-error load takes Wasm bytes, not a path
+c.load('constants.wasm');
+void [loaded, loadedBytes, loadedBuffer];

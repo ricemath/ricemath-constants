@@ -14,8 +14,10 @@ NAMESPACE = "RICEMATH.CONSTANTS"
 VERSION = "0.1.0"
 BASE_URL = "https://localhost:3000"
 
-# Public functions that Excel cannot call, with the reason that the page prints. (none today)
-NOT_CALLABLE: dict[str, str] = {}
+# Public functions that Excel cannot call, with the reason that the page prints.
+NOT_CALLABLE: dict[str, str] = {
+    "load": "Initializes the WebAssembly module; it has no worksheet result.",
+}
 
 def snake(camel: str) -> str:
     return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), camel)

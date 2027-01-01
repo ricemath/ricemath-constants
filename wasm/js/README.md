@@ -11,16 +11,16 @@ The recommended values of the fundamental physical constants (CODATA), each with
 
 ## Install
 
-```sh
-npm install ./path/to/ricemath-constants/wasm/js
-```
+When the package is published, install it with `npm install @ricemath/constants`.
 
-The package is an ES module (Node 18 or later, or a browser that supports top-level `await`). It loads `constants.wasm` from its own folder when you import it.
+The package is an ES module (Node 22 or later, or a browser that supports top-level `await`). It loads `constants.wasm` from its own folder when you import it.
 
 ## Example
 
 ```js
 import * as c from '@ricemath/constants';
+
+await c.load();
 
 console.log(c.value('speed_of_light'));
 console.log(c.measured('fine_structure_constant'));
@@ -95,6 +95,10 @@ Every error is a `ConstantsError` (it extends `Error`) with three fields:
 - `changeInSigma(c, fromYear, toYear)`: the change of a constant between two adjustments, in units of the earlier standard uncertainty.
 - Named constants (value only): `speedOfLight()`, `planck()`, `reducedPlanck()`, `elementaryCharge()`, `boltzmann()`, `avogadro()`, `gasConstant()`, `gravitation()`, `electronMass()`, `protonMass()`, `neutronMass()`, `atomicMassConstant()`, `fineStructure()`, `vacuumPermittivity()`, `vacuumPermeability()`, `stefanBoltzmann()`, `rydberg()`, `bohrRadius()`, `bohrMagneton()`, `faraday()`.
 - The same with their uncertainty, as `{ value, uncertainty }`: `speedOfLightU()`, `planckU()`, `reducedPlanckU()`, `elementaryChargeU()`, `boltzmannU()`, `avogadroU()`, `gasConstantU()`, `gravitationU()`, `electronMassU()`, `protonMassU()`, `neutronMassU()`, `atomicMassConstantU()`, `fineStructureU()`, `vacuumPermittivityU()`, `vacuumPermeabilityU()`, `stefanBoltzmannU()`, `rydbergU()`, `bohrRadiusU()`, `bohrMagnetonU()`, `faradayU()`.
+
+`await load()` loads `constants.wasm` next to the wrapper in Node or a browser.
+`await load(bytes)` accepts an `ArrayBuffer` or a typed array instead. Existing calls
+without `load()` also work: the module initializes when imported.
 
 TypeScript types are in `index.d.ts`.
 
