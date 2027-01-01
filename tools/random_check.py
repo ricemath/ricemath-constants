@@ -16,7 +16,6 @@ import secrets
 import struct
 import sys
 import tempfile
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -106,7 +105,7 @@ def rows(path: Path) -> list[dict[str, str]]:
 
 def number_structures(text: str) -> None:
     """Recognize ratio and measured layouts by their fields, never by a guessed ABI name."""
-    layouts: dict[tuple[tuple[str, ...], ...], type[Ratio] | type[Measured]] = {
+    layouts: dict[tuple[tuple[str, ...], ...], type[Ratio | Measured]] = {
         (("int64_t", "numerator"), ("int64_t", "denominator")): Ratio,
         (("int64_t", "num"), ("int64_t", "den")): Ratio,
         (("double", "value"), ("double", "std_dev")): Measured,
@@ -271,7 +270,7 @@ class Library:
         """Load the selected shared library; missing files are fatal."""
         self.dll = ctypes.CDLL(str(path.resolve()))
 
-    def call(self, function: Function, inputs: Sequence[Value]) -> tuple[int, Value]:
+    def call(self, function: Function, inputs: list[Value]) -> tuple[int, Value]:
         """Return the status and a numeric result, pairing uncertainty outputs."""
         export = getattr(self.dll, PREFIX + function.name)
         export.argtypes = [TYPES[p.type] for p in function.inputs] + [
@@ -345,7 +344,7 @@ def compare_form(library: Library | StandIn, function: Function, inputs: list[Va
     if plain is None or plain.reason:
         message = f"missing plain signature for {function.name}"
         raise ValueError(message)
-    plain_inputs = [nominal(value) for value in inputs]
+    plain_inputs: list[Value] = [nominal(value) for value in inputs]
     status, expected = library.call(plain, plain_inputs)
     form = function.name.rsplit("_", 1)[1]
     column = {"i64": "integer", "u": "uncertain"}.get(form, form)
@@ -415,7 +414,7 @@ class StandIn:
         self.rejects = rejects
         self.calls = 0
 
-    def call(self, function: Function, inputs: Sequence[Value]) -> tuple[int, Value]:
+    def call(self, function: Function, inputs: list[Value]) -> tuple[int, Value]:
         """Return a rounded identity, optionally corrupted or rejected."""
         self.calls += 1
         if self.calls <= self.rejects:
