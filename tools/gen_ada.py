@@ -243,7 +243,7 @@ def names_spec(ids):
             "   type Single_Function is access function return Real_32;", "",
             "   Plain : constant array (1 .. Count) of Plain_Function :="]
     ada = ["_".join(p[:1].upper() + p[1:] for p in fn.split("_")) for fn in fns]
-    for label, typ, suffix in (("Plain", None, ""), ("Uncertain", None, "_U"), ("Single", None, "_F32")):
+    for label, suffix in (("Plain", ""), ("Uncertain", "_U"), ("Single", "_F32")):
         if label != "Plain":
             out += ["", f"   {label} : constant array (1 .. Count) of {label}_Function :="]
         b = wrap([f"Named.{a}{suffix}'Access" for a in ada], "     [", width=170)

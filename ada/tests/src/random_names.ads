@@ -18,6 +18,7 @@ package Random_Names is
      [1, 15, 21, 35, 52, 61, 69, 81, 92, 105, 116, 128, 148, 162, 181, 200, 216, 223, 234, 247];
 
    Name_Last : constant Position_Array :=
+     [14, 20, 34, 51, 60, 68, 80, 91, 104, 115, 127, 147, 161, 180, 199, 215, 222, 233, 246, 253];
 
    type Plain_Function is access function return Real;
    type Uncertain_Function is access function return Measured_Number;
