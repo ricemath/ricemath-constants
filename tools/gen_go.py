@@ -112,7 +112,7 @@ def named_functions():
 
 
 def forms_file(names):
-    """The f32 forms: the plain function calculates in double precision, the result is rounded one time."""
+    """Build the f32 forms file: the plain function calculates in double precision, then one rounding."""
     out = [HEADER.format("src/named.rs and docs/number-forms/*.tsv"), "", "package constants", "",
            "import \"math\"", "",
            "// single rounds a double result one time to single precision.",
