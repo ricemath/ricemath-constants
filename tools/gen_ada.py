@@ -219,7 +219,7 @@ def named_spec(ids):
     return "\n".join(out)
 
 
-def names_spec(ids):
+def names_spec():
     """A test-only table that maps the lower-case name of each named getter to its three forms."""
     src = (ROOT / "src" / "named.rs").read_text()
     pairs = re.findall(r"pub const fn (\w+)\(\) -> f64 \{\s*TABLE\[Constant::(\w+) as usize\]", src)
@@ -261,7 +261,7 @@ def build():
         "ricemath_constants_old.ads": old_spec(ids),
         "ricemath_constants_aliases.ads": alias_spec(ids),
         "ricemath_constants-named.ads": named_spec(ids),
-        "random_names.ads": names_spec(ids),
+        "random_names.ads": names_spec(),
     }
 
 
