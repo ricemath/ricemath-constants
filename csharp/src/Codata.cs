@@ -8,7 +8,7 @@ public readonly record struct Measurement(double Value, double StdDev);
 /// <summary>The recommended values of the fundamental physical constants (CODATA).
 /// A constant is a <see cref="uint"/> index in the order of the table; <see cref="List"/> gives the indexes.
 /// All methods are thread safe and throw <see cref="ConstantsException"/> when the library rejects an input.</summary>
-public static class Codata
+public static partial class Codata
 {
     static Codata() => Loader.Init();
 
