@@ -5,3 +5,4 @@ Inspected Rust lookup and native replay: implement bytewise ASCII matching and a
 Added failing Rust replay coverage assertion and initial native implementation; mw-test is incompatible with this Rust checkout (--collect-only), so use direct bounded cargo commands.
 Implemented five lookup exports, generated alias data/native tests, replay cases and coverage rejection checks; compiling the fresh Blood workspace next.
 Fresh Blood check passes and both Rust example tests pass; native execution and full workspace tests are running.
+All 22 Blood tests passed live; changed list to a native std.Iter implementation to preserve iterator semantics, now validating it.

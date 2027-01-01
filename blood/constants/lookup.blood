@@ -91,5 +91,14 @@ pub fn search(text: str, mut out: [Constant]) -> u64 {
     }
     n
 }
-pub fn list() -> [Constant; 226] { ALL }
+pub struct ConstantIter { priv next_index: u64 = 0 }
+impl std.Iter<Constant> for ConstantIter {
+    fn next(mut iter: ConstantIter) -> Option<Constant> {
+        if iter.next_index == ALL.len() { return .None }
+        let c = ALL[iter.next_index]
+        iter.next_index += 1
+        .Some(c)
+    }
+}
+pub fn list() -> ConstantIter { ConstantIter {} }
 pub fn codata_year() -> u16 { 2022 }

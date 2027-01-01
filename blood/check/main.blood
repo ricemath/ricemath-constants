@@ -351,7 +351,11 @@ priv fn evaluate_lookup(fields: Vec<str>) -> str fails { Invalid } {
     match f {
         "find" | "find.key" | "find.name" => lookup_result(fields[1], false),
         "from_key" => lookup_result(fields[1], true),
-        "list" => lookup_keys(ricemath_constants.list()),
+        "list" => {
+            let keys = Vec.new<str>()
+            for c in ricemath_constants.list() { keys.push(ricemath_constants.key(c)) }
+            std.text.join(keys, ",")
+        },
         "codata_year" => { let y = ricemath_constants.codata_year()
             "$y" },
         _ => { fail .Table },
