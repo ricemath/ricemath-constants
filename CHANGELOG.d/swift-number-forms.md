@@ -1,0 +1,1 @@
+- Swift: the `F32` forms of the C library (`planckF32()`, `valueInF32(c, year)` and the others), written by tools/gen_swift.py, and a random-input test (`RandomInputTests`) with the gate part 45-random-swift.sh.

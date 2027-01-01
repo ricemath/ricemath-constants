@@ -56,7 +56,7 @@ def forms_file():
     for name, params in header_f32():
         swift = camel(name)
         swift = swift[: -len("F32")] + "F32"
-        args, pre, call, outs = [], [], [], []
+        args, call, outs = [], [], []
         for ctype, pname in params:
             if pname == "detail":
                 call.append("&detail")
