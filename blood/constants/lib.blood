@@ -1,0 +1,62 @@
+namespace ricemath_constants
+
+// Concrete f64 storage required by measured; other number forms belong to later modules.
+@derive(Copy, Eq)
+pub struct Measured { priv value: f64, priv std_dev: f64 }
+
+@derive(Eq)
+pub enum UncertainError { BadStdDev { input: str } }
+
+impl std.Show for UncertainError {
+    fn show(error: UncertainError, mut s: str) {
+        match error {
+            .BadStdDev(input) => {
+                if input == "" { s.push("std_dev is negative, infinite or NaN") }
+                else { s.push("std_dev of input `")
+                    s.push(input)
+                    s.push("` is negative, infinite or NaN") }
+            },
+        }
+    }
+}
+
+pub fn Measured.new(value: f64, std_dev: f64) -> Measured fails { UncertainError } {
+    if std.f64.is_finite(std_dev) && std_dev >= 0.0 {
+        Measured { value: value, std_dev: std_dev }
+    } else {
+        fail .BadStdDev { input: "" }
+    }
+}
+
+pub fn Measured.exact(value: f64) -> Measured {
+    Measured { value: value, std_dev: 0.0 }
+}
+pub fn Measured.value(m: Measured) -> f64 { m.value }
+pub fn Measured.std_dev(m: Measured) -> f64 { m.std_dev }
+
+pub fn value(c: Constant) -> f64 { entry(c).value }
+pub fn uncertainty(c: Constant) -> f64 { entry(c).uncertainty }
+
+pub fn relative_uncertainty(c: Constant) -> f64 {
+    let e = entry(c)
+    if std.f64.abs(e.value) > 0.0 {
+        e.uncertainty / std.f64.abs(e.value)
+    } else { 0.0 }
+}
+
+pub fn unit(c: Constant) -> str { entry(c).unit }
+pub fn is_exact(c: Constant) -> bool { entry(c).exact }
+
+pub fn measured(c: Constant) -> Measured {
+    let e = entry(c)
+    if e.exact {
+        Measured.exact(e.value)
+    } else {
+        Measured.new(e.value, e.uncertainty) catch {
+            UncertainError.BadStdDev { .. } => Measured.exact(e.value)
+        }
+    }
+}
+
+pub fn name(c: Constant) -> str { entry(c).name }
+pub fn key(c: Constant) -> str { entry(c).key }
