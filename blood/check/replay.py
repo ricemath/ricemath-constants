@@ -26,7 +26,7 @@ def main() -> None:
         path = directory / f"{label}.tsv"
         path.write_text(text, encoding="utf-8")
         started = time.monotonic()
-        result = subprocess.run(  # noqa: S603 - executable is the local Blood gate build.
+        result = subprocess.run(
             [str(executable), str(path)], check=False, capture_output=True, text=True, timeout=59,
         )
         elapsed = time.monotonic() - started

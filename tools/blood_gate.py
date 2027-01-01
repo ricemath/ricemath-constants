@@ -231,7 +231,7 @@ def self_test() -> None:
     # Exercise the actual gate preflight with a PATH that cannot contain Blood.
     gate = (ROOT / "tools/gate.d/75-blood.sh").read_text(encoding="utf-8")
     preflight = gate.split("python3 -I tools/blood_gate.py", 1)[0]
-    missing = subprocess.run(  # noqa: S603 - fixed local gate preflight, no compiler execution.
+    missing = subprocess.run(
         ["/bin/sh", "-c", "step() { :; }; " + preflight],
         env={"PATH": "/nonexistent"}, capture_output=True, text=True, check=False, timeout=5,
     )
