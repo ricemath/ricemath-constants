@@ -203,3 +203,19 @@ fn matlab_scalar_gateway_accepts_header_with_batch_exports() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn excel_scalar_registry_accepts_types_with_batch_exports() {
+    // Given batch exports, Excel generation documents buffer calls outside the worksheet registry.
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_excel.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs the Excel generator");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
