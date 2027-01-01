@@ -61,13 +61,9 @@ priv fn contains(hay: str, needle: str) -> bool {
     if needle.len() == 0 { return true }
     if needle.len() > hay.len() { return false }
     for start in 0..=(hay.len() - needle.len()) {
-        let matches = true
-        for i in 0..needle.len() {
-            if lookup_fold(hay.byte(start + i)) != lookup_fold(needle.byte(i)) {
-                matches = false
-                break
-            }
-        }
+        let matches = for i in 0..needle.len() {
+            if lookup_fold(hay.byte(start + i)) != lookup_fold(needle.byte(i)) { break false }
+        } else { true }
         if matches { return true }
     }
     false
@@ -91,6 +87,7 @@ pub fn search(text: str, mut out: [Constant]) -> u64 {
     }
     n
 }
+@derive(Copy)
 pub struct ConstantIter { priv next_index: u64 = 0 }
 impl std.Iter<Constant> for ConstantIter {
     fn next(mut iter: ConstantIter) -> Option<Constant> {

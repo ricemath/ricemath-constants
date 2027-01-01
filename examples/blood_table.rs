@@ -131,6 +131,39 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
             lookup_outcome(ricemath_constants::find(text))
         )?;
     }
+    for text in [
+        "c",
+        "h",
+        "hbar",
+        "e",
+        "k_B",
+        "k",
+        "N_A",
+        "R",
+        "G",
+        "m_e",
+        "m_p",
+        "m_n",
+        "m_u",
+        "alpha",
+        "eps_0",
+        "sigma",
+        "R_inf",
+        "a_0",
+        "mu_B",
+        "F",
+        "planck_constant",
+        "gas_constant",
+        "gravitational_constant",
+        "faraday",
+        "mu0",
+    ] {
+        writeln!(
+            out,
+            "find.alias\t{text}\t{}",
+            lookup_outcome(ricemath_constants::find(text))
+        )?;
+    }
     // Every alias and every constant key/name are exercised independently of the port.
     for c in Constant::ALL {
         writeln!(
