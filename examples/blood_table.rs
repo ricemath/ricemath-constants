@@ -226,159 +226,72 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     Ok(())
 }
 
+type NamedGetter = (
+    &'static str,
+    fn() -> f64,
+    fn() -> Measured<f64>,
+    fn() -> f32,
+);
+
+fn named_getters() -> [NamedGetter; 10] {
+    use ricemath_constants as c;
+    [
+        (
+            "speed_of_light",
+            c::speed_of_light,
+            c::speed_of_light_u,
+            c::speed_of_light_f32,
+        ),
+        ("planck", c::planck, c::planck_u, c::planck_f32),
+        (
+            "reduced_planck",
+            c::reduced_planck,
+            c::reduced_planck_u,
+            c::reduced_planck_f32,
+        ),
+        (
+            "elementary_charge",
+            c::elementary_charge,
+            c::elementary_charge_u,
+            c::elementary_charge_f32,
+        ),
+        ("boltzmann", c::boltzmann, c::boltzmann_u, c::boltzmann_f32),
+        ("avogadro", c::avogadro, c::avogadro_u, c::avogadro_f32),
+        (
+            "gas_constant",
+            c::gas_constant,
+            c::gas_constant_u,
+            c::gas_constant_f32,
+        ),
+        (
+            "gravitation",
+            c::gravitation,
+            c::gravitation_u,
+            c::gravitation_f32,
+        ),
+        (
+            "electron_mass",
+            c::electron_mass,
+            c::electron_mass_u,
+            c::electron_mass_f32,
+        ),
+        (
+            "proton_mass",
+            c::proton_mass,
+            c::proton_mass_u,
+            c::proton_mass_f32,
+        ),
+    ]
+}
+
 fn named_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Three calls cover the unit, documentation and no-argument edge use cases.
-    for repeat in 0..3 {
-        writeln!(
-            out,
-            "speed_of_light\t{repeat}\t{:016x}",
-            ricemath_constants::speed_of_light().to_bits()
-        )?;
-        writeln!(
-            out,
-            "speed_of_light_u\t{repeat}\t{}",
-            pair(ricemath_constants::speed_of_light_u())
-        )?;
-        writeln!(
-            out,
-            "speed_of_light_f32\t{repeat}\t{:08x}",
-            ricemath_constants::speed_of_light_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "planck\t{repeat}\t{:016x}",
-            ricemath_constants::planck().to_bits()
-        )?;
-        writeln!(
-            out,
-            "planck_u\t{repeat}\t{}",
-            pair(ricemath_constants::planck_u())
-        )?;
-        writeln!(
-            out,
-            "planck_f32\t{repeat}\t{:08x}",
-            ricemath_constants::planck_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "reduced_planck\t{repeat}\t{:016x}",
-            ricemath_constants::reduced_planck().to_bits()
-        )?;
-        writeln!(
-            out,
-            "reduced_planck_u\t{repeat}\t{}",
-            pair(ricemath_constants::reduced_planck_u())
-        )?;
-        writeln!(
-            out,
-            "reduced_planck_f32\t{repeat}\t{:08x}",
-            ricemath_constants::reduced_planck_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "elementary_charge\t{repeat}\t{:016x}",
-            ricemath_constants::elementary_charge().to_bits()
-        )?;
-        writeln!(
-            out,
-            "elementary_charge_u\t{repeat}\t{}",
-            pair(ricemath_constants::elementary_charge_u())
-        )?;
-        writeln!(
-            out,
-            "elementary_charge_f32\t{repeat}\t{:08x}",
-            ricemath_constants::elementary_charge_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "boltzmann\t{repeat}\t{:016x}",
-            ricemath_constants::boltzmann().to_bits()
-        )?;
-        writeln!(
-            out,
-            "boltzmann_u\t{repeat}\t{}",
-            pair(ricemath_constants::boltzmann_u())
-        )?;
-        writeln!(
-            out,
-            "boltzmann_f32\t{repeat}\t{:08x}",
-            ricemath_constants::boltzmann_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "avogadro\t{repeat}\t{:016x}",
-            ricemath_constants::avogadro().to_bits()
-        )?;
-        writeln!(
-            out,
-            "avogadro_u\t{repeat}\t{}",
-            pair(ricemath_constants::avogadro_u())
-        )?;
-        writeln!(
-            out,
-            "avogadro_f32\t{repeat}\t{:08x}",
-            ricemath_constants::avogadro_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "gas_constant\t{repeat}\t{:016x}",
-            ricemath_constants::gas_constant().to_bits()
-        )?;
-        writeln!(
-            out,
-            "gas_constant_u\t{repeat}\t{}",
-            pair(ricemath_constants::gas_constant_u())
-        )?;
-        writeln!(
-            out,
-            "gas_constant_f32\t{repeat}\t{:08x}",
-            ricemath_constants::gas_constant_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "gravitation\t{repeat}\t{:016x}",
-            ricemath_constants::gravitation().to_bits()
-        )?;
-        writeln!(
-            out,
-            "gravitation_u\t{repeat}\t{}",
-            pair(ricemath_constants::gravitation_u())
-        )?;
-        writeln!(
-            out,
-            "gravitation_f32\t{repeat}\t{:08x}",
-            ricemath_constants::gravitation_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "electron_mass\t{repeat}\t{:016x}",
-            ricemath_constants::electron_mass().to_bits()
-        )?;
-        writeln!(
-            out,
-            "electron_mass_u\t{repeat}\t{}",
-            pair(ricemath_constants::electron_mass_u())
-        )?;
-        writeln!(
-            out,
-            "electron_mass_f32\t{repeat}\t{:08x}",
-            ricemath_constants::electron_mass_f32().to_bits()
-        )?;
-        writeln!(
-            out,
-            "proton_mass\t{repeat}\t{:016x}",
-            ricemath_constants::proton_mass().to_bits()
-        )?;
-        writeln!(
-            out,
-            "proton_mass_u\t{repeat}\t{}",
-            pair(ricemath_constants::proton_mass_u())
-        )?;
-        writeln!(
-            out,
-            "proton_mass_f32\t{repeat}\t{:08x}",
-            ricemath_constants::proton_mass_f32().to_bits()
-        )?;
+    for (name, plain, measured, single) in named_getters() {
+        for repeat in 0..3 {
+            writeln!(out, "{name}\t{repeat}\t{:016x}", plain().to_bits())?;
+            writeln!(out, "{name}_u\t{repeat}\t{}", pair(measured()))?;
+            writeln!(out, "{name}_f32\t{repeat}\t{:08x}", single().to_bits())?;
+        }
     }
     Ok(())
 }
