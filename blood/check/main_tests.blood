@@ -1,0 +1,68 @@
+namespace check
+
+// Build local consistency cases at runtime; only Rust supplies reference results.
+priv fn sample() -> str fails { Invalid } {
+    let text = ""
+    let keys = inventory()
+    for key in keys.items_view() {
+        let fields = key.split("\t")
+        fields.push("")
+        let result = evaluate(fields)?
+        text.push("$key\t$result\n")
+    }
+    text
+}
+
+priv fn rejected(text: str) -> bool {
+    let bad = false
+    let count = replay(text) catch { Invalid.Table => { bad = true
+        0 } }
+    bad && count == 0
+}
+
+test "exact replay counts every compiled case" {
+    let text = sample()?
+    assert replay(text)? == inventory().len()
+}
+
+test "one omitted case fails with other cases remaining" {
+    let rows = sample()?.lines()
+    for at in [0u64, 1u64, rows.len() / 2, rows.len() - 1] {
+        let damaged = ""
+        for i in 0..rows.len() {
+            if i != at { damaged.push("${rows[i]}\n") }
+        }
+        assert rejected(damaged)
+    }
+}
+
+test "duplicate row and changed result bit fail" {
+    let text = sample()?
+    let rows = text.lines()
+    let duplicate = text.clone()
+    duplicate.push("${rows[0]}\n")
+    assert rejected(duplicate)
+    let good = hex(ricemath_constants.value(.SpeedOfLight))
+    let changed = std.text.fmt_hex_u64(std.f64.to_bits(ricemath_constants.value(.SpeedOfLight)) ^ 1, 16)
+    assert rejected(text.replace("value\t0\t$good", "value\t0\t$changed"))
+}
+
+test "unknown function absent function and changed error reason fail" {
+    let text = sample()?
+    let unknown = text.clone()
+    unknown.push("unknown\t0\t0\n")
+    assert rejected(unknown)
+    let absent = ""
+    for row in text.lines() {
+        if !row.starts_with("key\t") { absent.push("$row\n") }
+    }
+    assert rejected(absent)
+    assert rejected(text.replace("is NaN or infinite", "changed reason"))
+}
+
+test "empty malformed and unexpected argument cases fail" {
+    for bad in ["", "value", "value\t0", "value\t999\t0\n",
+        "value\t00\t0\n", "Measured.new\tzz\t00\tBadStdDev\n"] {
+        assert rejected(bad)
+    }
+}
