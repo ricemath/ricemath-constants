@@ -219,3 +219,29 @@ fn excel_scalar_registry_accepts_types_with_batch_exports() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn excel_batch_exports_have_reasons_and_scalar_range_alternatives() {
+    // Given batch exports, the generated page explains each omission and preserves scalar range calls.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("excel/README.md")).unwrap();
+    let registry = std::fs::read_to_string(root.join("excel/src/registry.ts")).unwrap();
+    for (batch, scalar) in [
+        ("valueBatch", "VALUE"),
+        ("uncertaintyBatch", "UNCERTAINTY"),
+        ("relativeUncertaintyBatch", "RELATIVE_UNCERTAINTY"),
+        ("valueInBatch", "VALUE_IN"),
+        ("changeInSigmaBatch", "CHANGE_IN_SIGMA"),
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("- `{batch}`:")))
+            .unwrap();
+        assert!(
+            row.contains("caller-owned Float64Array") && row.contains("range"),
+            "{row}"
+        );
+        assert!(!registry.contains(&format!("call: lib.{batch} ")));
+        assert!(registry.contains(&format!("id: '{scalar}',")));
+    }
+}
