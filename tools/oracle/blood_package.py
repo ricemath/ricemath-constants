@@ -22,14 +22,11 @@ def generated() -> dict[str, str]:
         "test \"all eight accessors match every Rust table row\" {",
     ]
     for variant, (key, name, unit, value, uncertainty, exact) in zip(variants, rows):
-        lines += [
-            f"    assert value(.{variant}) == {value}",
-            f"    assert uncertainty(.{variant}) == {uncertainty}",
-            f"    assert is_exact(.{variant}) == {exact}",
-            f"    assert key(.{variant}) == {key}",
-            f"    assert name(.{variant}) == {name}",
-            f"    assert unit(.{variant}) == {unit}",
-        ]
+        lines.append(
+            f"    assert (value(.{variant}), uncertainty(.{variant}), is_exact(.{variant}), "
+            f"key(.{variant}), name(.{variant}), unit(.{variant})) == "
+            f"({value}, {uncertainty}, {exact}, {key}, {name}, {unit})"
+        )
     lines += ["}", "", "test \"measured and relative uncertainty Rust edges\" {",
               "    for c in ALL {", "        let m = measured(c)",
               "        assert m.value() == value(c)",
