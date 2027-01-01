@@ -5,9 +5,10 @@ need() {
 }
 need python3
 WORK=$(mktemp -d)
-trap 'rmdir "$WORK" 2>/dev/null || true' EXIT HUP INT TERM
+trap 'rmdir "$WORK" 2>/dev/null || true' 0 HUP INT TERM
 python3 -I tools/random_check.py --self-test
 python3 -I tools/random_check.py --table "$WORK/random.tsv"
+test -s "$WORK/random.tsv" || { echo "random check: table has no case" >&2; exit 1; }
 # The checker refuses an empty table; also verify its output at the gate boundary.
 python3 -I - "$WORK/random.tsv" <<'PY'
 import pathlib
