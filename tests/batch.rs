@@ -375,3 +375,47 @@ fn java_page_explains_batch_omissions_and_scalar_alternatives() {
         assert!(row.contains("loop") && row.contains("Java"), "{row}");
     }
 }
+
+#[test]
+fn java_header_coverage_accepts_documented_batch_omissions() {
+    // Given the C header, the Java coverage check requires a method or a documented reason.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (command, args) in [
+        (
+            "javac",
+            vec![
+                "--release",
+                "22",
+                "-Xlint:all",
+                "-Werror",
+                "--source-path",
+                "java/src/main/java:java/src/test/java",
+                "-d",
+                "target/batch-java-coverage",
+                "java/src/test/java/com/ricemath/constants/tests/Main.java",
+            ],
+        ),
+        (
+            "java",
+            vec![
+                "--enable-native-access=ALL-UNNAMED",
+                "-cp",
+                "target/batch-java-coverage",
+                "com.ricemath.constants.tests.Main",
+                "--coverage-only",
+            ],
+        ),
+    ] {
+        let output = std::process::Command::new(command)
+            .args(args)
+            .current_dir(root)
+            .output()
+            .expect("Java runs the header coverage check");
+        assert!(
+            output.status.success(),
+            "{command}: {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
