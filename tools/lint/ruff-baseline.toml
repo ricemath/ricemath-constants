@@ -1,6 +1,8 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+# Reproducible numerical test inputs use a seeded generator, not secret values.
+"tools/random_check.py" = ["S311"]
 "tools/bibliography.py" = ["ANN001", "ANN201", "ARG001", "D103", "D401", "E501", "PERF401", "PLC0207", "PLR0913", "PLR0917", "PLW2901", "Q003"]
 "tools/check_core_snapshot.py" = ["ANN001", "ANN201", "ANN202", "PTH112", "PTH113", "PTH114", "PTH118", "PTH123", "PTH211"]
 "tools/check_exact_numbers.py" = ["ANN001", "ANN201", "B905", "D103", "E501"]

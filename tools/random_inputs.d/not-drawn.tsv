@@ -1,0 +1,14 @@
+function	reason
+unit	text output buffer
+name	text output buffer
+key	text output buffer
+find	text input
+from_key	text input
+search	text input and array output
+list	array output
+years	array output
+change_in_sigma_batch	array or buffer call
+relative_uncertainty_batch	array or buffer call
+uncertainty_batch	array or buffer call
+value_batch	array or buffer call
+value_in_batch	array or buffer call

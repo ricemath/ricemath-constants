@@ -1,0 +1,1 @@
+- Add fresh seeded random C number-form checks and portable bit tables to each gate run.
