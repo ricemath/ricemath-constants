@@ -116,3 +116,21 @@ MIT OR Apache-2.0, at your option.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Batch calls
+
+`valueBatch`, `uncertaintyBatch`, `relativeUncertaintyBatch`, `valueInBatch`
+and `changeInSigmaBatch` write results into a caller-owned `Float64Array`.
+They take one array per input, with the output last. All lengths must agree.
+For example:
+
+```js
+const output = new Float64Array(2);
+c.valueBatch(['planck', 'speed_of_light'], output);
+```
+
+Each result has the bits of the scalar call. Invalid rows get NaN; later rows
+are still evaluated, and the first error is thrown with its zero-based `index`.
+A length error leaves the output unchanged. The wrapper uses fixed buffers in
+chunks of up to 16 rows. These batch calls have no f32, integer or ratio forms:
+they take identifiers and years and write doubles.
