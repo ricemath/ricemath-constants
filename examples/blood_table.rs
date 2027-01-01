@@ -419,7 +419,7 @@ mod tests {
     }
 
     #[test]
-    fn first_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
+    fn complete_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
         let text = generated()?;
         // Given declarations 1–20, every plain, measured and generated form has three calls.
         for name in [
@@ -433,6 +433,16 @@ mod tests {
             "gravitation",
             "electron_mass",
             "proton_mass",
+            "neutron_mass",
+            "atomic_mass_constant",
+            "fine_structure",
+            "vacuum_permittivity",
+            "vacuum_permeability",
+            "stefan_boltzmann",
+            "rydberg",
+            "bohr_radius",
+            "bohr_magneton",
+            "faraday",
         ] {
             for suffix in ["", "_u", "_f32"] {
                 let function = format!("{name}{suffix}");

@@ -2,3 +2,4 @@ Inspect the existing Blood lookup and named port against the assigned Rust decla
 Complete remaining named forms and replay/native coverage within the existing gate design.
 Run focused Blood, workspace and importer checks; do not run the full gate.
 Preserve native-only linkage, joined-file ownership and offline operation.
+Confirmed declarations 21–40 are ten argument-free getter pairs; expanded Rust coverage assertion before implementing them.
