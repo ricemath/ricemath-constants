@@ -496,7 +496,7 @@ def reference_within(actual: Value, result: tuple[Any, float, float]) -> tuple[b
     for a, b in zip(got, want, strict=False):
         delta = abs(b - a)
         limit = max(rel * abs(b), absolute)
-        good = good and math.isfinite(a) and delta <= limit
+        good = good and math.isfinite(float(a)) and delta <= limit
         worst = max(worst, delta)
     return good, worst
 
