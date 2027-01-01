@@ -62,7 +62,8 @@ def restrictions(root: Path) -> list[str]:
     text = code(workspace.read_text(encoding="utf-8"))
     require(
         workspace,
-        re.sub(r"\s+", "", text) == 'Workspace{members:["constants","check","example"],toolchain:"0.0.25"}',
+        re.sub(r"\s+", "", text)
+        == 'Workspace{members:["constants","check","example"],toolchain:"0.0.25"}',
         "expected constants/check/example members and toolchain 0.0.25",
     )
     library = root / "blood/constants/package.blood"
@@ -128,6 +129,18 @@ def restrictions(root: Path) -> list[str]:
                 )
             call = re.search(r"\b(" + "|".join(MATH) + r")\s*\(", text)
             require(path, call is None, f"prohibited math call: {call[1] if call else ''}")
+    errors += named_group(root)
+    return errors
+
+
+def named_group(root: Path) -> list[str]:
+    """Return failures of the named group against src/named.rs and its replay list."""
+    errors = []
+
+    def require(path: Path, valid: object, reason: str) -> None:
+        if not valid:
+            errors.append(f"{path.relative_to(root)}: {reason}")
+
     # Source declaration order defines the group: measured getters count separately.
     rust = (root / "src/named.rs").read_text(encoding="utf-8")
     declarations = re.findall(r"^pub (?:const )?fn (\w+)\(", rust, re.MULTILINE)
@@ -156,7 +169,7 @@ def restrictions(root: Path) -> list[str]:
 
 
 def missing_names(root: Path) -> list[str]:
-    """Return a failure for each public function of src/ that is neither in blood/ nor on the page."""
+    """Return a failure for each public function of src/ missing from blood/ and the page."""
     page = root / "blood/README.md"
     line = re.search(r"^Not in this language:(.*)$", page.read_text(encoding="utf-8"), re.MULTILINE)
     if line is None:
@@ -165,9 +178,8 @@ def missing_names(root: Path) -> list[str]:
     endings = tuple(e for e in listed if e.startswith("_"))
     rust = set()
     for path in (*(root / "src").glob("*.rs"), *(root / "src/generated").glob("*.rs")):
-        rust |= set(
-            re.findall(r"^pub (?:const )?fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
-        )
+        body = path.read_text(encoding="utf-8")
+        rust |= set(re.findall(r"^pub (?:const )?fn (\w+)\(", body, re.MULTILINE))
     have, ported = set(), set()
     for path in (root / "blood/constants").glob("*.blood"):
         text = path.read_text(encoding="utf-8")
@@ -197,7 +209,11 @@ def page_example(root: Path, binary: Path) -> list[str]:
     source = (root / "blood/example/main.blood").read_text(encoding="utf-8")
     if code_block[1] != source:
         out.append("blood/README.md: the example code differs from blood/example/main.blood")
-    run = subprocess.run([str(binary)], capture_output=True, text=True, check=False, timeout=60)
+    run = subprocess.run(
+        ["/bin/sh", "-c", 'exec "$EXAMPLE_BIN"'],
+        env={"EXAMPLE_BIN": str(binary), "PATH": "/usr/bin:/bin"},
+        capture_output=True, text=True, check=False, timeout=60,
+    )
     if run.returncode != 0 or run.stdout != output[1]:
         out.append("blood/README.md: the output of blood/example/ differs from the page")
     return out
