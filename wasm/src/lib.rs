@@ -401,7 +401,10 @@ mod exports {
             let mut words = [0; 3];
             for (column, word) in words.iter_mut().enumerate() {
                 let mut bytes = [0; 4];
-                for (byte, cell) in bytes.iter_mut().zip(INPUT.iter().skip(row * 12 + column * 4)) {
+                for (byte, cell) in bytes
+                    .iter_mut()
+                    .zip(INPUT.iter().skip(row * 12 + column * 4))
+                {
                     *byte = cell.load(Relaxed);
                 }
                 *word = u32::from_le_bytes(bytes);
@@ -440,9 +443,13 @@ mod exports {
     }
     batch_export!(rm_value_batch, |c, _, _| rm_value(c));
     batch_export!(rm_uncertainty_batch, |c, _, _| rm_uncertainty(c));
-    batch_export!(rm_relative_uncertainty_batch, |c, _, _| rm_relative_uncertainty(c));
+    batch_export!(rm_relative_uncertainty_batch, |c, _, _| {
+        rm_relative_uncertainty(c)
+    });
     batch_export!(rm_value_in_batch, |c, year, _| rm_value_in(c, year));
-    batch_export!(rm_change_in_sigma_batch, |c, a, b| rm_change_in_sigma(c, a, b));
+    batch_export!(rm_change_in_sigma_batch, |c, a, b| rm_change_in_sigma(
+        c, a, b
+    ));
 
     macro_rules! named {
         ($plain:ident, $with:ident, $f:ident, $fu:ident) => {

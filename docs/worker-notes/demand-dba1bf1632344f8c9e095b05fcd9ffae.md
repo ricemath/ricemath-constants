@@ -2,3 +2,4 @@ I will preserve the existing batch implementation and resolve both retained merg
 I will check the MATLAB generator and WebAssembly coverage failures against the current sources.
 I will use focused tests only; the full gate belongs to merge validation in this run.
 Resolved conflict intent: retain Python batch calls and generated f32 imports; MATLAB already skips batch signatures. WebAssembly needs real exports to preserve its coverage check. mw-test failed because its Rust adapter sends pytest collection options; use focused cargo commands.
+Added actual WebAssembly batch exports and JavaScript wrappers rather than weakening coverage; Node replay now checks all five calls, requested lengths, invalid rows, length errors and cross-chunk error order.

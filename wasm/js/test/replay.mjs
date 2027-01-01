@@ -118,3 +118,67 @@ try { c.find('no such constant'); } catch (e) { same(e.kind, 'invalid_input', 'k
 for (let n = 0; n < 20000; n += 1) { try { c.find('nope'); } catch { /* expected */ } c.name(n % 200); }
 same(c.value('speed_of_light'), 299792458, 'after errors');
 console.log(`replay ok: ${checks} checks, ${years} year rows`);
+
+// Batch results use scalar bits at chunk boundaries; errors isolate rows and
+// report the first index even across chunks and input conversion failures.
+for (const n of [0, 1, 63, 64, 65, 200]) {
+  const ids = Array.from({ length: n }, (_, i) => c.list()[i % c.list().length]);
+  const alpha = Array(n).fill('fine_structure_constant');
+  const from = Array(n).fill(c.years()[0]);
+  const to = Array(n).fill(c.codataYear());
+  const output = new Float64Array(n);
+  const calls = [
+    [c.valueBatch, [ids], c.value],
+    [c.uncertaintyBatch, [ids], c.uncertainty],
+    [c.relativeUncertaintyBatch, [ids], c.relativeUncertainty],
+    [c.valueInBatch, [ids, to], c.valueIn],
+    [c.changeInSigmaBatch, [alpha, from, to], c.changeInSigma],
+  ];
+  for (const [batch, columns, scalar] of calls) {
+    batch(...columns, output);
+    for (let i = 0; i < n; i += 1) {
+      same(bits(output[i]), bits(scalar(...columns.map((column) => column[i]))), `batch ${batch.name} ${n} ${i}`);
+    }
+    for (let column = 0; column <= columns.length; column += 1) {
+      const inputs = columns.map((values) => [...values]);
+      const dest = new Float64Array(n).fill(Infinity);
+      const args = [...inputs, dest];
+      args[column] = column === columns.length ? new Float64Array(n + 1).fill(Infinity) : [...inputs[column], 0];
+      throwsAt(() => batch(...args), column === columns.length ? 'out' : column === 1 && columns.length === 2 ? 'year' : column === 1 ? 'from_year' : column === 2 ? 'to_year' : 'out', 'batch length');
+      same(dest.every((v) => v === Infinity), true, 'length leaves output');
+    }
+    if (n === 0) continue;
+    for (const bad of [NaN, Infinity, -1]) {
+      const inputs = columns.map((values) => [...values]);
+      const at = Math.floor(n / 2);
+      inputs[0][at] = bad;
+      try {
+        batch(...inputs, output);
+        throw new Error('batch accepted invalid input');
+      } catch (error) {
+        same(error instanceof c.ConstantsError, true, 'batch error type');
+        same(error.index, at, 'batch first index');
+      }
+      for (let i = 0; i < n; i += 1) {
+        if (i === at) same(Number.isNaN(output[i]), true, 'bad row NaN');
+        else same(bits(output[i]), bits(scalar(...columns.map((values) => values[i]))), 'neighbor bits');
+      }
+    }
+  }
+}
+const firstErrors = new Float64Array(65);
+const ids = Array(65).fill('fine_structure_constant');
+const adjustments = Array(65).fill(c.codataYear());
+adjustments[1] = 0; // scalar failure before a conversion failure in the same chunk
+adjustments[8] = NaN;
+adjustments[64] = Infinity;
+try {
+  c.valueInBatch(ids, adjustments, firstErrors);
+  throw new Error('batch accepted invalid years');
+} catch (error) {
+  same(error.index, 1, 'first scalar error precedes conversion errors');
+  same(error.argument, 'year', 'first scalar argument');
+}
+same(Number.isNaN(firstErrors[1]) && Number.isNaN(firstErrors[8]) && Number.isNaN(firstErrors[64]), true, 'all failed years NaN');
+same(bits(firstErrors[63]), bits(c.valueIn(ids[63], c.codataYear())), 'later chunk completed');
+console.log(`batch replay ok: ${checks} total checks`);

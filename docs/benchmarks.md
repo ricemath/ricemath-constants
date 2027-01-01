@@ -74,3 +74,10 @@ buffer errors leave the buffer unchanged.
 65 and 200, checks length errors, and checks isolation and ordering of invalid
 rows. `capi/tests/batch.rs` checks the C boundary and `python/tests/test_batch.py`
 checks double buffers, invalid elements and scalar bit equality.
+
+JavaScript also provides these five batch calls with camelCase names, such as
+`valueBatch(constants, out)`. The output is a caller-owned `Float64Array`; inputs
+are arrays of constant references and integer years. The wrapper sends chunks
+of up to 16 rows through fixed WebAssembly buffers, preserving scalar bits.
+Length errors leave output unchanged. Invalid rows receive NaN, processing
+continues, and the first `ConstantsError` has an `index` property.
