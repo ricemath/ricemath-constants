@@ -1,0 +1,9 @@
+name: value_in_batch
+signature: pub fn value_in_batch(c: &[Constant], year: &[u16], out: &mut [f64]) -> Result<(), BatchError>
+summary: Calls value_in for every row and writes the unchanged scalar result.
+units: as for value_in
+valid_range: all slices have equal lengths; each row follows the scalar range
+errors: length errors leave output unchanged; failed rows get NaN and the first scalar error and index are returned
+forms: batch only; inputs are constant identifiers and integer years and output is a caller-owned f64 slice
+example: see docs/benchmarks.md
+test: tests/batch.rs

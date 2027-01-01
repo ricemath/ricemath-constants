@@ -8,11 +8,30 @@
   "module": "index.js",
   "types": "index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./constants.wasm": "./constants.wasm"
   },
   "files": ["index.js", "index.d.ts", "number-forms.js", "number-forms.d.ts", "single.js", "constants.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "sideEffects": false,
-  "repository": "https://github.com/ricemath/ricemath-constants",
-  "keywords": ["constants", "physics", "codata", "uncertainty", "wasm"]
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-constants.git",
+    "directory": "wasm/js"
+  },
+  "keywords": [
+    "constants",
+    "physics",
+    "codata",
+    "uncertainty",
+    "wasm"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

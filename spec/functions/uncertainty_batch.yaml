@@ -1,0 +1,9 @@
+name: uncertainty_batch
+signature: pub fn uncertainty_batch(c: &[Constant], out: &mut [f64]) -> Result<(), BatchError>
+summary: Calls uncertainty for every row and writes the unchanged scalar result.
+units: as for uncertainty
+valid_range: all slices have equal lengths; each row follows the scalar range
+errors: length errors leave output unchanged; failed rows get NaN and the first scalar error and index are returned
+forms: batch only; inputs are constant identifiers and integer years and output is a caller-owned f64 slice
+example: see docs/benchmarks.md
+test: tests/batch.rs

@@ -1,0 +1,87 @@
+// Error cases and invariants mirror tests/earlier_years.rs; no numeric fixture results.
+priv fn rejected_year(c: Constant, year: u16, expected: Error) {
+    let errors: u64 = 0
+    let _: f64 = value_in(c, year) catch { e => { assert e == expected
+        errors += 1
+        0.0 } }
+    let _: f32 = value_in_f32(c, year) catch { e => { assert e == expected
+        errors += 1
+        0.0f32 } }
+    let _: Measured = measured_in(c, year) catch { e => { assert e == expected
+        errors += 1
+        Measured.exact(0.0) } }
+    let _: Measured = measured_in_f32(c, year) catch { e => { assert e == expected
+        errors += 1
+        Measured.exact(0.0) } }
+    let _: bool = is_exact_in(c, year) catch { e => { assert e == expected
+        errors += 1
+        false } }
+    assert errors == 5
+}
+
+priv fn rejected_sigma(c: Constant, from: u16, to: u16, expected: Error) {
+    let errors: u64 = 0
+    let _: f64 = change_in_sigma(c, from, to) catch { e => { assert e == expected
+        errors += 1
+        0.0 } }
+    let _: f32 = change_in_sigma_f32(c, from, to) catch { e => { assert e == expected
+        errors += 1
+        0.0f32 } }
+    assert errors == 2
+}
+
+test "years rejects unsupported edges absent constants and preserves check order" {
+    for year in [0u16, 2009u16, 2018u16, 2019u16, 65535u16] {
+        rejected_year(.Planck, year, bad_year("year"))
+        rejected_sigma(.Planck, year, 2014, bad_year("from_year"))
+        rejected_sigma(.Planck, 2014, year, bad_year("to_year"))
+        // The destination check precedes division by an exact source uncertainty.
+        rejected_sigma(.SpeedOfLight, 2022, year, bad_year("to_year"))
+        rejected_sigma(.Mu0Over4pi1e7, year, 2010, bad_year("from_year"))
+    }
+    let absent = Error.OutOfRange { input: "c", rule: "the constant is not in the adjustment of this year" }
+    for year in [2010u16, 2014u16] {
+        rejected_year(.Mu0Over4pi1e7, year, absent)
+        rejected_sigma(.Mu0Over4pi1e7, year, 2022, absent)
+        rejected_sigma(.Mu0Over4pi1e7, 2022, year, absent)
+    }
+    let exact = Error.OutOfRange { input: "from_year", rule: "the constant is exact in that year, so it has no uncertainty to divide by" }
+    rejected_sigma(.SpeedOfLight, 2014, 2022, exact)
+    rejected_sigma(.Planck, 2022, 2014, exact)
+}
+
+test "years every constant and adjustment is finite and sigma uses Rust operation order" {
+    for year in years() {
+        for c in ALL {
+            let r = try { row(c, year, "year")? }
+            match r {
+                .Ok(p) => {
+                    assert std.f64.is_finite(p.0) && p.0 != 0.0
+                    assert value_in(c, year)? == p.0
+                    assert measured_in(c, year)?.value() == p.0
+                    assert measured_in(c, year)?.std_dev() == p.1
+                    assert is_exact_in(c, year)? == (p.1 == 0.0)
+                    let single = try { value_in_f32(c, year)? }
+                    match single {
+                        .Ok(v) => { assert std.f32.to_bits(v) == std.f32.to_bits(p.0.to_f32()) },
+                        .Err(e) => { assert !std.f32.is_finite(p.0.to_f32())
+                            assert e == Error.OutOfRange { input: "`f32` result", rule: "it is outside the range of `f32`" } },
+                    }
+                    for to in years() {
+                        let sigma = try { change_in_sigma(c, year, to)? }
+                        match sigma {
+                            .Ok(v) => {
+                                assert std.f64.is_finite(v)
+                                assert v == (value_in(c, to)? - p.0) / p.1
+                                assert change_in_sigma_f32(c, year, to)? == v.to_f32()
+                                if to == year { assert v == 0.0 }
+                            },
+                            .Err(_) => {},
+                        }
+                    }
+                },
+                .Err(e) => { assert e == Error.OutOfRange { input: "c", rule: "the constant is not in the adjustment of this year" } },
+            }
+        }
+    }
+}

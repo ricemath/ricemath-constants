@@ -1,0 +1,7 @@
+- Add five table batch calls in Rust, C and Python, preserving scalar bits and reporting the first invalid row; document SIMD candidates without speed claims.
+- Keep batch and float C exports together in generated headers; let the MATLAB scalar gateway skip batch signatures and refresh PHP declarations.
+- Preserve Python batch calls alongside number forms on merge; expose the five batch calls in WebAssembly and JavaScript with caller-owned outputs and indexed errors.
+- Explain the five batch calls on the Excel XLL page and direct worksheet users to the scalar calls for each row.
+- Keep the Excel buffer-call exclusions lint-clean with dict.fromkeys, preserving generated worksheet documentation and registry output.
+- Document the five C batch calls omitted from C#, with scalar loop alternatives and coverage checks of their stated reasons.
+- Document the five C batch calls omitted from Java, with scalar loop alternatives and coverage checks of their stated reasons.

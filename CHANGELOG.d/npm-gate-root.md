@@ -1,0 +1,1 @@
+- Keep the sourced npm package gate step at the repository root so it can find its package builder; test execution under sh and continuation to later steps.

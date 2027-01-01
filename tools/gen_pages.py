@@ -30,6 +30,7 @@ LANGUAGES = (
     ("PHP", "php/README.md", "php"),
     ("Swift", "swift/README.md", "swift"),
     ("Visual Basic", "vb/README.md", "vb"),
+    ("Blood", "blood/README.md", "blood"),
 )
 OTHER_PAGES = (
     "docs/pages/functions.md",

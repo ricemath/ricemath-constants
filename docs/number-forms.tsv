@@ -1,4 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	value_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+batch	uncertainty_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+batch	relative_uncertainty_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+batch	value_in_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+batch	change_in_sigma_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
 lookup	find	-	-	-	-	-			no real number
 lookup	from_key	-	-	-	-	-			no real number
 lookup	search	-	-	-	-	-			no real number
