@@ -86,6 +86,146 @@ fn years_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     Ok(())
 }
 
+fn lookup_outcome(result: Result<Constant, ricemath_constants::LookupError<'_>>) -> String {
+    match result {
+        Ok(c) => key(c).to_owned(),
+        Err(ricemath_constants::LookupError::NotFound { text }) => format!("NotFound:{text}"),
+        Err(ricemath_constants::LookupError::Ambiguous {
+            text,
+            first,
+            second,
+        }) => {
+            format!("Ambiguous:{text}:{first}:{second}")
+        }
+        Err(error) => format!("Unknown:{error}"),
+    }
+}
+
+fn lookup_find_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    let mut queries = std::collections::BTreeSet::new();
+    for text in [
+        "speed_of_light",
+        "SPEED_OF_LIGHT",
+        "c",
+        "h",
+        "hbar",
+        "e",
+        "k_B",
+        "K_B",
+        "N_A",
+        "R",
+        "G",
+        "Speed Of Light In Vacuum",
+        "",
+        "no such constant",
+        "c c",
+        "\0",
+        "é",
+        "nothing",
+        "zzz",
+        "planck_constant",
+        "gas_constant",
+    ] {
+        queries.insert(text);
+    }
+    for text in [
+        "c",
+        "h",
+        "hbar",
+        "e",
+        "k_B",
+        "k",
+        "N_A",
+        "R",
+        "G",
+        "m_e",
+        "m_p",
+        "m_n",
+        "m_u",
+        "alpha",
+        "eps_0",
+        "sigma",
+        "R_inf",
+        "a_0",
+        "mu_B",
+        "F",
+        "planck_constant",
+        "gas_constant",
+        "gravitational_constant",
+        "faraday",
+        "mu0",
+    ] {
+        queries.insert(text);
+    }
+    // Every alias and every constant key/name are exercised independently of the port.
+    for c in Constant::ALL {
+        queries.insert(key(c));
+        queries.insert(name(c));
+    }
+    for text in queries {
+        writeln!(
+            out,
+            "find\t{text}\t{}",
+            lookup_outcome(ricemath_constants::find(text))
+        )?;
+    }
+    Ok(())
+}
+
+fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    lookup_find_table(out)?;
+    for text in [
+        "planck",
+        "Planck",
+        "",
+        "nothing",
+        "speed_of_light",
+        "é",
+        "\0",
+    ] {
+        writeln!(
+            out,
+            "from_key\t{text}\t{}",
+            lookup_outcome(ricemath_constants::from_key(text))
+        )?;
+    }
+    for text in [
+        "",
+        "NEUTRON MASS",
+        "neutron mass",
+        "zzzz",
+        "mass",
+        "k_b",
+        "é",
+        "\0",
+    ] {
+        for capacity in [0, 1, 3, 32, 300] {
+            let mut buffer = vec![Constant::SpeedOfLight; capacity];
+            let n = ricemath_constants::search(text, &mut buffer);
+            let result = buffer
+                .iter()
+                .take(n)
+                .map(|c| key(*c))
+                .collect::<Vec<_>>()
+                .join(",");
+            writeln!(out, "search\t{text}\t{capacity}\t{result}")?;
+        }
+    }
+    for repeat in 0..3 {
+        let result = ricemath_constants::list()
+            .map(key)
+            .collect::<Vec<_>>()
+            .join(",");
+        writeln!(out, "list\t{repeat}\t{result}")?;
+        writeln!(
+            out,
+            "codata_year\t{repeat}\t{}",
+            ricemath_constants::codata_year()
+        )?;
+    }
+    Ok(())
+}
+
 fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Every constant includes all accessor examples and the Rust table-test edges.
     for (i, c) in Constant::ALL.into_iter().enumerate() {
@@ -103,6 +243,7 @@ fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
         writeln!(out, "key\t{i}\t{}", key(c))?;
     }
     years_table(out)?;
+    lookup_table(out)?;
     // Inputs from codata_table and the native constructor edge tests.
     let inputs = [
         (1.0, -1.0),
@@ -232,6 +373,11 @@ mod tests {
             );
         }
         for function in [
+            "find",
+            "from_key",
+            "search",
+            "list",
+            "codata_year",
             "years",
             "value_in",
             "value_in_f32",
