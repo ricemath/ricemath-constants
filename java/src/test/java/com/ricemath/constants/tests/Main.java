@@ -107,6 +107,15 @@ public final class Main {
         }
     }
 
+    /** The first constant that is not exact in 2010 and 2014 (a change in sigma needs an uncertainty). */
+    private static int measuredConstant() {
+        int c = 0;
+        while (Codata.isExactIn(c, 2010) || Codata.isExactIn(c, 2014)) {
+            c++;
+        }
+        return c;
+    }
+
     /** Each single-precision form is the plain result rounded one time (the example: constant 1, years 2010 and 2014). */
     private static void singleForms() throws ReflectiveOperationException {
         int forms = 0;
@@ -118,7 +127,7 @@ public final class Main {
             String plainName = name.substring(0, name.length() - 3);
             Object[] args = new Object[m.getParameterCount()];
             for (int i = 0; i < args.length; i++) {
-                args[i] = i == 0 ? 1 : (i == 1 ? 2010 : 2014);
+                args[i] = i == 0 ? measuredConstant() : (i == 1 ? 2010 : 2014);
             }
             Object form = m.invoke(null, args);
             Object plain = Codata.class.getMethod(plainName, m.getParameterTypes()).invoke(null, args);
