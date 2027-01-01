@@ -232,6 +232,11 @@ mod tests {
             );
         }
         for function in [
+            "find",
+            "from_key",
+            "search",
+            "list",
+            "codata_year",
             "years",
             "value_in",
             "value_in_f32",
