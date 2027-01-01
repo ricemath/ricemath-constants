@@ -308,3 +308,24 @@ fn matlab_page_explains_batch_omissions_and_array_alternatives() {
         assert!(row.contains("array") && row.contains("MATLAB"), "{row}");
     }
 }
+
+#[test]
+fn csharp_page_explains_batch_omissions_and_scalar_alternatives() {
+    // Given C batch exports, C# users can find each omission and its scalar loop alternative.
+    let page =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/csharp/README.md")).unwrap();
+    for (batch, scalar) in [
+        ("value_batch", "Value"),
+        ("uncertainty_batch", "Uncertainty"),
+        ("relative_uncertainty_batch", "RelativeUncertainty"),
+        ("value_in_batch", "ValueIn"),
+        ("change_in_sigma_batch", "ChangeInSigma"),
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("- `{batch}`: ")))
+            .unwrap_or_else(|| panic!("C# page has no reason for {batch}"));
+        assert!(row.contains(&format!("`Codata.{scalar}`")), "{row}");
+        assert!(row.contains("loop") && row.contains("C#"), "{row}");
+    }
+}
