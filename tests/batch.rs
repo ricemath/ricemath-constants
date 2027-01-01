@@ -432,10 +432,40 @@ fn kotlin_batch_omissions_name_scalar_alternatives() {
         ("value_in_batch", "valueIn"),
         ("change_in_sigma_batch", "changeInSigma"),
     ] {
-        let row = omissions.lines()
+        let row = omissions
+            .lines()
             .find(|line| line.starts_with(&format!("{batch}\t")))
             .unwrap_or_else(|| panic!("Kotlin has no reason for {batch}"));
-        assert!(row.contains(&format!("Codata.{scalar}")), "{row}");
+        assert!(row.contains(&format!("Constants.{scalar}")), "{row}");
         assert!(row.contains("loop") && row.contains("Kotlin"), "{row}");
+    }
+}
+
+#[test]
+fn php_and_swift_batch_omissions_name_scalar_alternatives() {
+    // Given C batch exports, scalar bindings explain their buffer API omissions to users.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for language in ["php", "swift"] {
+        let omissions =
+            std::fs::read_to_string(root.join(language).join("not-in-this-package.tsv")).unwrap();
+        let page = std::fs::read_to_string(root.join(language).join("README.md")).unwrap();
+        for batch in [
+            "value_batch",
+            "uncertainty_batch",
+            "relative_uncertainty_batch",
+            "value_in_batch",
+            "change_in_sigma_batch",
+        ] {
+            let row = omissions
+                .lines()
+                .find(|line| line.starts_with(&format!("{batch}\t")))
+                .unwrap_or_else(|| panic!("{language} has no reason for {batch}"));
+            let (_, reason) = row.split_once('\t').unwrap();
+            assert!(page.contains(batch) && page.contains(reason), "{row}");
+            assert!(
+                reason.contains("loop") && reason.contains("caller-owned"),
+                "{row}"
+            );
+        }
     }
 }

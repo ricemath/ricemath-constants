@@ -165,7 +165,11 @@ form: the `Float` and uncertain forms share one line only where they exist.
 
 ## Functions with no Kotlin function
 
-None. Each function of the C header has a Kotlin function.
+- `value_batch`: Use Constants.value in a Kotlin loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `uncertainty_batch`: Use Constants.uncertainty in a Kotlin loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `relative_uncertainty_batch`: Use Constants.relativeUncertainty in a Kotlin loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `value_in_batch`: Use Constants.valueIn in a Kotlin loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `change_in_sigma_batch`: Use Constants.changeInSigma in a Kotlin loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
 
 ## Release notes
 
