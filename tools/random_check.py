@@ -50,7 +50,6 @@ TYPES = {
     "int32_t": ctypes.c_int32, "uint32_t": ctypes.c_uint32,
     "int64_t": ctypes.c_int64, "uint64_t": ctypes.c_uint64,
     "size_t": ctypes.c_size_t,
-    "rm_constants_ratio": Ratio, "rm_constants_measured": Measured,
 }
 Value = int | float | Ratio | Measured
 
@@ -104,9 +103,25 @@ def rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader((s for s in handle if not s.startswith("#")), delimiter="\t"))
 
 
+def number_structures(text: str) -> None:
+    """Recognize ratio and measured layouts by their fields, never by a guessed ABI name."""
+    layouts = {
+        (("int64_t", "numerator"), ("int64_t", "denominator")): Ratio,
+        (("int64_t", "num"), ("int64_t", "den")): Ratio,
+        (("double", "value"), ("double", "std_dev")): Measured,
+        (("double", "value"), ("double", "standard_uncertainty")): Measured,
+    }
+    for match in re.finditer(r"typedef\s+struct\s+\w*\s*{([^}]+)}\s*(\w+)\s*;", text):
+        fields = tuple(tuple(field.strip().split()) for field in match[1].split(";")
+                       if field.strip())
+        if fields in layouts:
+            TYPES[match[2]] = layouts[fields]
+
+
 def prototypes(text: str) -> list[Function]:
     """Classify every exported prototype, refusing unknown ABI layouts."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    number_structures(text)
     found = []
     for match in re.finditer(r"int32_t\s+rm_constants_(\w+)\s*\((.*?)\)\s*;", text, re.DOTALL):
         inputs, outputs, reason = [], [], ""
@@ -168,7 +183,10 @@ def nominal(value: Value) -> float | int:
 
 def diagnostic(value: Value) -> str:
     """Show decimal precision and hexadecimal bits together."""
-    return f"{nominal(value):.17g} [{cell(value)}]"
+    text = f"{nominal(value):.17g} [{cell(value)}]"
+    if isinstance(value, Measured):
+        text += f" std_dev={value.std_dev:.17g}"
+    return text
 
 
 def examples(root: Path) -> dict[str, dict[str, str]]:
@@ -275,7 +293,10 @@ def difference(actual: Value, expected: Value, form: str, mode: str) -> tuple[bo
         if mode == "native":
             limit = NATIVE_REL_LIMIT * abs(b)
         else:
-            return cell(float(a), "float") == cell(float(b), "float"), a - b, limit
+            good = cell(float(a), "float") == cell(float(b), "float")
+            if isinstance(actual, Measured) and isinstance(expected, Measured):
+                good = good and cell(actual.std_dev, "float") == cell(expected.std_dev, "float")
+            return good, a - b, limit
     if form in ("ratio", "i64") and mode == "exact":
         limit = max(EXACT_ABS_LIMIT, EXACT_REL_LIMIT * abs(b))
     if limit:
@@ -318,7 +339,8 @@ def compare_form(library: Library | StandIn, function: Function, inputs: list[Va
     if plain is None or plain.reason:
         message = f"missing plain signature for {function.name}"
         raise ValueError(message)
-    status, expected = library.call(plain, [nominal(value) for value in inputs])
+    plain_inputs = [nominal(value) for value in inputs]
+    status, expected = library.call(plain, plain_inputs)
     form = function.name.rsplit("_", 1)[1]
     column = {"i64": "integer", "u": "uncertain"}.get(form, form)
     mode = context.metadata.get(function.base, {}).get(column, "rounded")
@@ -428,7 +450,7 @@ def self_test_layouts(root: Path, functions: list[Function]) -> None:
     assert len(cell(1.0, "float")) == 10
 
 
-def self_test() -> int:
+def self_test(*, fault: bool = False) -> int:
     """Prove seed, retry, failure, coverage, and bit-table contracts using a stand-in."""
     functions = prototypes("int32_t rm_constants_probe(double x, double *out, "
                            "rm_constants_detail *detail); int32_t rm_constants_probe_f32("
@@ -456,6 +478,9 @@ def self_test() -> int:
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             assert run(StandIn(wrong=True), functions, RunOptions(seeds[0], 1, root)) == 1
+        if fault:
+            print(output.getvalue(), end="")
+            return 1
         for word in ("probe_f32", "inputs", "actual", "expected", "difference", "limit",
                      f"repeat with RICEMATH_RANDOM_SEED={seeds[0]}"):
             assert word in output.getvalue()
@@ -479,9 +504,10 @@ def main() -> int:
     parser.add_argument("--library", type=Path,
                         default=ROOT / "target/debug/libricemath_constants_capi.so")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--self-test-fault", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.self_test:
-        return self_test()
+    if args.self_test or args.self_test_fault:
+        return self_test(fault=args.self_test_fault)
     if args.count < 1:
         parser.error("--count must be positive")
     seed = choose_seed()

@@ -32,9 +32,9 @@ def build() -> str:
         indices = [str(i) for i, row in enumerate(current) if not params or row["key"] in keys]
         reason = "spec/constants*.tsv keys; common adjustments for year inputs"
         lines.append(f"{name}\tc\t0\t{len(current) - 1}\tinteger\t{reason}\t\t{','.join(indices)}")
-        for param in params:
-            lines.append(f"{name}\t{param}\t{min(years)}\t{max(years)}\tinteger\t"
-                         f"spec/constants*.tsv adjustment years\t\t{','.join(map(str, years))}")
+        lines.extend(f"{name}\t{param}\t{min(years)}\t{max(years)}\tinteger\t"
+                     f"spec/constants*.tsv adjustment years\t\t{','.join(map(str, years))}"
+                     for param in params)
     return "\n".join(lines) + "\n"
 
 
