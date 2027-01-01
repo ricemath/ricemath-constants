@@ -209,7 +209,7 @@ The forms that this language does not have:
 - A single-precision form has no input range to overflow: each result of the table is inside the range of `float`.
 - No `F32` form writes to a buffer: the `*_batch` functions stay without a binding, as said above.
 
-The random-input test runs in the test program of the gate. It reads a table of new random inputs, with the results of the Rust library, from the file named by `RICEMATH_RANDOM_TABLE`, and compares each function that this package has: the same bits as Rust, and each `F32` form equal to the plain function rounded one time.
+The random-input test runs in the test program of the package. It reads a table of new random inputs, with the results of the Rust library, from the file named by `RICEMATH_RANDOM_TABLE`, and compares each function that this package has: the same bits as Rust, and each `F32` form equal to the plain function rounded one time.
 A failed case prints the seed, the function, the inputs, both results and the line `repeat with RICEMATH_RANDOM_SEED=<seed>`; make the table again with that variable to get the same cases.
 With no variable set (on your computer) the test prints one line and passes; with `RICEMATH_RANDOM_REQUIRED=1` a missing table or a table with no case for this package is a failure.
 
