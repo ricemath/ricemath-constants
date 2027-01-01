@@ -1,0 +1,1 @@
+| Blood 0.0.25 installed compiler guides (`blood guide language`, `blood guide packages`, `blood guide traps`) | local tool, offline | public open source compiler documentation; used for syntax and package configuration only | installed 0.0.25 help | direct |
