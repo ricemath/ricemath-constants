@@ -11,3 +11,4 @@ Blood step passed 45 native tests and 40,528 replay cases with every corruption 
 Clippy and all language linters pass. Workspace has one environment failure: lint_script isolated PATH cannot execute the launcher git wrapper because python3 is absent. Added persistent missing-tool and native-link gate mutations.
 Persistent native dependency, link-command, library-path and missing-Blood checks pass. Focused Rust acceptance tests pass; preparing WebAssembly artifact for existing Node coverage checks.
 Combined changes remain below 3,000 added lines and 30 files. mw-test cannot collect Rust tests (--collect-only is rejected); direct cargo focused tests passed instead. Final Blood step rerun started.
+Node coverage now passes (64 Excel functions; 23 number-form inventory examples). Workspace lint_script failure reproduced alone; no source defect or scope-safe launcher change identified. Full gate remains for review as instructed.
