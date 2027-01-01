@@ -157,6 +157,14 @@ mod tests {
             );
         }
         for function in [
+            "years",
+            "value_in",
+            "value_in_f32",
+            "measured_in",
+            "measured_in_f32",
+            "is_exact_in",
+            "change_in_sigma",
+            "change_in_sigma_f32",
             "Measured.new",
             "Measured.exact",
             "Measured.value",
