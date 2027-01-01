@@ -112,7 +112,7 @@ def native_forms():
 
 
 def cases_file():
-    rows = list(PLAIN)
+    rows = PLAIN.copy()
     for n in named():
         c = camel(n)
         rows.append((n, "d", f"Codata.{c}()"))
