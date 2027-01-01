@@ -12,6 +12,80 @@ fn pair(m: Measured<f64>) -> String {
     )
 }
 
+fn outcome<T>(result: Result<T, Error>, encode: impl FnOnce(T) -> String) -> String {
+    match result {
+        Ok(value) => encode(value),
+        Err(error) => format!("OutOfRange:{error}"),
+    }
+}
+
+fn years_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    // Three independent calls of the argument-free function; the field is a repetition id.
+    for repeat in 0..3 {
+        let list = ricemath_constants::years()
+            .iter()
+            .map(u16::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        writeln!(out, "years\t{repeat}\t{list}")?;
+    }
+    // All constants, supported adjustments, unsupported Rust edge years, and all year pairs.
+    for (i, c) in Constant::ALL.into_iter().enumerate() {
+        for year in [2010, 2014, 2022, 0, 2009, 2018, 2019, u16::MAX] {
+            writeln!(
+                out,
+                "value_in\t{i}\t{year}\t{}",
+                outcome(ricemath_constants::value_in(c, year), |v| format!(
+                    "{:016x}",
+                    v.to_bits()
+                ))
+            )?;
+            writeln!(
+                out,
+                "value_in_f32\t{i}\t{year}\t{}",
+                outcome(ricemath_constants::value_in_f32(c, year), |v| format!(
+                    "{:08x}",
+                    v.to_bits()
+                ))
+            )?;
+            writeln!(
+                out,
+                "measured_in\t{i}\t{year}\t{}",
+                outcome(ricemath_constants::measured_in(c, year), pair)
+            )?;
+            writeln!(
+                out,
+                "measured_in_f32\t{i}\t{year}\t{}",
+                outcome(ricemath_constants::measured_in_f32(c, year), pair)
+            )?;
+            writeln!(
+                out,
+                "is_exact_in\t{i}\t{year}\t{}",
+                outcome(ricemath_constants::is_exact_in(c, year), |v| v.to_string())
+            )?;
+            for to in [2010, 2014, 2022, 0, 2009, 2018, 2019, u16::MAX] {
+                writeln!(
+                    out,
+                    "change_in_sigma\t{i}\t{year}\t{to}\t{}",
+                    outcome(
+                        ricemath_constants::change_in_sigma(c, year, to),
+                        |v| format!("{:016x}", v.to_bits())
+                    )
+                )?;
+                writeln!(
+                    out,
+                    "change_in_sigma_f32\t{i}\t{year}\t{to}\t{}",
+                    outcome(
+                        ricemath_constants::change_in_sigma_f32(c, year, to),
+                        |v| format!("{:08x}", v.to_bits())
+                    )
+                )?;
+            }
+        }
+    }
+    Ok(())
+}
+
 fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Every constant includes all accessor examples and the Rust table-test edges.
     for (i, c) in Constant::ALL.into_iter().enumerate() {
@@ -28,6 +102,7 @@ fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
         writeln!(out, "name\t{i}\t{}", name(c))?;
         writeln!(out, "key\t{i}\t{}", key(c))?;
     }
+    years_table(out)?;
     // Inputs from codata_table and the native constructor edge tests.
     let inputs = [
         (1.0, -1.0),
@@ -157,6 +232,14 @@ mod tests {
             );
         }
         for function in [
+            "years",
+            "value_in",
+            "value_in_f32",
+            "measured_in",
+            "measured_in_f32",
+            "is_exact_in",
+            "change_in_sigma",
+            "change_in_sigma_f32",
             "Measured.new",
             "Measured.exact",
             "Measured.value",

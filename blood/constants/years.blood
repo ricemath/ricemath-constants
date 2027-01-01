@@ -1,0 +1,65 @@
+namespace ricemath_constants
+
+priv const YEARS: [u16; 3] = [2010, 2014, 2022]
+
+pub fn years() -> [u16; 3] { YEARS }
+
+priv fn bad_year(input: str) -> Error {
+    Error.OutOfRange { input: input.clone(), rule: "the library has no adjustment of this year, see `years()`" }
+}
+
+priv fn row(c: Constant, year: u16, input: str) -> (f64, f64) fails { Error } {
+    if year == 2022 {
+        let e = entry(c)
+        return (e.value, e.uncertainty)
+    }
+    let table: [(str, f64, f64)] = match year {
+        2010 => TABLE_2010,
+        2014 => TABLE_2014,
+        _ => { fail bad_year(input) },
+    }
+    let k = key(c)
+    for r in table {
+        if r.0 == k { return (r.1, r.2) }
+    }
+    fail Error.OutOfRange { input: "c", rule: "the constant is not in the adjustment of this year" }
+}
+
+pub fn value_in(c: Constant, year: u16) -> f64 fails { Error } {
+    row(c, year, "year")?.0
+}
+
+pub fn measured_in(c: Constant, year: u16) -> Measured fails { Error } {
+    let r = row(c, year, "year")?
+    if r.1 > 0.0 {
+        Measured.new(r.0, r.1) catch { UncertainError.BadStdDev { .. } => Measured.exact(r.0) }
+    } else { Measured.exact(r.0) }
+}
+
+pub fn is_exact_in(c: Constant, year: u16) -> bool fails { Error } {
+    row(c, year, "year")?.1 == 0.0
+}
+
+pub fn change_in_sigma(c: Constant, from_year: u16, to_year: u16) -> f64 fails { Error } {
+    let r0 = row(c, from_year, "from_year")?
+    let r1 = row(c, to_year, "to_year")?
+    if r0.1 > 0.0 { (r1.0 - r0.0) / r0.1 }
+    else { fail Error.OutOfRange { input: "from_year", rule: "the constant is exact in that year, so it has no uncertainty to divide by" } }
+}
+
+// src/generated/years.rs computes in f64 and rounds once, including subnormal results.
+priv fn years_single(x: f64) -> f32 fails { Error } {
+    let y = x.to_f32()
+    if std.f32.is_finite(y) || !std.f64.is_finite(x) { y }
+    else { fail Error.OutOfRange { input: "`f32` result", rule: "it is outside the range of `f32`" } }
+}
+
+pub fn value_in_f32(c: Constant, year: u16) -> f32 fails { Error } {
+    years_single(value_in(c, year)?)?
+}
+pub fn measured_in_f32(c: Constant, year: u16) -> Measured fails { Error } {
+    measured_in(c, year)?
+}
+pub fn change_in_sigma_f32(c: Constant, from_year: u16, to_year: u16) -> f32 fails { Error } {
+    years_single(change_in_sigma(c, from_year, to_year)?)?
+}

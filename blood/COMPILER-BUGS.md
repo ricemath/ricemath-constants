@@ -58,3 +58,21 @@ pub fn main() -> i32 { 1 }
 Use `pub fn main() -> u8 { 1 }` to report an unsuccessful comparison without an
 uncaught failure after the final diagnostic. This is a language limit, not a
 compiler fault; no ported function is blocked.
+
+### Array membership
+
+Fixed arrays have no `.contains` method in 0.0.25. This is a library enhancement,
+not a compiler fault. A small complete program is:
+
+```blood
+namespace limits
+pub fn main() {
+    let names: [str; 1] = ["years"]
+    let found = names.contains("years")
+    assert found
+}
+```
+
+With `package.blood` containing `Package { name: "limits", version: "0.1.0", caps: [] }`,
+`blood check` rejects the call with `no method .contains on [str; 1]`.
+The replay uses an explicit loop to compare each array element instead.
