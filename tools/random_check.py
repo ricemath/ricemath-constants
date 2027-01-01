@@ -330,7 +330,7 @@ def sample(library: Library | StandIn, function: Function, rng: random.Random,
         inputs = draw(function, rng, ranges, example)
         assert inputs is not None
         status, result = library.call(function, inputs)
-        if status == 0 or remaining == 0:
+        if 0 in (status, remaining):
             return status, inputs, result
         remaining -= 1
 
