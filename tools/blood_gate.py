@@ -99,6 +99,26 @@ def restrictions(root: Path) -> list[str]:
                 )
             call = re.search(r"\b(" + "|".join(MATH) + r")\s*\(", text)
             require(path, call is None, f"prohibited math call: {call[1] if call else ''}")
+    # Source declaration order defines the group: measured getters count separately.
+    rust = (root / "src/named.rs").read_text(encoding="utf-8")
+    declarations = re.findall(r"^pub (?:const )?fn (\w+)\(", rust, re.MULTILINE)[:20]
+    generated = (root / "src/generated/named.rs").read_text(encoding="utf-8")
+    twins = [name + "_f32" for name in declarations
+             if re.search(r"pub fn " + name + r"_f32\(", generated)]
+    required = set(declarations + twins)
+    named = root / "blood/constants/named.blood"
+    text = named.read_text(encoding="utf-8")
+    exports = re.findall(r"^pub fn (\w+)\s*\(", code(text), re.MULTILINE)
+    omitted = set(re.findall(r"^// Not ported: (\w+): .+", text, re.MULTILINE))
+    require(named, len(exports) == len(set(exports)), "duplicate named export")
+    require(named, set(exports).isdisjoint(omitted), "export is also marked not ported")
+    require(named, set(exports) | omitted == required, "named group differs from declarations 1–20")
+    replay = root / "blood/check/named.blood"
+    text = code(replay.read_text(encoding="utf-8"))
+    inventory = re.search(r"NAMED_FUNCTIONS: \[str; \d+\] = \[(.*?)\]", text, re.DOTALL)
+    names = re.findall(r'"(\w+)"', inventory[1]) if inventory else []
+    require(replay, len(names) == len(set(names)), "duplicate named replay export")
+    require(replay, set(names) == set(exports), "named export has no replay inventory or vice versa")
     return errors
 
 
@@ -135,6 +155,9 @@ def self_test() -> None:
         root = Path(directory)
         shutil.copytree(ROOT / "blood", root / "blood", ignore=shutil.ignore_patterns(".blood"))
         shutil.copyfile(ROOT / "Cargo.toml", root / "Cargo.toml")
+        (root / "src/generated").mkdir(parents=True)
+        for source in ("named.rs", "generated/named.rs"):
+            shutil.copyfile(ROOT / "src" / source, root / "src" / source)
         assert not restrictions(root), restrictions(root)
         cases = [
             ("workspace.blood", 'toolchain: "0.0.25"', ""),
@@ -148,6 +171,11 @@ def self_test() -> None:
             ("constants/lib.blood", "", "\nstd.sys.Fs.read()\n"),
         ]
         cases += [("constants/lib.blood", "", f"\nstd.f64.{name} (0.0)\n") for name in MATH]
+        cases += [
+            ("constants/named.blood", "pub fn speed_of_light()", "pub fn unknown()"),
+            ("constants/named.blood", "", "\npub fn extra() -> f64 { 0.0 }\n"),
+            ("check/named.blood", '"speed_of_light",', '"unknown",'),
+        ]
         for name, old, new in cases:
             path = root / "blood" / name
             original = path.read_text(encoding="utf-8")
