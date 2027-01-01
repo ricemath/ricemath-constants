@@ -117,9 +117,9 @@ The recommended value of a constant, in the unit of `unit`.
 
 - Units: see `unit`. Valid range: any `Constant`. Errors: none.
 - Example (tested): `value(Constant::SpeedOfLight) == 299792458.0`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#value](../methods/lib.md#value)
 
 **How it fits:** After [`find`](#find) or [`from_key`](#from_key), pass the constant here and use [`unit`](#unit) to label the result. Use [`measured`](#measured) instead to retain its uncertainty.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#value](../methods/lib.md#value)
 
 ## `uncertainty`
 
@@ -129,9 +129,9 @@ The standard uncertainty, in the unit of `unit`; 0 when exact.
 
 - Units: see `unit`. Valid range: any `Constant`. Errors: none.
 - Example (tested): `uncertainty(Constant::Planck) == 0.0`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#uncertainty](../methods/lib.md#uncertainty)
 
 **How it fits:** Read this alongside [`value`](#value) in the same unit, or use [`measured`](#measured) to keep them together. Use [`relative_uncertainty`](#relative_uncertainty) for a comparison without a unit.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#uncertainty](../methods/lib.md#uncertainty)
 
 ## `relative_uncertainty`
 
@@ -141,9 +141,9 @@ uncertainty / |value|, no unit; 0 when exact.
 
 - Units: none (a ratio). Valid range: any `Constant`. Errors: none.
 - Example (tested): `relative_uncertainty(Constant::FineStructureConstant) is about 1.6e-10`
-- Sources: defined by this library; method: [lib.md#relative_uncertainty](../methods/lib.md#relative_uncertainty)
 
 **How it fits:** Use this instead of [`uncertainty`](#uncertainty) when comparing uncertainty across constants with different units. [`measured`](#measured) retains the uncertainty in the value’s own unit.
+- Sources: defined by this library; method: [lib.md#relative_uncertainty](../methods/lib.md#relative_uncertainty)
 
 ## `unit`
 
@@ -153,9 +153,9 @@ The unit as the document prints it in ASCII; `1` when the number has no unit.
 
 - Units: none (the text is the unit). Valid range: any `Constant`. Errors: none.
 - Example (tested): `unit(Constant::SpeedOfLight) == "m s-1"`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#unit](../methods/lib.md#unit)
 
 **How it fits:** Use this after [`value`](#value) or [`value_in`](#value_in) to label the number. Pair it with [`name`](#name) for a readable result.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#unit](../methods/lib.md#unit)
 
 ## `is_exact`
 
@@ -165,9 +165,9 @@ True when the constant has no uncertainty.
 
 - Units: see `unit`. Valid range: any `Constant`. Errors: none.
 - Example (tested): `is_exact(Constant::BoltzmannConstant) is true`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#is_exact](../methods/lib.md#is_exact)
 
 **How it fits:** Check this before deciding whether [`uncertainty`](#uncertainty) contributes to a calculation. Use [`is_exact_in`](#is_exact_in) when the adjustment year matters.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#is_exact](../methods/lib.md#is_exact)
 
 ## `measured`
 
@@ -177,9 +177,9 @@ The value with its standard uncertainty, for a calculation with uncertainty.
 
 - Units: see `unit`. Valid range: any `Constant`. Errors: none.
 - Example (tested): `measured(Constant::ElectronMass).std_dev() > 0.0`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#measured](../methods/lib.md#measured)
 
 **How it fits:** Use this in place of separate [`value`](#value) and [`uncertainty`](#uncertainty) calls. Read its fields with the [`Measured` accessors](#measurednew-measuredexact-measuredvalue-measuredstd_dev), or use [`measured_in`](#measured_in) for a chosen year.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#measured](../methods/lib.md#measured)
 
 ## `name`
 
@@ -189,9 +189,9 @@ The name in plain words.
 
 - Units: see `unit`. Valid range: any `Constant`. Errors: none.
 - Example (tested): `name(Constant::SpeedOfLight) == "speed of light in vacuum"`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#name](../methods/lib.md#name)
 
 **How it fits:** Use this after [`find`](#find) or [`search`](#search) to label a match. Use [`key`](#key) instead when saving its identifier for later lookup.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lib.md#name](../methods/lib.md#name)
 
 ## `key`
 
@@ -201,9 +201,9 @@ The key in snake case, as in spec/constants.tsv.
 
 - Units: see `unit`. Valid range: any `Constant`. Errors: none.
 - Example (tested): `key(Constant::SpeedOfLight) == "speed_of_light"`
-- Sources: defined by this library; method: [lib.md#key](../methods/lib.md#key)
 
 **How it fits:** Save this text and pass it to [`from_key`](#from_key) to recover the constant. Use [`name`](#name) for a label intended for readers.
+- Sources: defined by this library; method: [lib.md#key](../methods/lib.md#key)
 
 ## Types
 
@@ -232,9 +232,9 @@ The SI value of the speed of light, in m s-1. `speed_of_light_u()` gives a `Meas
 
 - Units: m s-1. Valid range: no argument. Errors: none.
 - Example (tested): `speed_of_light() == value(Constant::SpeedOfLight)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#speed_of_light](../methods/named.md#speed_of_light)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `speed_of_light_u()` keeps its uncertainty. See [`vacuum_permittivity`](#vacuum_permittivity) for electric and magnetic constants.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#speed_of_light](../methods/named.md#speed_of_light)
 
 ## `planck`
 
@@ -244,9 +244,9 @@ The SI value of the planck, in J Hz-1. `planck_u()` gives a `Measured`.
 
 - Units: J Hz-1. Valid range: no argument. Errors: none.
 - Example (tested): `planck() == value(Constant::Planck)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#planck](../methods/named.md#planck)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `planck_u()` keeps its uncertainty. See [`reduced_planck`](#reduced_planck) for calculations written with angular frequency.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#planck](../methods/named.md#planck)
 
 ## `reduced_planck`
 
@@ -256,9 +256,9 @@ The SI value of the hbar, in J s. `reduced_planck_u()` gives a `Measured`.
 
 - Units: J s. Valid range: no argument. Errors: none.
 - Example (tested): `reduced_planck() == value(Constant::Hbar)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#reduced_planck](../methods/named.md#reduced_planck)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `reduced_planck_u()` keeps its uncertainty. See [`planck`](#planck) for calculations written with ordinary frequency.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#reduced_planck](../methods/named.md#reduced_planck)
 
 ## `elementary_charge`
 
@@ -268,9 +268,9 @@ The SI value of the elementary charge, in C. `elementary_charge_u()` gives a `Me
 
 - Units: C. Valid range: no argument. Errors: none.
 - Example (tested): `elementary_charge() == value(Constant::ElementaryCharge)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#elementary_charge](../methods/named.md#elementary_charge)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `elementary_charge_u()` keeps its uncertainty. See [`faraday`](#faraday) for charge per mole.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#elementary_charge](../methods/named.md#elementary_charge)
 
 ## `boltzmann`
 
@@ -280,9 +280,9 @@ The SI value of the boltzmann constant, in J K-1. `boltzmann_u()` gives a `Measu
 
 - Units: J K-1. Valid range: no argument. Errors: none.
 - Example (tested): `boltzmann() == value(Constant::BoltzmannConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#boltzmann](../methods/named.md#boltzmann)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `boltzmann_u()` keeps its uncertainty. See [`gas_constant`](#gas_constant) for energy per mole and temperature.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#boltzmann](../methods/named.md#boltzmann)
 
 ## `avogadro`
 
@@ -292,9 +292,9 @@ The SI value of the avogadro constant, in mol-1. `avogadro_u()` gives a `Measure
 
 - Units: mol-1. Valid range: no argument. Errors: none.
 - Example (tested): `avogadro() == value(Constant::AvogadroConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#avogadro](../methods/named.md#avogadro)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `avogadro_u()` keeps its uncertainty. See [`atomic_mass_constant`](#atomic_mass_constant) for atomic mass scales.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#avogadro](../methods/named.md#avogadro)
 
 ## `gas_constant`
 
@@ -304,9 +304,9 @@ The SI value of the molar gas constant, in J mol-1 K-1. `gas_constant_u()` gives
 
 - Units: J mol-1 K-1. Valid range: no argument. Errors: none.
 - Example (tested): `gas_constant() == value(Constant::MolarGasConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#gas_constant](../methods/named.md#gas_constant)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `gas_constant_u()` keeps its uncertainty. See [`boltzmann`](#boltzmann) for energy per particle and temperature.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#gas_constant](../methods/named.md#gas_constant)
 
 ## `gravitation`
 
@@ -316,9 +316,9 @@ The SI value of the newtonian gravitation, in m3 kg-1 s-2. `gravitation_u()` giv
 
 - Units: m3 kg-1 s-2. Valid range: no argument. Errors: none.
 - Example (tested): `gravitation() == value(Constant::NewtonianGravitation)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#gravitation](../methods/named.md#gravitation)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `gravitation_u()` keeps its uncertainty. See [`speed_of_light`](#speed_of_light) for calculations that also need the speed of light.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#gravitation](../methods/named.md#gravitation)
 
 ## `electron_mass`
 
@@ -328,9 +328,9 @@ The SI value of the electron mass, in kg. `electron_mass_u()` gives a `Measured`
 
 - Units: kg. Valid range: no argument. Errors: none.
 - Example (tested): `electron_mass() == value(Constant::ElectronMass)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#electron_mass](../methods/named.md#electron_mass)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `electron_mass_u()` keeps its uncertainty. See [`proton_mass`](#proton_mass) for comparisons of particle masses.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#electron_mass](../methods/named.md#electron_mass)
 
 ## `proton_mass`
 
@@ -340,9 +340,9 @@ The SI value of the proton mass, in kg. `proton_mass_u()` gives a `Measured`.
 
 - Units: kg. Valid range: no argument. Errors: none.
 - Example (tested): `proton_mass() == value(Constant::ProtonMass)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#proton_mass](../methods/named.md#proton_mass)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `proton_mass_u()` keeps its uncertainty. See [`neutron_mass`](#neutron_mass) for comparisons of particle masses.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#proton_mass](../methods/named.md#proton_mass)
 
 ## `neutron_mass`
 
@@ -352,9 +352,9 @@ The SI value of the neutron mass, in kg. `neutron_mass_u()` gives a `Measured`.
 
 - Units: kg. Valid range: no argument. Errors: none.
 - Example (tested): `neutron_mass() == value(Constant::NeutronMass)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#neutron_mass](../methods/named.md#neutron_mass)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `neutron_mass_u()` keeps its uncertainty. See [`proton_mass`](#proton_mass) for comparisons of particle masses.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#neutron_mass](../methods/named.md#neutron_mass)
 
 ## `atomic_mass_constant`
 
@@ -364,9 +364,9 @@ The SI value of the atomic mass constant, in kg. `atomic_mass_constant_u()` give
 
 - Units: kg. Valid range: no argument. Errors: none.
 - Example (tested): `atomic_mass_constant() == value(Constant::AtomicMassConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#atomic_mass_constant](../methods/named.md#atomic_mass_constant)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `atomic_mass_constant_u()` keeps its uncertainty. See [`avogadro`](#avogadro) for calculations that also count particles per mole.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#atomic_mass_constant](../methods/named.md#atomic_mass_constant)
 
 ## `fine_structure`
 
@@ -376,9 +376,9 @@ The SI value of the fine structure constant, in 1. `fine_structure_u()` gives a 
 
 - Units: 1. Valid range: no argument. Errors: none.
 - Example (tested): `fine_structure() == value(Constant::FineStructureConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#fine_structure](../methods/named.md#fine_structure)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `fine_structure_u()` keeps its uncertainty. See [`elementary_charge`](#elementary_charge) for calculations that also need electric charge.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#fine_structure](../methods/named.md#fine_structure)
 
 ## `vacuum_permittivity`
 
@@ -388,9 +388,9 @@ The SI value of the epsilon 0, in F m-1. `vacuum_permittivity_u()` gives a `Meas
 
 - Units: F m-1. Valid range: no argument. Errors: none.
 - Example (tested): `vacuum_permittivity() == value(Constant::Epsilon0)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#vacuum_permittivity](../methods/named.md#vacuum_permittivity)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `vacuum_permittivity_u()` keeps its uncertainty. See [`vacuum_permeability`](#vacuum_permeability) for the magnetic constant of empty space.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#vacuum_permittivity](../methods/named.md#vacuum_permittivity)
 
 ## `vacuum_permeability`
 
@@ -400,9 +400,9 @@ The SI value of the mu 0, in N A-2. `vacuum_permeability_u()` gives a `Measured`
 
 - Units: N A-2. Valid range: no argument. Errors: none.
 - Example (tested): `vacuum_permeability() == value(Constant::Mu0)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#vacuum_permeability](../methods/named.md#vacuum_permeability)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `vacuum_permeability_u()` keeps its uncertainty. See [`vacuum_permittivity`](#vacuum_permittivity) for the electric constant of empty space.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#vacuum_permeability](../methods/named.md#vacuum_permeability)
 
 ## `stefan_boltzmann`
 
@@ -412,9 +412,9 @@ The SI value of the stefan boltzmann constant, in W m-2 K-4. `stefan_boltzmann_u
 
 - Units: W m-2 K-4. Valid range: no argument. Errors: none.
 - Example (tested): `stefan_boltzmann() == value(Constant::StefanBoltzmannConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#stefan_boltzmann](../methods/named.md#stefan_boltzmann)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `stefan_boltzmann_u()` keeps its uncertainty. See [`boltzmann`](#boltzmann) for calculations that also need a temperature-to-energy scale.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#stefan_boltzmann](../methods/named.md#stefan_boltzmann)
 
 ## `rydberg`
 
@@ -424,9 +424,9 @@ The SI value of the rydberg constant, in m-1. `rydberg_u()` gives a `Measured`.
 
 - Units: m-1. Valid range: no argument. Errors: none.
 - Example (tested): `rydberg() == value(Constant::RydbergConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#rydberg](../methods/named.md#rydberg)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `rydberg_u()` keeps its uncertainty. See [`bohr_radius`](#bohr_radius) for atomic length scales.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#rydberg](../methods/named.md#rydberg)
 
 ## `bohr_radius`
 
@@ -436,9 +436,9 @@ The SI value of the bohr radius, in m. `bohr_radius_u()` gives a `Measured`.
 
 - Units: m. Valid range: no argument. Errors: none.
 - Example (tested): `bohr_radius() == value(Constant::BohrRadius)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#bohr_radius](../methods/named.md#bohr_radius)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `bohr_radius_u()` keeps its uncertainty. See [`rydberg`](#rydberg) for atomic spectral scales.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#bohr_radius](../methods/named.md#bohr_radius)
 
 ## `bohr_magneton`
 
@@ -448,9 +448,9 @@ The SI value of the bohr magneton, in J T-1. `bohr_magneton_u()` gives a `Measur
 
 - Units: J T-1. Valid range: no argument. Errors: none.
 - Example (tested): `bohr_magneton() == value(Constant::BohrMagneton)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#bohr_magneton](../methods/named.md#bohr_magneton)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `bohr_magneton_u()` keeps its uncertainty. See [`electron_mass`](#electron_mass) for calculations that also need the electron mass.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#bohr_magneton](../methods/named.md#bohr_magneton)
 
 ## `faraday`
 
@@ -460,9 +460,9 @@ The SI value of the faraday constant, in C mol-1. `faraday_u()` gives a `Measure
 
 - Units: C mol-1. Valid range: no argument. Errors: none.
 - Example (tested): `faraday() == value(Constant::FaradayConstant)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#faraday](../methods/named.md#faraday)
 
 **How it fits:** Use this named call instead of [`value`](#value) when the constant is known in advance; `faraday_u()` keeps its uncertainty. See [`elementary_charge`](#elementary_charge) for charge per particle.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [named.md#faraday](../methods/named.md#faraday)
 
 ## `find`
 
@@ -472,9 +472,9 @@ Exact key, then symbol, then name, without regard to case.
 
 - Units: none. Valid range: any text. Errors: `LookupError` names the text.
 - Example (tested): `find("c") == Ok(Constant::SpeedOfLight)`
-- Sources: defined by this library; method: [lookup.md#find](../methods/lookup.md#find)
 
 **How it fits:** Pass the result to [`value`](#value) or [`measured`](#measured). Use [`from_key`](#from_key) for a case-sensitive key, or [`search`](#search) when only part of the text is known.
+- Sources: defined by this library; method: [lookup.md#find](../methods/lookup.md#find)
 
 ## `from_key`
 
@@ -484,9 +484,9 @@ Exact key.
 
 - Units: none. Valid range: any text. Errors: `LookupError` names the text.
 - Example (tested): `from_key("planck") == Ok(Constant::Planck)`
-- Sources: defined by this library; method: [lookup.md#from_key](../methods/lookup.md#from_key)
 
 **How it fits:** Use a key returned by [`key`](#key), then pass the result to [`value`](#value). Use [`find`](#find) instead for symbols or names.
+- Sources: defined by this library; method: [lookup.md#from_key](../methods/lookup.md#from_key)
 
 ## `search`
 
@@ -496,9 +496,9 @@ Writes matches into `out`; gives their number.
 
 - Units: none. Valid range: any text and any `out` (an empty `out` gives 0). Errors: none; the number is at most `out.len()`.
 - Example (tested): `search("neutron mass", &mut out) >= 1`
-- Sources: defined by this library; method: [lookup.md#search](../methods/lookup.md#search)
 
 **How it fits:** Choose a returned constant and pass it to [`name`](#name) or [`value`](#value). This [linear search](https://en.wikipedia.org/wiki/Linear_search) writes into your buffer; use [`find`](#find) for a single exact match.
+- Sources: defined by this library; method: [lookup.md#search](../methods/lookup.md#search)
 
 ## `list`
 
@@ -508,9 +508,9 @@ All constants.
 
 - Units: none. Valid range: no argument. Errors: none.
 - Example (tested): `list().count() == 226`
-- Sources: defined by this library; method: [lookup.md#list](../methods/lookup.md#list)
 
 **How it fits:** Visit each constant and call [`name`](#name), [`key`](#key) or [`value`](#value) for each entry. Use [`search`](#search) instead to restrict the results to matching text.
+- Sources: defined by this library; method: [lookup.md#list](../methods/lookup.md#list)
 
 ## `codata_year`
 
@@ -520,9 +520,9 @@ The CODATA year.
 
 - Units: none (a year). Valid range: no argument. Errors: none.
 - Example (tested): `codata_year() == 2022`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lookup.md#codata_year](../methods/lookup.md#codata_year)
 
 **How it fits:** Read this to identify the adjustment used by [`value`](#value) and [`measured`](#measured). Use [`years`](#years) to see the choices for [`value_in`](#value_in).
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [lookup.md#codata_year](../methods/lookup.md#codata_year)
 
 ## Earlier adjustments
 
@@ -539,9 +539,9 @@ The value of a constant in the adjustment of `year`.
 
 - Units: see `unit`. Valid range: `year` in `years()`; `c` in that adjustment. Errors: `OutOfRange` names `year` or `c`.
 - Example (tested): `value_in(Constant::Planck, 2014) == Ok(6.62607004e-34)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2010 (Table XLI); CODATA Recommended Values of the Fundamental Physical Constants: 2014 (Table II); CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [years.md#value_in](../methods/years.md#value_in)
 
 **How it fits:** Choose a year from [`years`](#years) before calling this function. Use [`measured_in`](#measured_in) to retain uncertainty, or [`value`](#value) for the default adjustment.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2010 (Table XLI); CODATA Recommended Values of the Fundamental Physical Constants: 2014 (Table II); CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [years.md#value_in](../methods/years.md#value_in)
 
 ## `measured_in`
 
@@ -551,9 +551,9 @@ The value and standard uncertainty of a constant in the adjustment of `year`.
 
 - Units: see `unit`. Valid range: as `value_in`. Errors: as `value_in`.
 - Example (tested): `measured_in(Constant::Planck, 2014)?.std_dev() == 8.1e-42`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2010 (Table XLI); CODATA Recommended Values of the Fundamental Physical Constants: 2014 (Table II); CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [years.md#measured_in](../methods/years.md#measured_in)
 
 **How it fits:** Use this instead of [`value_in`](#value_in) when a calculation needs uncertainty. Check [`is_exact_in`](#is_exact_in) for the same year, or use [`measured`](#measured) for the default adjustment.
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2010 (Table XLI); CODATA Recommended Values of the Fundamental Physical Constants: 2014 (Table II); CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [years.md#measured_in](../methods/years.md#measured_in)
 
 ## `is_exact_in`
 
@@ -563,9 +563,9 @@ True when the constant is exact in that adjustment (the Planck constant is not e
 
 - Units: none. Valid range: as `value_in`. Errors: as `value_in`.
 - Example (tested): `is_exact_in(Constant::Planck, 2014) == Ok(false)`
-- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2010 (Table XLI); CODATA Recommended Values of the Fundamental Physical Constants: 2014 (Table II); CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [years.md#is_exact_in](../methods/years.md#is_exact_in)
 
 **How it fits:** Use the same year as [`value_in`](#value_in) or [`measured_in`](#measured_in). An exact starting value cannot be used by [`change_in_sigma`](#change_in_sigma).
+- Sources: CODATA Recommended Values of the Fundamental Physical Constants: 2010 (Table XLI); CODATA Recommended Values of the Fundamental Physical Constants: 2014 (Table II); CODATA Recommended Values of the Fundamental Physical Constants: 2022 (Table XXXIII); method: [years.md#is_exact_in](../methods/years.md#is_exact_in)
 
 ## `years`
 
@@ -575,9 +575,9 @@ The years of the adjustments that the library has.
 
 - Units: none. Valid range: none. Errors: none.
 - Example (tested): `years() == [2010, 2014, 2022]`
-- Sources: defined by this library; method: [years.md#years](../methods/years.md#years)
 
 **How it fits:** Choose a returned year before calling [`value_in`](#value_in), [`measured_in`](#measured_in) or [`is_exact_in`](#is_exact_in). [`codata_year`](#codata_year) gives the default year instead.
+- Sources: defined by this library; method: [years.md#years](../methods/years.md#years)
 
 ## `change_in_sigma`
 
@@ -588,9 +588,9 @@ The years of the adjustments that the library has.
 - Units: none (a count of standard uncertainties). Valid range: both years in `years()`; `c` in both; `c` not exact in `from_year`.
   Errors: `OutOfRange` names `from_year`, `to_year` or `c`; an exact `from_year` value names `from_year`.
 - Example (tested): `change_in_sigma(Constant::Planck, 2010, 2014)` is finite
-- Sources: defined by this library; method: [years.md#change_in_sigma](../methods/years.md#change_in_sigma)
 
 **How it fits:** Choose the years with [`years`](#years) and inspect the values with [`value_in`](#value_in). This [standard-score](https://en.wikipedia.org/wiki/Standard_score) comparison uses the starting uncertainty; check [`is_exact_in`](#is_exact_in) before using an exact starting value.
+- Sources: defined by this library; method: [years.md#change_in_sigma](../methods/years.md#change_in_sigma)
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
