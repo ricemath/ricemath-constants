@@ -109,11 +109,15 @@ public final class Main {
 
     /** The first constant that is not exact in 2010 and 2014 (a change in sigma needs an uncertainty). */
     private static int measuredConstant() {
-        int c = 0;
-        while (Codata.isExactIn(c, 2010) || Codata.isExactIn(c, 2014)) {
-            c++;
+        for (int c = 0; ; c++) {
+            try {
+                if (!Codata.isExactIn(c, 2010) && !Codata.isExactIn(c, 2014)) {
+                    return c;
+                }
+            } catch (ConstantsException e) {
+                continue; // the constant is not in both adjustments
+            }
         }
-        return c;
     }
 
     /** Each single-precision form is the plain result rounded one time (the example: constant 1, years 2010 and 2014). */
