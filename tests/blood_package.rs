@@ -2,7 +2,8 @@
 use std::{fs, path::Path};
 
 fn read(path: &str) -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).expect("package source exists")
+    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
+        .expect("package source exists")
 }
 
 #[test]
@@ -80,17 +81,20 @@ fn native_package_isolation() {
     for folder in ["blood", "blood/constants", "blood/check"] {
         for path in blood_files(&root.join(folder)) {
             let text = fs::read_to_string(&path).expect("Blood source is readable");
-            for line in text.lines().filter(|line| !line.trim_start().starts_with("//")) {
+            for line in text
+                .lines()
+                .filter(|line| !line.trim_start().starts_with("//"))
+            {
                 assert!(!line.split_whitespace().any(|word| word == "extern"));
                 assert!(!line.contains("ffi:"));
                 if folder == "blood/constants" && !path.ends_with("package.blood") {
                     assert!(text.starts_with("namespace ricemath_constants\n"));
                     for function in [
-                        "exp", "exp2", "expm1", "ln", "log1p", "log2", "log10", "pow",
-                        "sin", "cos", "sin_cos", "tan", "asin", "acos", "atan", "atan2",
-                        "sinh", "cosh", "tanh", "cbrt", "hypot", "erf", "erfc",
+                        "exp", "exp2", "expm1", "ln", "log1p", "log2", "log10", "pow", "sin",
+                        "cos", "sin_cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
+                        "tanh", "cbrt", "hypot", "erf", "erfc",
                     ] {
-                        assert!(!line.contains(&format!(".{function}("))));
+                        assert!(!line.contains(&format!(".{function}(")));
                     }
                     assert!(!line.contains("_ratio(") && !line.contains("_i64("));
                     assert!(!line.contains("_u(") && !line.contains("_propagate("));
@@ -111,7 +115,12 @@ fn native_unit_coverage() {
     let errors = read("blood/constants/error_tests.blood");
     assert!(errors.contains("rejects every Rust invalid standard deviation"));
     assert!(errors.contains("constructor accepts Rust zero and unchecked value edges"));
-    for file in ["lib_tests", "error_tests", "table_2010_tests", "table_2014_tests"] {
+    for file in [
+        "lib_tests",
+        "error_tests",
+        "table_2010_tests",
+        "table_2014_tests",
+    ] {
         let source = read(&format!("blood/constants/{file}.blood"));
         assert!(!source.contains("@skip") && !source.contains("@target"));
     }
@@ -122,9 +131,20 @@ fn compiler_fault_record() {
     let text = read("blood/COMPILER-BUGS.md");
     assert!(text.starts_with("# Blood compiler fault records\n"));
     assert!(!text.contains("<!-- user-page -->"));
-    for part in ["reproducer", "package.blood", "commands", "blood --version",
-        "Operating system", "architecture", "Expected output", "actual output",
-        "full messages", "Workaround", "attempts", "sizes"] {
+    for part in [
+        "reproducer",
+        "package.blood",
+        "commands",
+        "blood --version",
+        "Operating system",
+        "architecture",
+        "Expected output",
+        "actual output",
+        "full messages",
+        "Workaround",
+        "attempts",
+        "sizes",
+    ] {
         assert!(text.contains(part), "{part}");
     }
 }
