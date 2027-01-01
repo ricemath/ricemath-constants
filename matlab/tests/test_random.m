@@ -107,7 +107,9 @@ function msg = check_case(name, inputs, want, has_m, native_limit)
   if ~is_f32 && ~is_u, return; end
   if is_f32, base = name(1:end-4); else, base = name(1:end-2); end
   plain_has_m = exist(fullfile(fileparts(mfilename('fullpath')), '..', '+ricemath/+constants', [base '.m']), 'file') == 2;
-  plain = call(base, plain_has_m, cellfun(@double, inputs, 'UniformOutput', false), nout);
+  plain_nout = nout;
+  if is_u, plain_nout = 1; end   % the plain getter gives the value only
+  plain = call(base, plain_has_m, cellfun(@double, inputs, 'UniformOutput', false), plain_nout);
   plainv = cellfun(@double, plain);
   if is_f32
     expected = double(single(plainv));
