@@ -84,8 +84,7 @@ precision result of the C library. Both give the same `Float`.
 ```swift
 print(try Codata.speedOfLightF32())
 print(try Codata.planckF32())
-let m = try Codata.measuredInF32(try Codata.fromKey("planck"), 2014)
-print(m.value, m.stdDev)
+print(try Codata.valueInF32(try Codata.fromKey("planck"), 2014))
 ```
 
 The output:
@@ -93,7 +92,7 @@ The output:
 ```text
 2.99792448e+08
 6.62607e-34
-6.62607e-34 8.1e-41
+6.62607e-34
 ```
 
 This package has no ratio form and no integer form: no function of the C library has an input or a result
