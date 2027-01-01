@@ -3,3 +3,4 @@ I will port years in the same arithmetic order as Rust and extend native tests a
 I will run focused offline checks and individual integration checks, leaving the full gate to review.
 The existing table/replay safeguards are intact; years and generated f32 wrappers are now ported. mw-test is incompatible with Cargo (--collect-only); direct focused Cargo checks will prove the change.
 The Rust coverage test failed before the port, as required. Replay now covers every constant and supported/invalid year pair; I am resolving Blood syntax differences and generating native expectations directly from Rust tables.
+Individual generators, bibliography, names, page, scope and lint checks passed. Workspace tests exposed missing C-build prerequisites in existing C/Python tests; I will build that library separately, then rerun the affected tests. Blood remains native-only.

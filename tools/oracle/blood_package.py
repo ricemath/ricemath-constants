@@ -113,7 +113,7 @@ def generated() -> dict[str, str]:
                 f"    assert measured_in(.{variant}, {year})?.value() == {value}",
                 f"    assert measured_in(.{variant}, {year})?.std_dev() == {sigma}",
                 f"    assert is_exact_in(.{variant}, {year})? == ({sigma}f64 == 0.0)",
-                f"    assert value_in_f32(.{variant}, {year})? == ({value}).to_f32()",
+                f"    assert value_in_f32(.{variant}, {year})? == ({value}f64).to_f32()",
                 f"    assert measured_in_f32(.{variant}, {year})?"
                 f" == measured_in(.{variant}, {year})?",
             ]

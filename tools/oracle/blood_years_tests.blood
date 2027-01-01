@@ -1,19 +1,19 @@
 // Error cases and invariants mirror tests/earlier_years.rs; no numeric fixture results.
 priv fn rejected_year(c: Constant, year: u16, expected: Error) {
     let errors: u64 = 0
-    let _ = value_in(c, year) catch { e => { assert e == expected
+    let _: f64 = value_in(c, year) catch { e => { assert e == expected
         errors += 1
         0.0 } }
-    let _ = value_in_f32(c, year) catch { e => { assert e == expected
+    let _: f32 = value_in_f32(c, year) catch { e => { assert e == expected
         errors += 1
         0.0f32 } }
-    let _ = measured_in(c, year) catch { e => { assert e == expected
+    let _: Measured = measured_in(c, year) catch { e => { assert e == expected
         errors += 1
         Measured.exact(0.0) } }
-    let _ = measured_in_f32(c, year) catch { e => { assert e == expected
+    let _: Measured = measured_in_f32(c, year) catch { e => { assert e == expected
         errors += 1
         Measured.exact(0.0) } }
-    let _ = is_exact_in(c, year) catch { e => { assert e == expected
+    let _: bool = is_exact_in(c, year) catch { e => { assert e == expected
         errors += 1
         false } }
     assert errors == 5
@@ -21,10 +21,10 @@ priv fn rejected_year(c: Constant, year: u16, expected: Error) {
 
 priv fn rejected_sigma(c: Constant, from: u16, to: u16, expected: Error) {
     let errors: u64 = 0
-    let _ = change_in_sigma(c, from, to) catch { e => { assert e == expected
+    let _: f64 = change_in_sigma(c, from, to) catch { e => { assert e == expected
         errors += 1
         0.0 } }
-    let _ = change_in_sigma_f32(c, from, to) catch { e => { assert e == expected
+    let _: f32 = change_in_sigma_f32(c, from, to) catch { e => { assert e == expected
         errors += 1
         0.0f32 } }
     assert errors == 2

@@ -7,73 +7,73 @@ test "years normal values measured forms exactness and f32 rounding" {
     assert measured_in(.Planck, 2010)?.value() == 6.626_069_57e-34
     assert measured_in(.Planck, 2010)?.std_dev() == 2.9e-41
     assert is_exact_in(.Planck, 2010)? == (2.9e-41f64 == 0.0)
-    assert value_in_f32(.Planck, 2010)? == (6.626_069_57e-34).to_f32()
+    assert value_in_f32(.Planck, 2010)? == (6.626_069_57e-34f64).to_f32()
     assert measured_in_f32(.Planck, 2010)? == measured_in(.Planck, 2010)?
     assert value_in(.BoltzmannConstant, 2010)? == 1.380_648_8e-23
     assert measured_in(.BoltzmannConstant, 2010)?.value() == 1.380_648_8e-23
     assert measured_in(.BoltzmannConstant, 2010)?.std_dev() == 1.3e-29
     assert is_exact_in(.BoltzmannConstant, 2010)? == (1.3e-29f64 == 0.0)
-    assert value_in_f32(.BoltzmannConstant, 2010)? == (1.380_648_8e-23).to_f32()
+    assert value_in_f32(.BoltzmannConstant, 2010)? == (1.380_648_8e-23f64).to_f32()
     assert measured_in_f32(.BoltzmannConstant, 2010)? == measured_in(.BoltzmannConstant, 2010)?
     assert value_in(.SpeedOfLight, 2010)? == 299_792_458.0
     assert measured_in(.SpeedOfLight, 2010)?.value() == 299_792_458.0
     assert measured_in(.SpeedOfLight, 2010)?.std_dev() == 0.0
     assert is_exact_in(.SpeedOfLight, 2010)? == (0.0f64 == 0.0)
-    assert value_in_f32(.SpeedOfLight, 2010)? == (299_792_458.0).to_f32()
+    assert value_in_f32(.SpeedOfLight, 2010)? == (299_792_458.0f64).to_f32()
     assert measured_in_f32(.SpeedOfLight, 2010)? == measured_in(.SpeedOfLight, 2010)?
     assert value_in(.Planck, 2014)? == 6.626_070_04e-34
     assert measured_in(.Planck, 2014)?.value() == 6.626_070_04e-34
     assert measured_in(.Planck, 2014)?.std_dev() == 8.1e-42
     assert is_exact_in(.Planck, 2014)? == (8.1e-42f64 == 0.0)
-    assert value_in_f32(.Planck, 2014)? == (6.626_070_04e-34).to_f32()
+    assert value_in_f32(.Planck, 2014)? == (6.626_070_04e-34f64).to_f32()
     assert measured_in_f32(.Planck, 2014)? == measured_in(.Planck, 2014)?
     assert value_in(.BoltzmannConstant, 2014)? == 1.380_648_52e-23
     assert measured_in(.BoltzmannConstant, 2014)?.value() == 1.380_648_52e-23
     assert measured_in(.BoltzmannConstant, 2014)?.std_dev() == 7.9e-30
     assert is_exact_in(.BoltzmannConstant, 2014)? == (7.9e-30f64 == 0.0)
-    assert value_in_f32(.BoltzmannConstant, 2014)? == (1.380_648_52e-23).to_f32()
+    assert value_in_f32(.BoltzmannConstant, 2014)? == (1.380_648_52e-23f64).to_f32()
     assert measured_in_f32(.BoltzmannConstant, 2014)? == measured_in(.BoltzmannConstant, 2014)?
     assert value_in(.SpeedOfLight, 2014)? == 299_792_458.0
     assert measured_in(.SpeedOfLight, 2014)?.value() == 299_792_458.0
     assert measured_in(.SpeedOfLight, 2014)?.std_dev() == 0.0
     assert is_exact_in(.SpeedOfLight, 2014)? == (0.0f64 == 0.0)
-    assert value_in_f32(.SpeedOfLight, 2014)? == (299_792_458.0).to_f32()
+    assert value_in_f32(.SpeedOfLight, 2014)? == (299_792_458.0f64).to_f32()
     assert measured_in_f32(.SpeedOfLight, 2014)? == measured_in(.SpeedOfLight, 2014)?
     assert value_in(.Planck, 2022)? == 6.626_070_15e-34
     assert measured_in(.Planck, 2022)?.value() == 6.626_070_15e-34
     assert measured_in(.Planck, 2022)?.std_dev() == 0.0
     assert is_exact_in(.Planck, 2022)? == (0.0f64 == 0.0)
-    assert value_in_f32(.Planck, 2022)? == (6.626_070_15e-34).to_f32()
+    assert value_in_f32(.Planck, 2022)? == (6.626_070_15e-34f64).to_f32()
     assert measured_in_f32(.Planck, 2022)? == measured_in(.Planck, 2022)?
     assert value_in(.BoltzmannConstant, 2022)? == 1.380_649e-23
     assert measured_in(.BoltzmannConstant, 2022)?.value() == 1.380_649e-23
     assert measured_in(.BoltzmannConstant, 2022)?.std_dev() == 0.0
     assert is_exact_in(.BoltzmannConstant, 2022)? == (0.0f64 == 0.0)
-    assert value_in_f32(.BoltzmannConstant, 2022)? == (1.380_649e-23).to_f32()
+    assert value_in_f32(.BoltzmannConstant, 2022)? == (1.380_649e-23f64).to_f32()
     assert measured_in_f32(.BoltzmannConstant, 2022)? == measured_in(.BoltzmannConstant, 2022)?
     assert value_in(.SpeedOfLight, 2022)? == 299_792_458.0
     assert measured_in(.SpeedOfLight, 2022)?.value() == 299_792_458.0
     assert measured_in(.SpeedOfLight, 2022)?.std_dev() == 0.0
     assert is_exact_in(.SpeedOfLight, 2022)? == (0.0f64 == 0.0)
-    assert value_in_f32(.SpeedOfLight, 2022)? == (299_792_458.0).to_f32()
+    assert value_in_f32(.SpeedOfLight, 2022)? == (299_792_458.0f64).to_f32()
     assert measured_in_f32(.SpeedOfLight, 2022)? == measured_in(.SpeedOfLight, 2022)?
 }
 // Error cases and invariants mirror tests/earlier_years.rs; no numeric fixture results.
 priv fn rejected_year(c: Constant, year: u16, expected: Error) {
     let errors: u64 = 0
-    let _ = value_in(c, year) catch { e => { assert e == expected
+    let _: f64 = value_in(c, year) catch { e => { assert e == expected
         errors += 1
         0.0 } }
-    let _ = value_in_f32(c, year) catch { e => { assert e == expected
+    let _: f32 = value_in_f32(c, year) catch { e => { assert e == expected
         errors += 1
         0.0f32 } }
-    let _ = measured_in(c, year) catch { e => { assert e == expected
+    let _: Measured = measured_in(c, year) catch { e => { assert e == expected
         errors += 1
         Measured.exact(0.0) } }
-    let _ = measured_in_f32(c, year) catch { e => { assert e == expected
+    let _: Measured = measured_in_f32(c, year) catch { e => { assert e == expected
         errors += 1
         Measured.exact(0.0) } }
-    let _ = is_exact_in(c, year) catch { e => { assert e == expected
+    let _: bool = is_exact_in(c, year) catch { e => { assert e == expected
         errors += 1
         false } }
     assert errors == 5
@@ -81,10 +81,10 @@ priv fn rejected_year(c: Constant, year: u16, expected: Error) {
 
 priv fn rejected_sigma(c: Constant, from: u16, to: u16, expected: Error) {
     let errors: u64 = 0
-    let _ = change_in_sigma(c, from, to) catch { e => { assert e == expected
+    let _: f64 = change_in_sigma(c, from, to) catch { e => { assert e == expected
         errors += 1
         0.0 } }
-    let _ = change_in_sigma_f32(c, from, to) catch { e => { assert e == expected
+    let _: f32 = change_in_sigma_f32(c, from, to) catch { e => { assert e == expected
         errors += 1
         0.0f32 } }
     assert errors == 2
