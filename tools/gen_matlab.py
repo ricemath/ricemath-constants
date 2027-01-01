@@ -48,8 +48,9 @@ def prototypes():
     text = HEADER.read_text()
     found = []
     for m in re.finditer(r"int32_t rm_constants_(\w+)\(([^)]*)\);", text):
-        # C number forms have their own language task; matlab/README.md lists each omission.
-        if m.group(1).endswith(("_f32", "_ratio", "_i64")):
+        # MATLAB maps arrays through scalar calls; batch buffers are listed in
+        # docs/language-coverage.md. Number forms have their own language task.
+        if m.group(1).endswith(("_batch", "_f32", "_ratio", "_i64")):
             continue
         params = [p.strip() for p in m.group(2).split(",")]
         assert params[-1] == "rm_constants_detail *detail", m.group(0)

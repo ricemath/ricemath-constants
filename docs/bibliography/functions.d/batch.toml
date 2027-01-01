@@ -1,0 +1,24 @@
+["value_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#value_batch"
+note = "Calls value for every row, preserving its result bits and scalar errors."
+
+["uncertainty_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#uncertainty_batch"
+note = "Calls uncertainty for every row, preserving its result bits and scalar errors."
+
+["relative_uncertainty_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#relative_uncertainty_batch"
+note = "Calls relative_uncertainty for every row, preserving its result bits and scalar errors."
+
+["value_in_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#value_in_batch"
+note = "Calls value_in for every row, preserving its result bits and scalar errors."
+
+["change_in_sigma_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#change_in_sigma_batch"
+note = "Calls change_in_sigma for every row, preserving its result bits and scalar errors."

@@ -116,7 +116,16 @@ Each function below has no input. It gives the value in the unit that `Unit` giv
 
 ## Functions with no Go twin
 
-Every public function of the Rust crate has a Go function. A Rust function with no twin is listed here as ``- `Name`: reason``. None is listed now.
+The Rust batch calls have no Go twin. Go calls the scalar functions directly,
+without a C or interpreter boundary to cross for each row. Use a loop over the
+input slices and write each result into your output slice. Check the scalar
+error for each row.
+
+- `ValueBatch`: Go uses a loop over `Value` to fill the output slice.
+- `UncertaintyBatch`: Go uses a loop over `Uncertainty` to fill the output slice.
+- `RelativeUncertaintyBatch`: Go uses a loop over `RelativeUncertainty` to fill the output slice.
+- `ValueInBatch`: Go uses a loop over `ValueIn` with each constant and year to fill the output slice.
+- `ChangeInSigmaBatch`: Go uses a loop over `ChangeInSigma` with each constant and pair of years to fill the output slice.
 
 ## Release notes
 

@@ -181,6 +181,8 @@ macro_rules! check {
     };
 }
 
+mod batch;
+pub use batch::*;
 mod number_forms;
 pub use number_forms::*;
 

@@ -15,7 +15,7 @@ from itertools import starmap
 from pathlib import Path
 
 # Source files whose public functions the register covers. Add a file when its row is done.
-MODULES = ["lib", "lookup", "named", "uncertain", "years"]
+MODULES = ["batch", "lib", "lookup", "named", "uncertain", "years"]
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}

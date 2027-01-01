@@ -89,6 +89,24 @@ In the lists below, `c` is a constant (a number or text, or an array or cell arr
 - `is_exact_in(c, year)`: true when the constant is exact in the adjustment of that year.
 - `change_in_sigma(c, from_year, to_year)`: the change of a constant between two adjustments, in units of the earlier standard uncertainty. It has no unit.
 
+### Batch calls
+
+The MATLAB and Octave interface accepts arrays in its scalar functions. It
+evaluates each element through the corresponding C scalar call. The C batch
+functions use caller-owned output buffers and have no separate `.m` file or
+gateway entry:
+
+- `value_batch`: Use MATLAB `value` with an array of constant identifiers.
+- `uncertainty_batch`: Use MATLAB `uncertainty` with an array of constant identifiers.
+- `relative_uncertainty_batch`: Use MATLAB `relative_uncertainty` with an array of constant identifiers.
+- `value_in_batch`: Use MATLAB `value_in` with an array of constant identifiers and adjustment years.
+- `change_in_sigma_batch`: Use MATLAB `change_in_sigma` with an array of constant identifiers and the two adjustment years.
+
+Each input can be a scalar or an array of the same size as the other array
+inputs. These calls return MATLAB arrays. An invalid element raises an error;
+the C batch functions instead write NaN for failed rows and report the first
+failed index. Use the C or Python batch interface when that behavior is needed.
+
 ### Functions with no own file
 
 The library has a function for 20 common constants, and a `_u` form that gives the value and the standard uncertainty.

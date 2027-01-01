@@ -114,6 +114,24 @@ MIT OR Apache-2.0, at your option.
 - Lookup by key and search; the adjustments of 2014 and 2010; `changeInSigma`.
 - TypeScript types in `index.d.ts`.
 
+## Batch calls
+
+`valueBatch`, `uncertaintyBatch`, `relativeUncertaintyBatch`, `valueInBatch`
+and `changeInSigmaBatch` write results into a caller-owned `Float64Array`.
+They take one array per input, with the output last. All lengths must agree.
+For example:
+
+```js
+const output = new Float64Array(2);
+c.valueBatch(['planck', 'speed_of_light'], output);
+```
+
+Each result has the bits of the scalar call. Invalid rows get NaN; later rows
+are still evaluated, and the first error is thrown with its zero-based `index`.
+A length error leaves the output unchanged. The wrapper uses fixed buffers in
+chunks of up to 16 rows. These batch calls have no f32, integer or ratio forms:
+they take identifiers and years and write doubles.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

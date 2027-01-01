@@ -64,9 +64,14 @@ public final class Main {
         return b.toString();
     }
 
-    /** C number forms have their own language task and are listed on the page. */
+    /** Each omitted C call has an explicit reason on the user page. */
     private static final Map<String, String> NOT_BOUND = new HashMap<>();
     static {
+        NOT_BOUND.put("change_in_sigma_batch", "Java has no buffer binding for this call; use a loop over `Codata.changeInSigma`.");
+        NOT_BOUND.put("value_in_batch", "Java has no buffer binding for this call; use a loop over `Codata.valueIn`.");
+        NOT_BOUND.put("relative_uncertainty_batch", "Java has no buffer binding for this call; use a loop over `Codata.relativeUncertainty`.");
+        NOT_BOUND.put("uncertainty_batch", "Java has no buffer binding for this call; use a loop over `Codata.uncertainty`.");
+        NOT_BOUND.put("value_batch", "Java has no buffer binding for this call; use a loop over `Codata.value`.");
         NOT_BOUND.put("speed_of_light_f32", "The forms of this language come with its own task.");
         NOT_BOUND.put("planck_f32", "The forms of this language come with its own task.");
         NOT_BOUND.put("reduced_planck_f32", "The forms of this language come with its own task.");
@@ -109,8 +114,12 @@ public final class Main {
             check(readme.contains("`" + camel(name) + "(") || listed, "README lacks " + camel(name));
         }
         check(n >= 50, "header has functions");
-        for (String name : NOT_BOUND.keySet()) {
+        for (Map.Entry<String, String> entry : NOT_BOUND.entrySet()) {
+            String name = entry.getKey();
+            check(header.contains("int32_t rm_constants_" + name + "("),
+                "omitted function is absent from the C header: " + name);
             check(readme.contains(name), "README lacks the reason for " + name);
+            check(readme.contains(entry.getValue()), "README lacks the stated reason for " + name);
         }
     }
 
@@ -311,10 +320,17 @@ public final class Main {
     /**
      * Runs all tests.
      *
-     * @param args not used
+     * @param args optional --coverage-only to check the C header and user page
+     * @throws IOException if a coverage input cannot be read
      */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         Path root = root();
+        if (Arrays.equals(args, new String[] {"--coverage-only"})) {
+            coverage(root);
+            System.out.println(checks + " coverage checks, " + failures + " failures");
+            System.exit(failures == 0 ? 0 : 1);
+            return;
+        }
         String[] names = {"coverage", "fixtures", "errors", "threads", "replay"};
         Step[] steps = {
             () -> coverage(root),

@@ -179,9 +179,17 @@ to 65535.
 
 ## Functions with no Java method
 
-None. Each function of the C header has a method. The C library has no callback, no `float` form
-and no function that takes an array of numbers, so the rules for functional interfaces, `float`
-overloads and `double[]` arguments do not apply to this library.
+The Java package uses scalar methods for rows of a table. These five C batch calls
+write into caller-owned buffers and report the first invalid row after completing
+the output. Java callers can use a loop over the scalar methods; catch
+`ConstantsException` for each invalid row if later rows must still be evaluated.
+These loops make one native call per row.
+
+- `value_batch`: Java has no buffer binding for this call; use a loop over `Codata.value`.
+- `uncertainty_batch`: Java has no buffer binding for this call; use a loop over `Codata.uncertainty`.
+- `relative_uncertainty_batch`: Java has no buffer binding for this call; use a loop over `Codata.relativeUncertainty`.
+- `value_in_batch`: Java has no buffer binding for this call; use a loop over `Codata.valueIn`.
+- `change_in_sigma_batch`: Java has no buffer binding for this call; use a loop over `Codata.changeInSigma`.
 
 ## Release notes
 

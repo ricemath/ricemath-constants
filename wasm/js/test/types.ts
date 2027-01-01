@@ -77,6 +77,16 @@ const bohrMagnetonMeasured: c.Measured = c.bohrMagnetonU();
 const faradayValue: number = c.faraday();
 const faradayMeasured: c.Measured = c.faradayU();
 void [v, u, r, e, m, s, i, l, vi, mi, ei, sg];
+const batchOutput = new Float64Array(1);
+c.valueBatch(['planck'], batchOutput);
+c.uncertaintyBatch([0], batchOutput);
+c.relativeUncertaintyBatch(['planck'], batchOutput);
+c.valueInBatch(['planck'], [c.codataYear()], batchOutput);
+c.changeInSigmaBatch(['fine_structure_constant'], [c.years()[0]], [c.codataYear()], batchOutput);
+// @ts-expect-error batch output must be a double buffer
+c.valueBatch(['planck'], [0]);
+// @ts-expect-error batch years must be numbers
+c.valueInBatch(['planck'], ['2022'], batchOutput);
 
 const loaded: Promise<void> = c.load();
 const loadedBytes: Promise<void> = c.load(new Uint8Array());
