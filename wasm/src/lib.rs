@@ -384,6 +384,66 @@ mod exports {
         })
     }
 
+    // Each row is three little-endian u32 words in INPUT. Results start at byte
+    // 256 in OUTPUT, leaving room for the first error's argument and reason.
+    fn batch_rows(n: u32, scalar: impl Fn(u32, u32, u32) -> f64) -> i32 {
+        begin();
+        if n > 16 {
+            super::fail(super::LENGTH, "c", "a batch chunk exceeds 16 rows");
+            return -2;
+        }
+        let mut first = -1;
+        let mut detail = [0; 256];
+        let mut status = 0;
+        let mut argument_len = 0;
+        let mut reason_len = 0;
+        for row in 0..n as usize {
+            let mut words = [0; 3];
+            for (column, word) in words.iter_mut().enumerate() {
+                let mut bytes = [0; 4];
+                for (byte, cell) in bytes.iter_mut().zip(INPUT.iter().skip(row * 12 + column * 4)) {
+                    *byte = cell.load(Relaxed);
+                }
+                *word = u32::from_le_bytes(bytes);
+            }
+            let [c, from, to] = words;
+            let value = scalar(c, from, to);
+            if STATUS.load(Relaxed) != super::OK && first == -1 {
+                first = i32::try_from(row).unwrap_or(-2);
+                status = STATUS.load(Relaxed);
+                argument_len = ARGUMENT_LEN.load(Relaxed);
+                reason_len = REASON_LEN.load(Relaxed);
+                for (byte, cell) in detail.iter_mut().zip(OUTPUT.iter()) {
+                    *byte = cell.load(Relaxed);
+                }
+            }
+            put_f64(256 + row * 8, value);
+        }
+        begin();
+        if first >= 0 {
+            put(0, &detail);
+            STATUS.store(status, Relaxed);
+            ARGUMENT_LEN.store(argument_len, Relaxed);
+            REASON_LEN.store(reason_len, Relaxed);
+        }
+        first
+    }
+
+    macro_rules! batch_export {
+        ($name:ident, $scalar:expr) => {
+            #[doc = concat!("Evaluate up to 16 rows through `", stringify!($name), "`; return the first failed index or -1.")]
+            #[unsafe(no_mangle)]
+            pub extern "C" fn $name(n: u32) -> i32 {
+                batch_rows(n, $scalar)
+            }
+        };
+    }
+    batch_export!(rm_value_batch, |c, _, _| rm_value(c));
+    batch_export!(rm_uncertainty_batch, |c, _, _| rm_uncertainty(c));
+    batch_export!(rm_relative_uncertainty_batch, |c, _, _| rm_relative_uncertainty(c));
+    batch_export!(rm_value_in_batch, |c, year, _| rm_value_in(c, year));
+    batch_export!(rm_change_in_sigma_batch, |c, a, b| rm_change_in_sigma(c, a, b));
+
     macro_rules! named {
         ($plain:ident, $with:ident, $f:ident, $fu:ident) => {
             #[doc = concat!("WebAssembly export `", stringify!($plain), "`.")]

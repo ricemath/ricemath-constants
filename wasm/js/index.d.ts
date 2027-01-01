@@ -14,6 +14,8 @@ export type ErrorKind = 'invalid_input' | 'length' | 'internal';
 
 /** The error of every function. */
 export class ConstantsError extends Error {
+  /** First failed row of a batch, when applicable. */
+  readonly index?: number;
   readonly kind: ErrorKind;
   /** The name of the argument, as in the Rust crate (`c`, `text`, `year`, `from_year`, `to_year`). */
   readonly argument: string;
@@ -138,3 +140,10 @@ export function bohrMagnetonU(): Measured;
 export function faraday(): number;
 /** The value and standard uncertainty of `faraday`. */
 export function faradayU(): Measured;
+
+/** Write scalar results into caller-owned doubles; complete all rows before throwing the first indexed error. Length errors leave output unchanged. */
+export function valueBatch(c: readonly ConstantRef[], out: Float64Array): void;
+export function uncertaintyBatch(c: readonly ConstantRef[], out: Float64Array): void;
+export function relativeUncertaintyBatch(c: readonly ConstantRef[], out: Float64Array): void;
+export function valueInBatch(c: readonly ConstantRef[], year: readonly number[], out: Float64Array): void;
+export function changeInSigmaBatch(c: readonly ConstantRef[], from: readonly number[], to: readonly number[], out: Float64Array): void;
