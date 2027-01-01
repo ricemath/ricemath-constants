@@ -44,7 +44,7 @@ internal static class NumberForms
         float f => "f:" + Hex(f),
         bool b => "i:" + (b ? "1" : "0"),
         Measurement m => "u:d:" + Hex(m.Value) + ",d:" + Hex(m.StdDev),
-        MeasurementF32 m => "u:d:" + Hex(m.Value) + ",d:" + Hex(m.StdDev),
+        MeasurementF32 m => "u:d:" + Hex((double)m.Value) + ",d:" + Hex((double)m.StdDev),
         null => "none",
         _ => "i:" + Convert.ToString(value, CultureInfo.InvariantCulture),
     };
