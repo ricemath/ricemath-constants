@@ -4,3 +4,4 @@ Extend native tests and replay coverage, then run focused offline validation.
 Inspected Rust lookup and native replay: implement bytewise ASCII matching and alias precedence without numeric forms.
 Added failing Rust replay coverage assertion and initial native implementation; mw-test is incompatible with this Rust checkout (--collect-only), so use direct bounded cargo commands.
 Implemented five lookup exports, generated alias data/native tests, replay cases and coverage rejection checks; compiling the fresh Blood workspace next.
+Fresh Blood check passes and both Rust example tests pass; native execution and full workspace tests are running.
