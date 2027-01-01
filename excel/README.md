@@ -47,7 +47,7 @@ A bad input gives an Excel error. The message names the argument.
 
 ## Functions that Excel cannot call
 
-Every public function of the library has an Excel function. There is none that Excel cannot call.
+- `load`: Initializes the WebAssembly module; it has no worksheet result.
 
 ## Functions
 
