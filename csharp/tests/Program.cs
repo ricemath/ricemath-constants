@@ -21,7 +21,7 @@ internal static class Program
         return dir?.FullName ?? throw new InvalidOperationException("repository root not found");
     }
 
-    private static void Check(bool ok, string what)
+    internal static void Check(bool ok, string what)
     {
         checks++;
         if (!ok)
@@ -47,29 +47,6 @@ internal static class Program
         ["relative_uncertainty_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.RelativeUncertainty`.",
         ["uncertainty_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.Uncertainty`.",
         ["value_batch"] = "C# has no buffer binding for this call; use a loop over `Codata.Value`.",
-        ["speed_of_light_f32"] = "The forms of this language come with its own task.",
-        ["planck_f32"] = "The forms of this language come with its own task.",
-        ["reduced_planck_f32"] = "The forms of this language come with its own task.",
-        ["elementary_charge_f32"] = "The forms of this language come with its own task.",
-        ["boltzmann_f32"] = "The forms of this language come with its own task.",
-        ["avogadro_f32"] = "The forms of this language come with its own task.",
-        ["gas_constant_f32"] = "The forms of this language come with its own task.",
-        ["gravitation_f32"] = "The forms of this language come with its own task.",
-        ["electron_mass_f32"] = "The forms of this language come with its own task.",
-        ["proton_mass_f32"] = "The forms of this language come with its own task.",
-        ["neutron_mass_f32"] = "The forms of this language come with its own task.",
-        ["atomic_mass_constant_f32"] = "The forms of this language come with its own task.",
-        ["fine_structure_f32"] = "The forms of this language come with its own task.",
-        ["vacuum_permittivity_f32"] = "The forms of this language come with its own task.",
-        ["vacuum_permeability_f32"] = "The forms of this language come with its own task.",
-        ["stefan_boltzmann_f32"] = "The forms of this language come with its own task.",
-        ["rydberg_f32"] = "The forms of this language come with its own task.",
-        ["bohr_radius_f32"] = "The forms of this language come with its own task.",
-        ["bohr_magneton_f32"] = "The forms of this language come with its own task.",
-        ["faraday_f32"] = "The forms of this language come with its own task.",
-        ["value_in_f32"] = "The forms of this language come with its own task.",
-        ["measured_in_f32"] = "The forms of this language come with its own task.",
-        ["change_in_sigma_f32"] = "The forms of this language come with its own task.",
     };
 
     private static void Coverage(string root)
@@ -82,7 +59,8 @@ internal static class Program
         foreach (var n in names)
         {
             Check(methods.Contains(Pascal(n)) || NotBound.ContainsKey(n), "no C# method for rm_constants_" + n);
-            Check(readme.Contains("`" + Pascal(n) + "(", StringComparison.Ordinal) || NotBound.ContainsKey(n), "README lacks " + Pascal(n));
+            // The forms ending in `_f32` are described once in the section `Number types`.
+            Check(n.EndsWith("_f32", StringComparison.Ordinal) || readme.Contains("`" + Pascal(n) + "(", StringComparison.Ordinal) || NotBound.ContainsKey(n), "README lacks " + Pascal(n));
         }
         foreach (var (n, reason) in NotBound)
         {
@@ -302,6 +280,8 @@ internal static class Program
             ("fixtures", () => Fixtures(root)),
             ("errors", Errors),
             ("threads", Threads),
+            ("number forms", () => NumberForms.Stored(root, Check)),
+            ("random input", () => failures += NumberForms.Random(root, m => Console.Error.WriteLine("FAIL: " + m))),
         };
         foreach (var (name, step) in steps)
         {
