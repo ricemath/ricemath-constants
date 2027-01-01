@@ -10,7 +10,8 @@ test "plain errors preserve Rust fields and display reasons" {
 }
 
 test "measured new rejects every Rust invalid standard deviation" {
-    for bad in [-1.0, std.f64.NAN, std.f64.INFINITY, -std.f64.INFINITY] {
+    let bad_values: [f64; 4] = [-1.0, std.f64.NAN, std.f64.INFINITY, -std.f64.INFINITY]
+    for bad in bad_values {
         let rejected = false
         let m = Measured.new(1.0, bad) catch {
             UncertainError.BadStdDev(input) => {
