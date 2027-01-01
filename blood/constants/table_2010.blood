@@ -1,9 +1,7 @@
 namespace ricemath_constants
 
 // Key, value and standard uncertainty, in Rust table order.
-priv type OldEntry = (str, f64, f64)
-
-priv const TABLE_2010: [OldEntry; 162] = [
+priv const TABLE_2010: [(str, f64, f64); 162] = [
     ("speed_of_light", 299_792_458.0, 0.0),
     ("mu_0", 1.256_637_061_435_917_3e-06, 0.0),
     ("epsilon_0", 8.854_187_817_620_389e-12, 0.0),

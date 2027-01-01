@@ -1,0 +1,17 @@
+namespace ricemath_constants
+
+// The input and rule fields retain the Rust error payloads.
+@derive(Copy, Eq)
+pub enum Error {
+    NotFinite { input: str },
+    OutOfRange { input: str, rule: str },
+}
+
+impl std.Show for Error {
+    fn show(error: Error, mut s: str) {
+        match error {
+            .NotFinite(input) => { s.push("`$input` is NaN or infinite") },
+            .OutOfRange { input, rule } => { s.push("`$input` is out of range: $rule") },
+        }
+    }
+}
