@@ -5,6 +5,7 @@ Reads spec/constants.tsv (the digits of the document) and writes tests/data/name
 It shares no code with the crate. Columns: function, key, expected value (50 digits), standard uncertainty.
 """
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from mpmath import mp, mpf, pi
@@ -24,7 +25,9 @@ NAMED = {
 }
 
 
-def main():
+@lru_cache(maxsize=1)
+def reference_table():
+    """Return the document rows and the 50-digit value of each key."""
     lines = (ROOT / "spec" / "constants.tsv").read_text().splitlines()
     head = lines[0].split("\t")
     t = {r[0]: dict(zip(head, r)) for r in (x.split("\t") for x in lines[1:])}
@@ -37,6 +40,17 @@ def main():
     values["molar_gas_constant"] = na * k
     values["faraday_constant"] = na * e
     values["stefan_boltzmann_constant"] = pi ** 2 / 60 * k ** 4 / (values["hbar"] ** 3 * c ** 2)
+    return t, values
+
+
+def named_value(function):
+    """Value of the named function from the document digits, or None for another function."""
+    _t, values = reference_table()
+    return values[NAMED[function]] if function in NAMED else None
+
+
+def main():
+    t, values = reference_table()
     out = ["function\tkey\texpected\tuncertainty"]
     for fn, key in NAMED.items():
         out.append(f"{fn}\t{key}\t{mp.nstr(values[key], 50, strip_zeros=False)}\t"
@@ -50,4 +64,5 @@ def main():
         target.write_text(text)
 
 
-main()
+if __name__ == "__main__":
+    main()

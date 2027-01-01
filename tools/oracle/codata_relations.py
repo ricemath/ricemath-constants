@@ -8,6 +8,7 @@ kind `derived`: the crate value must differ from the expected value by less than
 uncertainty of the crate value.
 """
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from mpmath import exp, findroot, mp, mpf, pi, sqrt
@@ -22,7 +23,9 @@ def table():
     return {r[0]: dict(zip(head, r)) for r in (l.split("\t") for l in lines[1:])}
 
 
-def main():
+@lru_cache(maxsize=1)
+def relations():
+    """Return the defining, exact and derived groups: key -> (value, formula text)."""
     t = table()
     v = {k: mpf(r["value"]) for k, r in t.items()}
     c, h, e, k, na = (v[x] for x in ("speed_of_light", "planck", "elementary_charge",
@@ -88,6 +91,24 @@ def main():
     }
     defining = {x: (v[x], "digits of the document") for x in (
         "speed_of_light", "planck", "elementary_charge", "boltzmann_constant", "avogadro_constant")}
+    return t, defining, exact, derived
+
+
+def relation_value(key):
+    """Value of an exact or derived constant from its relation, or None for any other key."""
+    _t, _defining, exact, derived = relations()
+    group = exact.get(key) or derived.get(key)
+    return group[0] if group else None
+
+
+def relation_limit(key):
+    """Absolute limit of the test: 0 for an exact relation, the standard uncertainty for a derived one."""
+    t, _defining, _exact, derived = relations()
+    return mpf(t[key]["uncertainty"]) if key in derived else mpf(0)
+
+
+def main():
+    t, defining, exact, derived = relations()
     lines = ["key\texpected\tkind\tformula"]
     for kind, group in (("defining", defining), ("exact", exact), ("derived", derived)):
         for key, (val, text) in group.items():
@@ -102,4 +123,5 @@ def main():
         target.write_text(out)
 
 
-main()
+if __name__ == "__main__":
+    main()
