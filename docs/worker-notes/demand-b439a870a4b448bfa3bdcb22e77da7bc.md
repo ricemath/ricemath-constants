@@ -6,3 +6,4 @@ Confirmed declarations 21–40 are ten argument-free getter pairs; expanded Rust
 Rust coverage test failed on missing neutron_mass as intended; implemented remaining ten getter pairs, f32 forms and strict replay inventory.
 Expanded Rust example tests pass; Blood gate and workspace tests are running. Native restriction and gate-scope self-tests pass; fixing Python lint formatting.
 Rust example passes all three tests; workspace importer tests pass so far. Blood compiler check passes; live native execution continues. Python lint now passes.
+Generator sweep found an empty obsolete changelog part; removed it after consolidating lookup/named into one line. Missing-Blood PATH check passes.
