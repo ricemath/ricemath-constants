@@ -33,4 +33,4 @@ years	years	-	-	-	-	-			no real number
 years	value_in	yes	rounded	-	-	-		Constant::Planck, 2014	no real parameter; uncertain: use measured_in for the tabulated standard uncertainty
 years	measured_in	yes	rounded	-	-	-		Constant::Planck, 2014	no real parameter; uncertain: the result already includes the tabulated standard uncertainty
 years	is_exact_in	-	-	-	-	-			no real number
-years	change_in_sigma	yes	rounded	-	-	-		Constant::Planck, 2010, 2014	no real parameter; uncertain: to do
+years	change_in_sigma	yes	rounded	-	-	-		Constant::Planck, 2010, 2014	no real parameter; uncertain: no real parameter (constant identifier and integer adjustment years)
