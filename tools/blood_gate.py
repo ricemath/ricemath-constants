@@ -63,8 +63,8 @@ def restrictions(root: Path) -> list[str]:
     require(
         workspace,
         re.sub(r"\s+", "", text)
-        == 'Workspace{members:["constants","check","example"],toolchain:"0.0.25"}',
-        "expected constants/check/example members and toolchain 0.0.25",
+        == 'Workspace{members:["constants","check","example","bench"],toolchain:"0.0.25"}',
+        "expected constants/check/example/bench members and toolchain 0.0.25",
     )
     library = root / "blood/constants/package.blood"
     text = code(library.read_text(encoding="utf-8"))
@@ -102,6 +102,14 @@ def restrictions(root: Path) -> list[str]:
         == 'Package{name:"example"version:"' + version
         + '"entry:"example.main"deps:[Dep{name:"ricemath_constants"}]caps:[.Stdio]}',
         "example must depend only on the native Blood constants package",
+    )
+    bench = root / "blood/bench/package.blood"
+    text = code(bench.read_text(encoding="utf-8"))
+    require(
+        bench,
+        re.sub(r"\s+", "", text)
+        == 'Package{name:"bench"version:"0.1.0"deps:[Dep{name:"ricemath_constants"}]caps:[]}',
+        "bench must depend only on the native Blood constants package and have no caps",
     )
     errors += missing_names(root)
     gate = root / "tools/gate.d/75-blood.sh"

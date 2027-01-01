@@ -13,7 +13,12 @@ fn workspace_manifests() {
         return;
     }
     let workspace = read("blood/workspace.blood");
-    assert!(workspace.contains("members: [\"constants\", \"check\", \"example\"]"));
+    assert!(workspace.contains("members: [\"constants\", \"check\", \"example\", \"bench\"]"));
+    let bench = read("blood/bench/package.blood");
+    assert!(bench.contains("name: \"bench\""));
+    assert!(bench.contains("deps: [Dep { name: \"ricemath_constants\" }]"));
+    assert!(bench.contains("caps: []") && !bench.contains("ffi") && !bench.contains("entry"));
+    assert!(!read("blood/bench/main.blood").contains("extern"));
     assert!(workspace.contains("toolchain: \"0.0.25\""));
     let library = read("blood/constants/package.blood");
     assert!(library.contains("name: \"ricemath_constants\""));
@@ -251,4 +256,29 @@ fn blood_gate_placement() {
     assert_eq!(blood, 1);
     let scope = read("tools/gate_scope.py");
     assert!(scope.contains("\"blood\": (r\"Blood\", (\"blood/\",), (\"blood\",)),"));
+}
+
+#[test]
+fn bench_coverage_and_baseline_page() {
+    let bench = read("blood/bench/main.blood");
+    let count = bench.matches("pub fn bench_").count();
+    assert!((1..=40).contains(&count));
+    assert_eq!(
+        count,
+        bench.matches("(mut b: std.perf.Bencher) -> u64").count()
+    );
+    let page = read("blood/PERFORMANCE.md");
+    assert!(!page.contains("<!-- user-page -->"));
+    for word in [
+        "blood bench --save before",
+        "blood bench --compare before",
+        "Omitted",
+        "Operating system",
+        "Architecture",
+        "Compiler",
+    ] {
+        assert!(page.contains(word), "missing {word}");
+    }
+    let gate = read("tools/gate.d/75-blood.sh");
+    assert!(gate.contains("blood check") && !gate.contains("blood bench"));
 }
