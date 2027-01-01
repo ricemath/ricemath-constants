@@ -249,8 +249,8 @@ fn excel_batch_exports_have_reasons_and_scalar_range_alternatives() {
 #[test]
 fn go_page_explains_batch_omissions_and_scalar_alternatives() {
     // Given Rust batch calls, the Go page names each omission and its scalar loop alternative.
-    let page = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/go/README.md"))
-        .unwrap();
+    let page =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/go/README.md")).unwrap();
     for (batch, scalar) in [
         ("ValueBatch", "Value"),
         ("UncertaintyBatch", "Uncertainty"),

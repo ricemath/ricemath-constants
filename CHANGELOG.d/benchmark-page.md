@@ -1,0 +1,1 @@
+- Document why the five Rust batch calls use scalar loops in Go, with each scalar alternative, and check those explanations in the Rust batch tests.
