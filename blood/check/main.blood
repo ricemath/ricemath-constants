@@ -1,0 +1,4 @@
+namespace check
+
+// Entry point reserved for the later table replay program.
+pub fn main() { }

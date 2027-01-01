@@ -1,0 +1,6 @@
+[blood025]
+kind = "software"
+authors = ["Blood contributors"]
+title = "Blood 0.0.25 installed compiler guides"
+year = 2026
+checked = "installed compiler help: language, packages, traps, testing; direct"
