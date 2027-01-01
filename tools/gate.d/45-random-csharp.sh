@@ -4,6 +4,7 @@ need() {
 }
 need python3
 need dotnet
+python3 -I tools/gen_csharp.py --check
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 WORK=$(mktemp -d)
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-constants-capi
