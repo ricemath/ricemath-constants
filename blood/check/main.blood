@@ -1,4 +1,386 @@
 namespace check
 
-// Entry point reserved for the later table replay program.
-pub fn main() { }
+priv enum Invalid { Table }
+
+priv fn hex(x: f64) -> str { std.text.fmt_hex_u64(std.f64.to_bits(x), 16) }
+priv fn pair(m: ricemath_constants.Measured) -> str {
+    let v = hex(m.value())
+    let s = hex(m.std_dev())
+    "$v,$s"
+}
+
+priv fn real(s: str) -> f64 fails { Invalid } {
+    if s.len() != 16 { fail .Table }
+    let bits: u64 = 0
+    for i in 0..16 {
+        let b = s.byte(i)
+        let digit: u64 = if b >= 48 && b <= 57 { (b - 48).to_u64() }
+            else if b >= 97 && b <= 102 { (b - 87).to_u64() }
+            else { fail .Table }
+        bits = bits * 16 + digit
+    }
+    std.f64.from_bits(bits)
+}
+
+priv fn index(s: str) -> u64 fails { Invalid } {
+    let n = std.num.parse_u64(s) catch { _ => { fail Invalid.Table } }
+    if "$n" != s { fail .Table }
+    n
+}
+
+// This match contains only enum inputs, never reference results.
+priv fn constant(n: u64) -> ricemath_constants.Constant fails { Invalid } {
+    match n {
+        0 => .SpeedOfLight,
+        1 => .Mu0,
+        2 => .Mu0Over4pi1e7,
+        3 => .Epsilon0,
+        4 => .Z0,
+        5 => .NewtonianGravitation,
+        6 => .NewtonianGravitationOverHbarC,
+        7 => .Planck,
+        8 => .PlanckEv,
+        9 => .Hbar,
+        10 => .HbarEv,
+        11 => .HbarCMevFm,
+        12 => .PlanckMass,
+        13 => .PlanckMassEnergyGev,
+        14 => .PlanckTemperature,
+        15 => .PlanckLength,
+        16 => .PlanckTime,
+        17 => .ElementaryCharge,
+        18 => .EOverHbar,
+        19 => .MagneticFluxQuantum,
+        20 => .ConductanceQuantum,
+        21 => .InverseConductanceQuantum,
+        22 => .JosephsonConstant,
+        23 => .VonKlitzingConstant,
+        24 => .BohrMagneton,
+        25 => .BohrMagnetonEvPerT,
+        26 => .BohrMagnetonOverH,
+        27 => .BohrMagnetonOverHc,
+        28 => .BohrMagnetonOverK,
+        29 => .NuclearMagneton,
+        30 => .NuclearMagnetonEvPerT,
+        31 => .NuclearMagnetonOverH,
+        32 => .NuclearMagnetonOverHc,
+        33 => .NuclearMagnetonOverK,
+        34 => .FineStructureConstant,
+        35 => .InverseFineStructureConstant,
+        36 => .RydbergFrequency,
+        37 => .RydbergEnergyJ,
+        38 => .RydbergEnergyEv,
+        39 => .RydbergConstant,
+        40 => .BohrRadius,
+        41 => .HartreeEnergy,
+        42 => .HartreeEnergyEv,
+        43 => .QuantumOfCirculation,
+        44 => .QuantumOfCirculation2,
+        45 => .FermiCouplingConstant,
+        46 => .WeakMixingAngle,
+        47 => .ElectronMass,
+        48 => .ElectronMassU,
+        49 => .ElectronMassEnergyJ,
+        50 => .ElectronMassEnergyMev,
+        51 => .ElectronMuonMassRatio,
+        52 => .ElectronTauMassRatio,
+        53 => .ElectronProtonMassRatio,
+        54 => .ElectronNeutronMassRatio,
+        55 => .ElectronDeuteronMassRatio,
+        56 => .ElectronTritonMassRatio,
+        57 => .ElectronHelionMassRatio,
+        58 => .ElectronAlphaMassRatio,
+        59 => .ElectronChargeToMassQuotient,
+        60 => .ElectronMolarMass,
+        61 => .ElectronReducedComptonWavelength,
+        62 => .ElectronComptonWavelength,
+        63 => .ClassicalElectronRadius,
+        64 => .ThomsonCrossSection,
+        65 => .ElectronMagneticMoment,
+        66 => .ElectronMagneticMomentToBohrMagneton,
+        67 => .ElectronMagneticMomentToNuclearMagneton,
+        68 => .ElectronMagneticMomentAnomaly,
+        69 => .ElectronGFactor,
+        70 => .ElectronMuonMagneticMomentRatio,
+        71 => .ElectronProtonMagneticMomentRatio,
+        72 => .ElectronShieldedProtonMagneticMomentRatio,
+        73 => .ElectronNeutronMagneticMomentRatio,
+        74 => .ElectronDeuteronMagneticMomentRatio,
+        75 => .ElectronBoundHelionMagneticMomentRatio,
+        76 => .ElectronGyromagneticRatio,
+        77 => .ElectronGyromagneticRatioMhz,
+        78 => .MuonMass,
+        79 => .MuonMassU,
+        80 => .MuonMassEnergyJ,
+        81 => .MuonMassEnergyMev,
+        82 => .MuonElectronMassRatio,
+        83 => .MuonTauMassRatio,
+        84 => .MuonProtonMassRatio,
+        85 => .MuonNeutronMassRatio,
+        86 => .MuonMolarMass,
+        87 => .MuonReducedComptonWavelength,
+        88 => .MuonComptonWavelength,
+        89 => .MuonMagneticMoment,
+        90 => .MuonMagneticMomentToBohrMagneton,
+        91 => .MuonMagneticMomentToNuclearMagneton,
+        92 => .MuonMagneticMomentAnomaly,
+        93 => .MuonGFactor,
+        94 => .MuonProtonMagneticMomentRatio,
+        95 => .TauMass,
+        96 => .TauMassU,
+        97 => .TauMassEnergyJ,
+        98 => .TauMassEnergyMev,
+        99 => .TauElectronMassRatio,
+        100 => .TauMuonMassRatio,
+        101 => .TauProtonMassRatio,
+        102 => .TauNeutronMassRatio,
+        103 => .TauMolarMass,
+        104 => .TauReducedComptonWavelength,
+        105 => .TauComptonWavelength,
+        106 => .ProtonMass,
+        107 => .ProtonMassU,
+        108 => .ProtonMassEnergyJ,
+        109 => .ProtonMassEnergyMev,
+        110 => .ProtonElectronMassRatio,
+        111 => .ProtonMuonMassRatio,
+        112 => .ProtonTauMassRatio,
+        113 => .ProtonNeutronMassRatio,
+        114 => .ProtonChargeToMassQuotient,
+        115 => .ProtonMolarMass,
+        116 => .ProtonReducedComptonWavelength,
+        117 => .ProtonComptonWavelength,
+        118 => .ProtonRmsChargeRadius,
+        119 => .ProtonMagneticMoment,
+        120 => .ProtonMagneticMomentToBohrMagneton,
+        121 => .ProtonMagneticMomentToNuclearMagneton,
+        122 => .ProtonGFactor,
+        123 => .ProtonNeutronMagneticMomentRatio,
+        124 => .ShieldedProtonMagneticMoment,
+        125 => .ShieldedProtonMagneticMomentToBohrMagneton,
+        126 => .ShieldedProtonMagneticMomentToNuclearMagneton,
+        127 => .ProtonMagneticShieldingCorrection,
+        128 => .ProtonGyromagneticRatio,
+        129 => .ProtonGyromagneticRatioMhz,
+        130 => .ShieldedProtonGyromagneticRatio,
+        131 => .ShieldedProtonGyromagneticRatioMhz,
+        132 => .NeutronMass,
+        133 => .NeutronMassU,
+        134 => .NeutronMassEnergyJ,
+        135 => .NeutronMassEnergyMev,
+        136 => .NeutronElectronMassRatio,
+        137 => .NeutronMuonMassRatio,
+        138 => .NeutronTauMassRatio,
+        139 => .NeutronProtonMassRatio,
+        140 => .NeutronProtonMassDifference,
+        141 => .NeutronProtonMassDifferenceU,
+        142 => .NeutronProtonMassDifferenceEnergyJ,
+        143 => .NeutronProtonMassDifferenceEnergyMev,
+        144 => .NeutronMolarMass,
+        145 => .NeutronReducedComptonWavelength,
+        146 => .NeutronComptonWavelength,
+        147 => .NeutronMagneticMoment,
+        148 => .NeutronMagneticMomentToBohrMagneton,
+        149 => .NeutronMagneticMomentToNuclearMagneton,
+        150 => .NeutronGFactor,
+        151 => .NeutronElectronMagneticMomentRatio,
+        152 => .NeutronProtonMagneticMomentRatio,
+        153 => .NeutronShieldedProtonMagneticMomentRatio,
+        154 => .NeutronGyromagneticRatio,
+        155 => .NeutronGyromagneticRatioMhz,
+        156 => .DeuteronMass,
+        157 => .DeuteronMassU,
+        158 => .DeuteronMassEnergyJ,
+        159 => .DeuteronMassEnergyMev,
+        160 => .DeuteronElectronMassRatio,
+        161 => .DeuteronProtonMassRatio,
+        162 => .DeuteronMolarMass,
+        163 => .DeuteronRmsChargeRadius,
+        164 => .DeuteronMagneticMoment,
+        165 => .DeuteronMagneticMomentToBohrMagneton,
+        166 => .DeuteronMagneticMomentToNuclearMagneton,
+        167 => .DeuteronGFactor,
+        168 => .DeuteronElectronMagneticMomentRatio,
+        169 => .DeuteronProtonMagneticMomentRatio,
+        170 => .DeuteronNeutronMagneticMomentRatio,
+        171 => .TritonMass,
+        172 => .TritonMassU,
+        173 => .TritonMassEnergyJ,
+        174 => .TritonMassEnergyMev,
+        175 => .TritonElectronMassRatio,
+        176 => .TritonProtonMassRatio,
+        177 => .TritonMolarMass,
+        178 => .TritonMagneticMoment,
+        179 => .TritonMagneticMomentToBohrMagneton,
+        180 => .TritonMagneticMomentToNuclearMagneton,
+        181 => .TritonGFactor,
+        182 => .HelionMass,
+        183 => .HelionMassU,
+        184 => .HelionMassEnergyJ,
+        185 => .HelionMassEnergyMev,
+        186 => .HelionElectronMassRatio,
+        187 => .HelionProtonMassRatio,
+        188 => .HelionMolarMass,
+        189 => .HelionMagneticMoment,
+        190 => .HelionMagneticMomentToBohrMagneton,
+        191 => .HelionMagneticMomentToNuclearMagneton,
+        192 => .HelionGFactor,
+        193 => .BoundHelionMagneticMoment,
+        194 => .BoundHelionMagneticMomentToBohrMagneton,
+        195 => .BoundHelionMagneticMomentToNuclearMagneton,
+        196 => .BoundHelionProtonMagneticMomentRatio,
+        197 => .BoundHelionShieldedProtonMagneticMomentRatio,
+        198 => .AlphaParticleMass,
+        199 => .AlphaParticleMassU,
+        200 => .AlphaParticleMassEnergyJ,
+        201 => .AlphaParticleMassEnergyMev,
+        202 => .AlphaParticleElectronMassRatio,
+        203 => .AlphaParticleProtonMassRatio,
+        204 => .AlphaParticleMolarMass,
+        205 => .AlphaParticleRmsChargeRadius,
+        206 => .AvogadroConstant,
+        207 => .BoltzmannConstant,
+        208 => .BoltzmannConstantEvPerK,
+        209 => .BoltzmannConstantOverH,
+        210 => .BoltzmannConstantOverHc,
+        211 => .AtomicMassConstant,
+        212 => .AtomicMassConstantEnergyJ,
+        213 => .AtomicMassConstantEnergyMev,
+        214 => .MolarMassConstant,
+        215 => .MolarPlanckConstant,
+        216 => .MolarGasConstant,
+        217 => .FaradayConstant,
+        218 => .StandardStatePressure,
+        219 => .StandardAtmosphere,
+        220 => .StefanBoltzmannConstant,
+        221 => .FirstRadiationConstantSpectralRadiance,
+        222 => .FirstRadiationConstant,
+        223 => .SecondRadiationConstant,
+        224 => .WienWavelengthDisplacementConstant,
+        225 => .WienFrequencyDisplacementConstant,
+        _ => { fail .Table },
+    }
+}
+
+priv const ACCESSORS: [str; 8] = ["value", "uncertainty", "relative_uncertainty",
+    "unit", "is_exact", "measured", "name", "key"]
+
+// Mirrors the Rust example's inputs. No result or persistent comparison state.
+priv fn inventory() -> Set<str> {
+    let keys = Set.new<str>()
+    for function in ACCESSORS {
+        for i in 0..226 { keys.insert("$function\t$i") }
+    }
+    let inputs: [(f64, f64); 9] = [(1.0, -1.0), (1.0, std.f64.NAN),
+        (1.0, std.f64.INFINITY), (1.0, -std.f64.INFINITY),
+        (std.f64.NAN, 0.0), (1.0, -0.0), (-std.f64.INFINITY, 1.0),
+        (1.5, 0.5), (2.0, 0.0)]
+    for p in inputs {
+        let v = hex(p.0)
+        let s = hex(p.1)
+        keys.insert("Measured.new\t$v\t$s")
+    }
+    let exacts: [f64; 4] = [2.0, std.f64.NAN, -std.f64.INFINITY, -0.0]
+    for v in exacts {
+        let text = hex(v)
+        let args = "$text,0000000000000000"
+        keys.insert("Measured.exact\t$text")
+        keys.insert("Measured.value\t$args")
+        keys.insert("Measured.std_dev\t$args")
+    }
+    for input in ["x", "mass", ""] {
+        keys.insert("Error.NotFinite\t$input")
+        keys.insert("Error.OutOfRange\t$input\tpositive")
+        keys.insert("UncertainError.BadStdDev\t$input")
+    }
+    keys
+}
+
+priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
+    let function = fields[0]
+    let arg = fields[1]
+    for accessor in ACCESSORS {
+        if function == accessor {
+            if fields.len() != 3 { fail .Table }
+            let c = constant(index(arg)?)?
+            return match function {
+                "value" => hex(ricemath_constants.value(c)),
+                "uncertainty" => hex(ricemath_constants.uncertainty(c)),
+                "relative_uncertainty" => hex(ricemath_constants.relative_uncertainty(c)),
+                "unit" => ricemath_constants.unit(c),
+                "is_exact" => { let exact = ricemath_constants.is_exact(c)
+                    "$exact" },
+                "measured" => pair(ricemath_constants.measured(c)),
+                "name" => ricemath_constants.name(c),
+                "key" => ricemath_constants.key(c),
+                _ => { fail .Table },
+            }
+        }
+    }
+    match function {
+        "Measured.new" => {
+            if fields.len() != 4 { fail .Table }
+            let v = real(arg)?
+            let s = real(fields[2])?
+            let m = ricemath_constants.Measured.new(v, s) catch {
+                ricemath_constants.UncertainError.BadStdDev { .. } => { return "BadStdDev" }
+            }
+            pair(m)
+        },
+        "Measured.exact" => {
+            if fields.len() != 3 { fail .Table }
+            pair(ricemath_constants.Measured.exact(real(arg)?))
+        },
+        "Measured.value" | "Measured.std_dev" => {
+            if fields.len() != 3 { fail .Table }
+            let parts = arg.split(",")
+            if parts.len() != 2 { fail .Table }
+            let m = ricemath_constants.Measured.new(real(parts[0])?, real(parts[1])?) catch {
+                _ => { fail Invalid.Table }
+            }
+            if function == "Measured.value" { hex(m.value()) } else { hex(m.std_dev()) }
+        },
+        "Error.NotFinite" => {
+            if fields.len() != 3 { fail .Table }
+            let e = ricemath_constants.Error.NotFinite { input: arg.clone() }
+            "$e"
+        },
+        "Error.OutOfRange" => {
+            if fields.len() != 4 { fail .Table }
+            let e = ricemath_constants.Error.OutOfRange { input: arg.clone(), rule: fields[2].clone() }
+            "$e"
+        },
+        "UncertainError.BadStdDev" => {
+            if fields.len() != 3 { fail .Table }
+            let e = ricemath_constants.UncertainError.BadStdDev { input: arg.clone() }
+            "$e"
+        },
+        _ => { fail .Table },
+    }
+}
+
+priv fn replay(text: str) -> u64 fails { Invalid } {
+    let remaining = inventory()
+    let compared: u64 = 0
+    for line in text.lines() {
+        let fields = line.split("\t")
+        if fields.len() < 3 { fail .Table }
+        let args = fields.slice(0, fields.len() - 1)
+        let identity = std.text.join(args, "\t")
+        if !remaining.remove(identity) { fail .Table }
+        let actual = evaluate(fields)?
+        if actual != fields[fields.len() - 1] { fail .Table }
+        compared += 1
+    }
+    if !remaining.is_empty() { fail .Table }
+    compared
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, Invalid } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() != 1 { fail Invalid.Table }
+        let text = std.sys.Fs.read_text(args[0])?
+        let count = replay(text)?
+        std.sys.Stdio.write_out("Compared $count lines\n")?
+    }
+}
