@@ -207,7 +207,7 @@ and the C forms for them need a structure that the library would have to allocat
 that end in `U` (for example `planckU()`). The batch calls have no Java form: use a loop over the plain method.
 
 The random-input test (`RandomInput`) reads the table that `tools/random_check.py --table FILE` writes from a new
-seed on each gate run, and calls each function of the table that this package has, plain functions and forms.
+seed on each test run, and calls each function of the table that this package has, plain functions and forms.
 It compares the bits with the result of the Rust library and each form with the plain method. To repeat a failure,
 run the tool again with `RICEMATH_RANDOM_SEED=<seed>` (the failure line names the seed).
 
