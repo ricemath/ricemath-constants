@@ -51,6 +51,11 @@ public struct MeasuredFloat: Sendable, Equatable {
     /// The standard uncertainty. It is 0 for an exact constant.
     public let stdDev: Float
 
+    init(value: Float, stdDev: Float) {
+        self.value = value
+        self.stdDev = stdDev
+    }
+
     init(_ m: Measured) {
         value = Float(m.value)
         stdDev = Float(m.stdDev)
