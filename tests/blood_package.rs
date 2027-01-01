@@ -159,3 +159,17 @@ fn standing_safeguards() {
     assert!(!gate.contains("curl ") && !gate.contains("ssh "));
     assert!(!gate.contains("git push") && !gate.contains("tools/gate.sh"));
 }
+
+#[test]
+fn gate_enforces_fresh_counts_and_replay() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
+    let gate = read("tools/gate.d/75-blood.sh");
+    for required in ["tools/blood_gate.py", "--counts", "blood/check/replay.py",
+                     "target/blood/table.tsv", "blood_table", "blood build check.main"] {
+        assert!(gate.contains(required), "missing gate requirement: {required}");
+    }
+    assert_eq!(gate.matches("blood test").count(), 1);
+}
