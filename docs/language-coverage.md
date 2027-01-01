@@ -12,8 +12,6 @@ can see what to use instead. A language that is not in the table has all the fun
 | excel-xll | `list` | A worksheet function of this add-in gives one cell and cannot give an array of indexes; use FIND with a name. |
 | excel-xll | `search` | A worksheet function of this add-in gives one cell and cannot give an array of matches; the name is FIND. |
 | excel-xll | `years` | A worksheet function of this add-in gives one cell and cannot give an array of years; the name is CODATA_YEAR. |
-<<<<<<< HEAD
-| wasm | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | go | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | ada | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | r | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
@@ -25,10 +23,6 @@ can see what to use instead. A language that is not in the table has all the fun
 | matlab | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | excel | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | excel-xll | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
-| wasm | `*_f32` | The forms of this language come with its own task. |
-| python | `*_f32` | The forms of this language come with its own task. |
-=======
->>>>>>> 0e849b75b42a210e75b41d0cefeb28bef20346cd
 | go | `*_f32` | The forms of this language come with its own task. |
 | ada | `*_f32` | The forms of this language come with its own task. |
 | r | `*_f32` | The forms of this language come with its own task. |

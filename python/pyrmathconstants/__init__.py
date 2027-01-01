@@ -949,7 +949,6 @@ __all__ = [
     "years",
 ]
 
-<<<<<<< HEAD
 
 def _batch_output(out: Any) -> memoryview[float]:
     """Validate and flatten the caller's writable native double buffer."""
@@ -1060,6 +1059,4 @@ def change_in_sigma_batch(c: Any, from_year: Any, to_year: Any, out: Any) -> Non
         >>> change_in_sigma_batch(['fine_structure_constant'], [years()[0]], [codata_year()], out)
     """
     _batch("rm_constants_change_in_sigma_batch", c, out, ("from_year", from_year), ("to_year", to_year))
-=======
 __all__ += [name for name in globals() if name.endswith("_f32")]
->>>>>>> 0e849b75b42a210e75b41d0cefeb28bef20346cd
