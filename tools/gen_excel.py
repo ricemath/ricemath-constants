@@ -14,7 +14,6 @@ NAMESPACE = "RICEMATH.CONSTANTS"
 VERSION = "0.1.0"
 BASE_URL = "https://localhost:3000"
 
-<<<<<<< HEAD
 # Buffer APIs mutate caller-owned output; worksheet functions return cell values.
 # Keep each public name here so the generated page accounts for every export.
 NOT_CALLABLE: dict[str, str] = dict.fromkeys(
@@ -23,12 +22,8 @@ NOT_CALLABLE: dict[str, str] = dict.fromkeys(
     "This call writes into a caller-owned Float64Array, which a worksheet cannot supply. "
     "Use the scalar worksheet function with a range of constant identifiers instead.",
 )
-=======
-# Public functions that Excel cannot call, with the reason that the page prints.
-NOT_CALLABLE: dict[str, str] = {
-    "load": "Initializes the WebAssembly module; it has no worksheet result.",
-}
->>>>>>> 746f17293635938036f2ec958ea12ca9e968e45c
+NOT_CALLABLE["load"] = "Initializes the WebAssembly module; it has no worksheet result."
+
 
 def snake(camel: str) -> str:
     return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), camel)

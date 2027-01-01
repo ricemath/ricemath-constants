@@ -419,3 +419,23 @@ fn java_header_coverage_accepts_documented_batch_omissions() {
         );
     }
 }
+
+#[test]
+fn kotlin_batch_omissions_name_scalar_alternatives() {
+    // Given Rust batch exports, Kotlin users can find why they use scalar loops instead.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let omissions = std::fs::read_to_string(root.join("kotlin/not-in-this-package.tsv")).unwrap();
+    for (batch, scalar) in [
+        ("value_batch", "value"),
+        ("uncertainty_batch", "uncertainty"),
+        ("relative_uncertainty_batch", "relativeUncertainty"),
+        ("value_in_batch", "valueIn"),
+        ("change_in_sigma_batch", "changeInSigma"),
+    ] {
+        let row = omissions.lines()
+            .find(|line| line.starts_with(&format!("{batch}\t")))
+            .unwrap_or_else(|| panic!("Kotlin has no reason for {batch}"));
+        assert!(row.contains(&format!("Codata.{scalar}")), "{row}");
+        assert!(row.contains("loop") && row.contains("Kotlin"), "{row}");
+    }
+}
