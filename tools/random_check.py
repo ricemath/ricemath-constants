@@ -566,7 +566,7 @@ def run_reference(library: Library | StandIn, functions: list[Function], options
 def check_mpmath() -> bool:
     """The reference mode needs mpmath 1.3.0; a missing tool is a failure, never a skip."""
     try:
-        import mpmath  # noqa: PLC0415
+        import mpmath
     except ImportError:
         mpmath = None
     if mpmath is None or mpmath.__version__ != "1.3.0":
