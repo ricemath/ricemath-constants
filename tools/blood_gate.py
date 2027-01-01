@@ -169,7 +169,7 @@ def self_test() -> None:
     summary = f"picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0"
     assert counts(summary, n)
     assert not counts(summary, 0)
-    for bad in [
+    for bad in (
         "",
         summary + " cached=0",
         summary + "\n" + summary,
@@ -179,7 +179,7 @@ def self_test() -> None:
         summary.replace("failed=0", "failed=1"),
         summary.replace("skipped=0", "skipped=1"),
         summary.replace("refused=0", "refused=1"),
-    ]:
+    ):
         assert not counts(bad, n), bad
     print("Blood gate self-test: ok")
 
