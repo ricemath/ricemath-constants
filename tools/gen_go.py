@@ -166,7 +166,7 @@ def random_funcs_file(names):
              ("is_exact_in", "byCYBool(c.IsExactIn)"), ("change_in_sigma", "byCYY(c.ChangeInSigma)"),
              ("value_in_f32", "byCYF(c.ValueInF32)"), ("measured_in_f32", "byCYUF(c.MeasuredInF32)"),
              ("change_in_sigma_f32", "byCYYF(c.ChangeInSigmaF32)")]
-    width = max(len(key) for key, _ in rows) + 3
+    width = max(len(key) for key, _ in rows) + 4
     for key, call in rows:
         out.append("\t" + f'"{key}":'.ljust(width) + f"{call},")
     out += ["}", ""]
