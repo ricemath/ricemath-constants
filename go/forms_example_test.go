@@ -14,6 +14,6 @@ func ExampleSpeedOfLightF32() {
 	m, _ := constants.MeasuredInF32(constants.ConstElectronMass, 2014)
 	fmt.Println("electron mass in 2014:", m.Value, "+/-", m.StdDev)
 	// Output:
-	// planck as float32: 6.6260704e-34
-	// electron mass in 2014: 9.1093835e-31 +/- 2.8e-38
+	// planck as float32: 6.62607e-34
+	// electron mass in 2014: 9.109383e-31 +/- 1.1e-38
 }
