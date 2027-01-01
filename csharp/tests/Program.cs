@@ -274,6 +274,11 @@ internal static class Program
             Console.WriteLine($"{checks} coverage checks, {failures} failures");
             return failures == 0 ? 0 : 1;
         }
+        if (args is ["--random-only"])
+        {
+            var bad = NumberForms.Random(root, m => Console.Error.WriteLine("FAIL: " + m));
+            return bad == 0 ? 0 : 1;
+        }
         var steps = new (string, Action)[]
         {
             ("coverage", () => Coverage(root)),

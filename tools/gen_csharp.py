@@ -69,7 +69,7 @@ def render() -> str:
             f"    internal static partial int {method}({', '.join(native_args)});\n"
         )
         public_args = ", ".join(f"{t} {camel(n)}" for t, n in inputs)
-        call = ", ".join([*call_in, call_out, "ref d"])
+        call = ", ".join([*call_in, call_out])
         public.append(
             f"    /// <summary>{doc}</summary>\n"
             f"    public static {result} {method}({public_args}) "

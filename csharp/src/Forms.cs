@@ -81,71 +81,71 @@ internal static partial class Native
 public static partial class Codata
 {
     /// <summary>The single-precision form of <see cref="SpeedOfLight"/>.</summary>
-    public static float SpeedOfLightF32() { var d = new Detail(); Check(Native.SpeedOfLightF32(out var v, ref d, ref d), d); return v; }
+    public static float SpeedOfLightF32() { var d = new Detail(); Check(Native.SpeedOfLightF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="Planck"/>.</summary>
-    public static float PlanckF32() { var d = new Detail(); Check(Native.PlanckF32(out var v, ref d, ref d), d); return v; }
+    public static float PlanckF32() { var d = new Detail(); Check(Native.PlanckF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="ReducedPlanck"/>.</summary>
-    public static float ReducedPlanckF32() { var d = new Detail(); Check(Native.ReducedPlanckF32(out var v, ref d, ref d), d); return v; }
+    public static float ReducedPlanckF32() { var d = new Detail(); Check(Native.ReducedPlanckF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="ElementaryCharge"/>.</summary>
-    public static float ElementaryChargeF32() { var d = new Detail(); Check(Native.ElementaryChargeF32(out var v, ref d, ref d), d); return v; }
+    public static float ElementaryChargeF32() { var d = new Detail(); Check(Native.ElementaryChargeF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="Boltzmann"/>.</summary>
-    public static float BoltzmannF32() { var d = new Detail(); Check(Native.BoltzmannF32(out var v, ref d, ref d), d); return v; }
+    public static float BoltzmannF32() { var d = new Detail(); Check(Native.BoltzmannF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="Avogadro"/>.</summary>
-    public static float AvogadroF32() { var d = new Detail(); Check(Native.AvogadroF32(out var v, ref d, ref d), d); return v; }
+    public static float AvogadroF32() { var d = new Detail(); Check(Native.AvogadroF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="GasConstant"/>.</summary>
-    public static float GasConstantF32() { var d = new Detail(); Check(Native.GasConstantF32(out var v, ref d, ref d), d); return v; }
+    public static float GasConstantF32() { var d = new Detail(); Check(Native.GasConstantF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="Gravitation"/>.</summary>
-    public static float GravitationF32() { var d = new Detail(); Check(Native.GravitationF32(out var v, ref d, ref d), d); return v; }
+    public static float GravitationF32() { var d = new Detail(); Check(Native.GravitationF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="ElectronMass"/>.</summary>
-    public static float ElectronMassF32() { var d = new Detail(); Check(Native.ElectronMassF32(out var v, ref d, ref d), d); return v; }
+    public static float ElectronMassF32() { var d = new Detail(); Check(Native.ElectronMassF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="ProtonMass"/>.</summary>
-    public static float ProtonMassF32() { var d = new Detail(); Check(Native.ProtonMassF32(out var v, ref d, ref d), d); return v; }
+    public static float ProtonMassF32() { var d = new Detail(); Check(Native.ProtonMassF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="NeutronMass"/>.</summary>
-    public static float NeutronMassF32() { var d = new Detail(); Check(Native.NeutronMassF32(out var v, ref d, ref d), d); return v; }
+    public static float NeutronMassF32() { var d = new Detail(); Check(Native.NeutronMassF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="AtomicMassConstant"/>.</summary>
-    public static float AtomicMassConstantF32() { var d = new Detail(); Check(Native.AtomicMassConstantF32(out var v, ref d, ref d), d); return v; }
+    public static float AtomicMassConstantF32() { var d = new Detail(); Check(Native.AtomicMassConstantF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="FineStructure"/>.</summary>
-    public static float FineStructureF32() { var d = new Detail(); Check(Native.FineStructureF32(out var v, ref d, ref d), d); return v; }
+    public static float FineStructureF32() { var d = new Detail(); Check(Native.FineStructureF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="VacuumPermittivity"/>.</summary>
-    public static float VacuumPermittivityF32() { var d = new Detail(); Check(Native.VacuumPermittivityF32(out var v, ref d, ref d), d); return v; }
+    public static float VacuumPermittivityF32() { var d = new Detail(); Check(Native.VacuumPermittivityF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="VacuumPermeability"/>.</summary>
-    public static float VacuumPermeabilityF32() { var d = new Detail(); Check(Native.VacuumPermeabilityF32(out var v, ref d, ref d), d); return v; }
+    public static float VacuumPermeabilityF32() { var d = new Detail(); Check(Native.VacuumPermeabilityF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="StefanBoltzmann"/>.</summary>
-    public static float StefanBoltzmannF32() { var d = new Detail(); Check(Native.StefanBoltzmannF32(out var v, ref d, ref d), d); return v; }
+    public static float StefanBoltzmannF32() { var d = new Detail(); Check(Native.StefanBoltzmannF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="Rydberg"/>.</summary>
-    public static float RydbergF32() { var d = new Detail(); Check(Native.RydbergF32(out var v, ref d, ref d), d); return v; }
+    public static float RydbergF32() { var d = new Detail(); Check(Native.RydbergF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="BohrRadius"/>.</summary>
-    public static float BohrRadiusF32() { var d = new Detail(); Check(Native.BohrRadiusF32(out var v, ref d, ref d), d); return v; }
+    public static float BohrRadiusF32() { var d = new Detail(); Check(Native.BohrRadiusF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="BohrMagneton"/>.</summary>
-    public static float BohrMagnetonF32() { var d = new Detail(); Check(Native.BohrMagnetonF32(out var v, ref d, ref d), d); return v; }
+    public static float BohrMagnetonF32() { var d = new Detail(); Check(Native.BohrMagnetonF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="Faraday"/>.</summary>
-    public static float FaradayF32() { var d = new Detail(); Check(Native.FaradayF32(out var v, ref d, ref d), d); return v; }
+    public static float FaradayF32() { var d = new Detail(); Check(Native.FaradayF32(out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="ValueIn"/>.</summary>
-    public static float ValueInF32(uint c, ushort year) { var d = new Detail(); Check(Native.ValueInF32(c, year, out var v, ref d, ref d), d); return v; }
+    public static float ValueInF32(uint c, ushort year) { var d = new Detail(); Check(Native.ValueInF32(c, year, out var v, ref d), d); return v; }
 
     /// <summary>The single-precision form of <see cref="MeasuredIn"/>.</summary>
-    public static MeasurementF32 MeasuredInF32(uint c, ushort year) { var d = new Detail(); Check(Native.MeasuredInF32(c, year, out var v, out var s, ref d, ref d), d); return new(v, s); }
+    public static MeasurementF32 MeasuredInF32(uint c, ushort year) { var d = new Detail(); Check(Native.MeasuredInF32(c, year, out var v, out var s, ref d), d); return new(v, s); }
 
     /// <summary>The single-precision form of <see cref="ChangeInSigma"/>.</summary>
-    public static float ChangeInSigmaF32(uint c, ushort fromYear, ushort toYear) { var d = new Detail(); Check(Native.ChangeInSigmaF32(c, fromYear, toYear, out var v, ref d, ref d), d); return v; }
+    public static float ChangeInSigmaF32(uint c, ushort fromYear, ushort toYear) { var d = new Detail(); Check(Native.ChangeInSigmaF32(c, fromYear, toYear, out var v, ref d), d); return v; }
 }
