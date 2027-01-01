@@ -66,3 +66,17 @@ test "empty malformed and unexpected argument cases fail" {
         assert rejected(bad)
     }
 }
+
+test "lookup rejects missing function cases and unknown lookup function" {
+    let text = sample()?
+    for f in ["find", "from_key", "search", "list", "codata_year"] {
+        let absent = ""
+        for row in text.lines() {
+            if !row.starts_with("$f\t") { absent.push("$row\n") }
+        }
+        assert rejected(absent)
+    }
+    let bad = text.clone()
+    bad.push("lookup_unknown\ttext\tNotFound\n")
+    assert rejected(bad)
+}

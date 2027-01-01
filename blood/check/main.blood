@@ -303,9 +303,65 @@ priv fn evaluate_year(fields: Vec<str>) -> str fails { Invalid, ricemath_constan
     }
 }
 
+priv const LOOKUP_FIND: [str; 21] = ["speed_of_light", "SPEED_OF_LIGHT", "c", "h", "hbar", "e", "k_B", "K_B",
+    "N_A", "R", "G", "Speed Of Light In Vacuum", "", "no such constant", "c c", "\0", "é", "nothing", "zzz", "planck_constant", "gas_constant"]
+priv const LOOKUP_KEY: [str; 7] = ["planck", "Planck", "", "nothing", "speed_of_light", "é", "\0"]
+priv const LOOKUP_SEARCH: [str; 8] = ["", "NEUTRON MASS", "neutron mass", "zzzz", "mass", "k_b", "é", "\0"]
+priv const LOOKUP_CAPACITY: [u64; 5] = [0, 1, 3, 32, 300]
+
+priv fn lookup_inventory(mut keys: Set<str>) {
+    for text in LOOKUP_FIND { keys.insert("find\t$text") }
+    for i in 0..226 {
+        let c = constant(i) catch { _ => { return } }
+        keys.insert("find.key\t${ricemath_constants.key(c)}")
+        keys.insert("find.name\t${ricemath_constants.name(c)}")
+    }
+    for text in LOOKUP_KEY { keys.insert("from_key\t$text") }
+    for text in LOOKUP_SEARCH {
+        for size in LOOKUP_CAPACITY { keys.insert("search\t$text\t$size") }
+    }
+    for repeat in 0..3 {
+        keys.insert("list\t$repeat")
+        keys.insert("codata_year\t$repeat")
+    }
+}
+priv fn lookup_keys(values: [ricemath_constants.Constant]) -> str {
+    let texts = Vec.new<str>()
+    for c in values { texts.push(ricemath_constants.key(c)) }
+    std.text.join(texts, ",")
+}
+priv fn lookup_result(text: str, exact: bool) -> str {
+    let c = (if exact { ricemath_constants.from_key(text)? } else { ricemath_constants.find(text)? }) catch {
+        ricemath_constants.LookupError.NotFound { text } => { return "NotFound:$text" },
+        ricemath_constants.LookupError.Ambiguous { text, first, second } => { return "Ambiguous:$text:$first:$second" },
+    }
+    ricemath_constants.key(c)
+}
+priv fn evaluate_lookup(fields: Vec<str>) -> str fails { Invalid } {
+    let f = fields[0]
+    if f == "search" {
+        if fields.len() != 4 { fail .Table }
+        let size = index(fields[2])?
+        if size > 300 { fail .Table }
+        let out = Vec.filled<ricemath_constants.Constant>(size, .SpeedOfLight)
+        let n = ricemath_constants.search(fields[1], mut out)
+        return lookup_keys(out.view_of()[0..n])
+    }
+    if fields.len() != 3 { fail .Table }
+    match f {
+        "find" | "find.key" | "find.name" => lookup_result(fields[1], false),
+        "from_key" => lookup_result(fields[1], true),
+        "list" => lookup_keys(ricemath_constants.list()),
+        "codata_year" => { let y = ricemath_constants.codata_year()
+            "$y" },
+        _ => { fail .Table },
+    }
+}
+
 // Mirrors the Rust example's inputs. No result or persistent comparison state.
 priv fn inventory() -> Set<str> {
     let keys = Set.new<str>()
+    lookup_inventory(mut keys)
     for function in ACCESSORS {
         for i in 0..226 { keys.insert("$function\t$i") }
     }
@@ -346,6 +402,9 @@ priv fn inventory() -> Set<str> {
 priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
     let function = fields[0]
     let arg = fields[1]
+    for f in ["find", "find.key", "find.name", "from_key", "search", "list", "codata_year"] {
+        if function == f { return evaluate_lookup(fields)? }
+    }
     for accessor in ACCESSORS {
         if function == accessor {
             if fields.len() != 3 { fail .Table }

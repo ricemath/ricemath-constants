@@ -54,6 +54,13 @@ def main() -> None:
     reason = next(r for r in rows if r.startswith("Error.NotFinite\t"))
     prefix, _ = reason.rsplit("\t", 1)
     run("error-reason", table.replace(reason, prefix + "\tchanged reason", 1))
+    for function in ("find", "from_key", "search", "list", "codata_year"):
+        run(f"absent-{function}", "\n".join(
+            r for r in rows if not r.startswith(function + "\t")
+        ) + "\n")
+    lookup = next(r for r in rows if r.startswith("find\t"))
+    run("lookup-unknown", table.replace(lookup, "lookup_unknown\ttext\tNotFound", 1))
+    run("lookup-result", table.replace(lookup, lookup.rsplit("\t", 1)[0] + "\twrong", 1))
     run("empty", "")
     run("malformed", table + "value\t0\n")
     # Reordering is permitted: identities, rather than table positions, establish coverage.
