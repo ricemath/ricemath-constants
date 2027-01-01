@@ -27,7 +27,10 @@ def forms():
         for param in (p.strip() for p in params.split(",")):
             if param.startswith("rm_constants_detail"):
                 continue
-            kind, ident = re.match(r"(\w+\s*\*?)\s*(\w+)$", param).groups()
+            parsed = re.match(r"(\w+\s*\*?)\s*(\w+)$", param)
+            if parsed is None:
+                raise SystemExit(f"gen_fortran: cannot read parameter {param!r} of {name}")
+            kind, ident = parsed.groups()
             kind = kind.strip()
             if kind.replace(" ", "") == "float*":
                 outs.append(ident)
@@ -132,52 +135,56 @@ def shape_table(fns):
 INPUT_NAMES = ["i1", "i2", "i3"]
 
 
+def _plain(name, k, r, pre):
+    """The lines that call the plain function and compare it with the table."""
+    cell = k + 2
+    if r == "d":
+        return f"      call rm_{name}({pre}dv, st)\n      call want_d(cell({cell}), wd)\n      call same_d(dv, wd)\n"
+    if r == "u":
+        return (f"      call rm_{name}({pre}dv, ds, st)\n      call want_u(cell({cell}), wd, we)\n"
+                "      call same_d(dv, wd); call same_d(ds, we)\n")
+    if r == "l":
+        return (f"      call rm_{name}({pre}lv, st)\n      call want_i(cell({cell}), wi)\n"
+                "      call same_i(merge(1, 0, lv), wi)\n")
+    return f"      call rm_{name}({pre}iv, st)\n      call want_i(cell({cell}), wi)\n      call same_i(iv, wi)\n"
+
+
+def _single(name, k, r, pre):
+    """The lines that call the `_f32` form and compare it with the table and the plain function."""
+    if r == "d":
+        return (f"      call rm_{name}_f32({pre}fv, st)\n      call want_f(cell({k + 2}), wf)\n"
+                "      call same_f(fv, wf)\n"
+                f"      call rm_{name}({pre}dv, st2)\n      call same_f(fv, real(dv, sp))\n")
+    return (f"      call rm_{name}_f32({pre}fv, fs, st)\n      call want_u(cell({k + 2}), wd, we)\n"
+            "      call same_f(fv, real(wd, sp)); call same_f(fs, real(we, sp))\n"
+            f"      call rm_{name}({pre}dv, ds, st2)\n"
+            "      call same_f(fv, real(dv, sp)); call same_f(fs, real(ds, sp))\n")
+
+
+def _branch(name, k, r, suffix):
+    geti = "".join(f"      call geti(cell({j + 2}), {INPUT_NAMES[j]})\n" for j in range(k))
+    pre = ", ".join(INPUT_NAMES[:k]) + ", " if k else ""
+    head = f"    case ('{name}{suffix}')\n{geti}"
+    if suffix == "":
+        return head + _plain(name, k, r, pre)
+    if suffix == "_u":
+        return (head + f"      call rm_{name}_u(dv, ds, st)\n      call want_u(cell(2), wd, we)\n"
+                "      call same_d(dv, wd); call same_d(ds, we)\n")
+    return head + _single(name, k, r, pre)
+
+
 def random_test(fns):
     shapes, named, f32names = shape_table(fns)
     branches = []
-
-    def add(name, k, r, suffix):
-        ins = ", ".join(INPUT_NAMES[:k])
-        geti = "".join(f"      call geti(cell({j + 2}), {INPUT_NAMES[j]})\n" for j in range(k))
-        pre = f"{ins}, " if k else ""
-        b = [f"    case ('{name}{suffix}')\n{geti}"]
-        if suffix == "":
-            if r == "d":
-                b.append(f"      call rm_{name}({pre}dv, st)\n      call want_d(cell({k + 2}), wd)\n      call same_d(dv, wd)\n")
-            elif r == "u":
-                b.append(f"      call rm_{name}({pre}dv, ds, st)\n      call want_u(cell({k + 2}), wd, we)\n"
-                         "      call same_d(dv, wd); call same_d(ds, we)\n")
-            elif r == "l":
-                b.append(f"      call rm_{name}({pre}lv, st)\n      call want_i(cell({k + 2}), wi)\n"
-                         "      call same_i(merge(1, 0, lv), wi)\n")
-            else:
-                b.append(f"      call rm_{name}({pre}iv, st)\n      call want_i(cell({k + 2}), wi)\n      call same_i(iv, wi)\n")
-        elif suffix == "_u":
-            b.append(f"      call rm_{name}_u(dv, ds, st)\n      call want_u(cell(2), wd, we)\n"
-                     "      call same_d(dv, wd); call same_d(ds, we)\n")
-        else:
-            if r == "d":
-                b.append(f"      call rm_{name}_f32({pre}fv, st)\n      call want_f(cell({k + 2}), wf)\n"
-                         "      call same_f(fv, wf)\n"
-                         f"      call rm_{name}({pre}dv, st2)\n      call same_f(fv, real(dv, sp))\n")
-            else:
-                b.append(f"      call rm_{name}_f32({pre}fv, fs, st)\n      call want_u(cell({k + 2}), wd, we)\n"
-                         "      call same_f(fv, real(wd, sp)); call same_f(fs, real(we, sp))\n"
-                         f"      call rm_{name}({pre}dv, ds, st2)\n"
-                         "      call same_f(fv, real(dv, sp)); call same_f(fs, real(ds, sp))\n")
-        branches.append("".join(b))
-
     for n, (k, r) in shapes.items():
         if n in named:
-            add(n, 0, "d", "")
-            add(n, 0, "u", "_u")
-        elif n in ("value", "uncertainty", "relative_uncertainty", "is_exact", "measured", "value_in",
-                   "measured_in", "is_exact_in", "change_in_sigma", "codata_year"):
-            add(n, k, r, "")
+            branches += [_branch(n, 0, "d", ""), _branch(n, 0, "u", "_u")]
+        else:
+            branches.append(_branch(n, k, r, ""))
         if n in f32names:
-            add(n, k, r, "_f32")
-    src = (ROOT / "tools" / "fortran_random_template.f90").read_text()
-    return src.replace("!@BRANCHES@", "".join(branches))
+            branches.append(_branch(n, k, r, "_f32"))
+    template = (ROOT / "tools" / "fortran_random_template.f90").read_text()
+    return template.replace("!@BRANCHES@", "".join(branches))
 
 
 def stored_test(fns):
@@ -186,9 +193,7 @@ def stored_test(fns):
            "  implicit none", "  integer :: failures, st, c", "  real(dp) :: dv, ds",
            "  real(sp) :: fv, fs", "  failures = 0", "  call rm_find('planck', c, st)", "  if (st /= 0) error stop 2"]
     for n, ins, outs in fns:
-        args = []
-        for i in ins:
-            args.append("c" if i == "c" else {"year": "2014", "from_year": "2010", "to_year": "2014"}[i])
+        args = ["c" if i == "c" else {"year": "2014", "from_year": "2010", "to_year": "2014"}[i] for i in ins]
         two = len(outs) == 2
         o = "fv, fs" if two else "fv"
         out.append(f"  call rm_{n}_f32({', '.join(args + [o])}, st)")
