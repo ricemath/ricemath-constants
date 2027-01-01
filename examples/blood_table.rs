@@ -348,6 +348,31 @@ mod tests {
     }
 
     #[test]
+    fn first_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
+        let text = generated()?;
+        // Given declarations 1–20, every plain, measured and generated form has three calls.
+        for name in ["speed_of_light", "planck", "reduced_planck", "elementary_charge", "boltzmann", "avogadro", "gas_constant", "gravitation", "electron_mass", "proton_mass"] {
+            for suffix in ["", "_u", "_f32"] {
+                let function = format!("{name}{suffix}");
+                let rows: Vec<_> = text.lines()
+                    .filter(|row| row.starts_with(&format!("{function}\t"))).collect();
+                assert_eq!(rows.len(), 3, "{function}");
+                for (repeat, row) in rows.iter().enumerate() {
+                    let fields: Vec<_> = row.split('\t').collect();
+                    assert_eq!(fields.len(), 3);
+                    assert_eq!(fields[1], repeat.to_string());
+                    for bits in fields[2].split(',') {
+                        assert_eq!(bits.len(), if suffix == "_f32" { 8 } else { 16 });
+                        u64::from_str_radix(bits, 16)?;
+                    }
+                    assert_eq!(fields[2].split(',').count(), if suffix == "_u" { 2 } else { 1 });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
     fn reference_coverage() -> Result<(), Box<dyn core::error::Error>> {
         let mut cases = BTreeSet::new();
         let mut counts = BTreeMap::new();
