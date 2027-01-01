@@ -19,22 +19,7 @@ fn outcome<T>(result: Result<T, Error>, encode: impl FnOnce(T) -> String) -> Str
     }
 }
 
-fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
-    // Every constant includes all accessor examples and the Rust table-test edges.
-    for (i, c) in Constant::ALL.into_iter().enumerate() {
-        writeln!(out, "value\t{i}\t{:016x}", value(c).to_bits())?;
-        writeln!(out, "uncertainty\t{i}\t{:016x}", uncertainty(c).to_bits())?;
-        writeln!(
-            out,
-            "relative_uncertainty\t{i}\t{:016x}",
-            relative_uncertainty(c).to_bits()
-        )?;
-        writeln!(out, "unit\t{i}\t{}", unit(c))?;
-        writeln!(out, "is_exact\t{i}\t{}", is_exact(c))?;
-        writeln!(out, "measured\t{i}\t{}", pair(measured(c)))?;
-        writeln!(out, "name\t{i}\t{}", name(c))?;
-        writeln!(out, "key\t{i}\t{}", key(c))?;
-    }
+fn years_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Three independent calls of the argument-free function; the field is a repetition id.
     for repeat in 0..3 {
         let list = ricemath_constants::years()
@@ -98,6 +83,26 @@ fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
             }
         }
     }
+    Ok(())
+}
+
+fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    // Every constant includes all accessor examples and the Rust table-test edges.
+    for (i, c) in Constant::ALL.into_iter().enumerate() {
+        writeln!(out, "value\t{i}\t{:016x}", value(c).to_bits())?;
+        writeln!(out, "uncertainty\t{i}\t{:016x}", uncertainty(c).to_bits())?;
+        writeln!(
+            out,
+            "relative_uncertainty\t{i}\t{:016x}",
+            relative_uncertainty(c).to_bits()
+        )?;
+        writeln!(out, "unit\t{i}\t{}", unit(c))?;
+        writeln!(out, "is_exact\t{i}\t{}", is_exact(c))?;
+        writeln!(out, "measured\t{i}\t{}", pair(measured(c)))?;
+        writeln!(out, "name\t{i}\t{}", name(c))?;
+        writeln!(out, "key\t{i}\t{}", key(c))?;
+    }
+    years_table(out)?;
     // Inputs from codata_table and the native constructor edge tests.
     let inputs = [
         (1.0, -1.0),
