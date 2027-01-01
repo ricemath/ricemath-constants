@@ -28,18 +28,23 @@ namespace example
 pub fn main() -> u8 {
     provide { std.sys.Host } {
         let c = ricemath_constants.speed_of_light()
-        std.sys.Stdio.write_out("speed of light: $c m s-1\n") catch { _ => { return 1 } }
-        let mass = ricemath_constants.from_key("electron_mass") catch { _ => { return 1 } }
+        std.sys.Stdio.write_out("speed of light: $c m s-1\n") catch { e => { std.sys.Stdio.eprintln("$e")
+            return 1 } }
+        let mass = ricemath_constants.from_key("electron_mass") catch { e => { std.sys.Stdio.eprintln("$e")
+            return 1 } }
         let m = ricemath_constants.measured(mass)
         let v = m.value()
         let s = m.std_dev()
         let u = ricemath_constants.unit(mass)
-        std.sys.Stdio.write_out("electron mass: $v +/- $s $u\n") catch { _ => { return 1 } }
+        std.sys.Stdio.write_out("electron mass: $v +/- $s $u\n") catch { e => { std.sys.Stdio.eprintln("$e")
+            return 1 } }
         let bad = ricemath_constants.value_in(mass, 2018) catch { e => {
-            std.sys.Stdio.write_out("error: $e\n") catch { _ => { return 1 } }
+            std.sys.Stdio.write_out("error: $e\n") catch { w => { std.sys.Stdio.eprintln("$w")
+                return 1 } }
             return 0
         } }
-        std.sys.Stdio.write_out("unexpected: $bad\n") catch { _ => { return 1 } }
+        std.sys.Stdio.write_out("unexpected: $bad\n") catch { e => { std.sys.Stdio.eprintln("$e")
+            return 1 } }
         1
     }
 }
