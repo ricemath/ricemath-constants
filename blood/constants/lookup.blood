@@ -1,0 +1,95 @@
+namespace ricemath_constants
+
+@derive(Eq)
+pub enum LookupError {
+    NotFound { text: str },
+    Ambiguous { text: str, first: str, second: str },
+}
+
+// ASCII bytes only: non-ASCII bytes must remain unchanged, as in Rust.
+priv fn lookup_fold(b: u8) -> u8 {
+    if b >= 65 && b <= 90 { b + 32 } else { b }
+}
+priv fn same(a: str, b: str) -> bool {
+    if a.len() != b.len() { return false }
+    for i in 0..a.len() {
+        if lookup_fold(a.byte(i)) != lookup_fold(b.byte(i)) { return false }
+    }
+    true
+}
+priv fn by_key(text: str) -> Option<Constant> {
+    for c in ALL { if same(key(c), text) { return .Some(c) } }
+    .None
+}
+priv fn by_name(text: str) -> Option<Constant> {
+    for c in ALL { if same(name(c), text) { return .Some(c) } }
+    .None
+}
+priv fn by_alias(table: str, text: str, kind: str) -> Option<Constant> fails { LookupError } {
+    let found: Option<Constant> = .None
+    let lines = table.lines()
+    for i in 1..lines.len() {
+        let f = lines[i].split("\t")
+        if f.len() < 3 { continue }
+        if f[2] != kind || !same(f[0], text) { continue }
+        // Unlike by_key, alias target keys are case-sensitive.
+        for c in ALL {
+            if key(c) != f[1] { continue }
+            if found is .Some(first) {
+                if key(first) != f[1] {
+                    fail .Ambiguous { text: text.clone(), first: key(first), second: key(c) }
+                }
+            } else { found = .Some(c) }
+            break
+        }
+    }
+    found
+}
+priv fn find_in(table: str, text: str) -> Constant fails { LookupError } {
+    if by_key(text) is .Some(c) { return c }
+    if by_alias(table, text, "symbol")? is .Some(c) { return c }
+    if by_name(text) is .Some(c) { return c }
+    if by_alias(table, text, "name")? is .Some(c) { return c }
+    fail .NotFound { text: text.clone() }
+}
+pub fn find(text: str) -> Constant fails { LookupError } { find_in(ALIASES, text)? }
+pub fn from_key(key_text: str) -> Constant fails { LookupError } {
+    for c in ALL { if key(c) == key_text { return c } }
+    fail .NotFound { text: key_text.clone() }
+}
+priv fn contains(hay: str, needle: str) -> bool {
+    if needle.len() == 0 { return true }
+    if needle.len() > hay.len() { return false }
+    for start in 0..=(hay.len() - needle.len()) {
+        let matches = true
+        for i in 0..needle.len() {
+            if lookup_fold(hay.byte(start + i)) != lookup_fold(needle.byte(i)) {
+                matches = false
+                break
+            }
+        }
+        if matches { return true }
+    }
+    false
+}
+priv fn has_alias(c: Constant, text: str) -> bool {
+    let lines = ALIASES.lines()
+    for i in 1..lines.len() {
+        let f = lines[i].split("\t")
+        if f.len() >= 2 && f[1] == key(c) && contains(f[0], text) { return true }
+    }
+    false
+}
+pub fn search(text: str, mut out: [Constant]) -> u64 {
+    let n: u64 = 0
+    for c in ALL {
+        if n == out.len() { break }
+        if contains(key(c), text) || contains(name(c), text) || has_alias(c, text) {
+            out[n] = c
+            n += 1
+        }
+    }
+    n
+}
+pub fn list() -> [Constant; 226] { ALL }
+pub fn codata_year() -> u16 { 2022 }
