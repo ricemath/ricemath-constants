@@ -4,6 +4,8 @@
 use std::fs;
 use std::path::Path;
 
+const FUNCTIONS: &[(&str, &str)] = &[("years", "change_in_sigma")];
+
 #[test]
 fn named_functions_have_no_open_uncertainty_marks() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -13,7 +15,7 @@ fn named_functions_have_no_open_uncertainty_marks() {
         return;
     }
 
-    for (module, name) in [("years", "change_in_sigma")] {
+    for &(module, name) in FUNCTIONS {
         let text = fs::read_to_string(lists.join(format!("{module}.tsv")))
             .unwrap_or_else(|error| panic!("{module}::{name}: cannot read list: {error}"));
         let mut lines = text.lines();
