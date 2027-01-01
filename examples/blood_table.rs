@@ -102,6 +102,7 @@ fn lookup_outcome(result: Result<Constant, ricemath_constants::LookupError<'_>>)
 }
 
 fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    let mut queries = std::collections::BTreeSet::new();
     for text in [
         "speed_of_light",
         "SPEED_OF_LIGHT",
@@ -125,11 +126,7 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
         "planck_constant",
         "gas_constant",
     ] {
-        writeln!(
-            out,
-            "find\t{text}\t{}",
-            lookup_outcome(ricemath_constants::find(text))
-        )?;
+        queries.insert(text);
     }
     for text in [
         "c",
@@ -158,25 +155,18 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
         "faraday",
         "mu0",
     ] {
-        writeln!(
-            out,
-            "find.alias\t{text}\t{}",
-            lookup_outcome(ricemath_constants::find(text))
-        )?;
+        queries.insert(text);
     }
     // Every alias and every constant key/name are exercised independently of the port.
     for c in Constant::ALL {
+        queries.insert(key(c));
+        queries.insert(name(c));
+    }
+    for text in queries {
         writeln!(
             out,
-            "find.key\t{}\t{}",
-            key(c),
-            lookup_outcome(ricemath_constants::find(key(c)))
-        )?;
-        writeln!(
-            out,
-            "find.name\t{}\t{}",
-            name(c),
-            lookup_outcome(ricemath_constants::find(name(c)))
+            "find\t{text}\t{}",
+            lookup_outcome(ricemath_constants::find(text))
         )?;
     }
     for text in [
