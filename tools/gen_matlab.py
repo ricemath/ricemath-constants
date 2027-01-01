@@ -38,7 +38,6 @@ META = {
     "is_exact_in": ("True when a constant is exact in the adjustment of a year.", [CREF, YEAR("year")], "Logical array.", "is_exact_in('speed_of_light', 2010)", "1"),
     "change_in_sigma": ("The change of a constant between two adjustments, in units of the earlier standard uncertainty.", [CREF, YEAR("from_year"), YEAR("to_year")], "Change, with no unit.", "change_in_sigma('electron_mass', 2014, 2022) > 0", "1"),
 }
-F32_NOTE = "The C form for single precision: the plain result rounded one time to single."
 NAMED_F32 = {  # named getter -> its key
     "speed_of_light": "speed_of_light", "planck": "planck", "reduced_planck": "hbar", "elementary_charge": "elementary_charge",
     "boltzmann": "boltzmann_constant", "avogadro": "avogadro_constant", "gas_constant": "molar_gas_constant",
