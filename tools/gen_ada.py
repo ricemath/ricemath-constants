@@ -261,7 +261,7 @@ def build():
         "ricemath_constants_old.ads": old_spec(ids),
         "ricemath_constants_aliases.ads": alias_spec(ids),
         "ricemath_constants-named.ads": named_spec(ids),
-        "../tests/src/random_names.ads": names_spec(ids),
+        "random_names.ads": names_spec(ids),
     }
 
 
@@ -274,10 +274,12 @@ def main():
         target = SRC
     for name, text in files.items():
         path = target / name
+        if name.startswith("random_") and "--out" not in args:
+            path = ROOT / "ada" / "tests" / "src" / name  # the test-only table
         if "--check" in args:
             if not path.exists() or path.read_text() != text:
                 raise SystemExit(f"ada/src/{name} differs from tools/gen_ada.py output")
-            print(f"gen_ada: {name.rsplit('/', 1)[-1]} is current")
+            print(f"gen_ada: {name} is current")
         else:
             path.write_text(text)
 
