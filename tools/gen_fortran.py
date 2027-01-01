@@ -183,8 +183,7 @@ def random_test(fns):
             branches.append(_branch(n, k, r, ""))
         if n in f32names:
             branches.append(_branch(n, k, r, "_f32"))
-    template = (ROOT / "tools" / "fortran_random_template.f90").read_text()
-    return template.replace("!@BRANCHES@", "".join(branches))
+    return (ROOT / "tools" / "fortran_random_template.f90").read_text().replace("!@BRANCHES@", "".join(branches))
 
 
 def stored_test(fns):
