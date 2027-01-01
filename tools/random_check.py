@@ -79,6 +79,25 @@ class Function:
         return re.sub(r"_(f32|u|ratio|i64)$", "", self.name)
 
 
+@dataclass
+class RunOptions:
+    """Options shared by all cases in one run."""
+
+    seed: int
+    count: int
+    root: Path
+    table: Path | None = None
+
+
+@dataclass
+class CheckContext:
+    """Plain signatures and documented comparison modes for one run."""
+
+    seed: int
+    signatures: dict[str, Function]
+    metadata: dict[str, dict[str, str]]
+
+
 def rows(path: Path) -> list[dict[str, str]]:
     """Read a tab-separated repository list, ignoring comments."""
     with path.open(encoding="utf-8") as handle:
@@ -195,7 +214,7 @@ def ranged_value(rule: dict[str, str], rng: random.Random) -> float | int:
     raise ValueError(message)
 
 
-def input_form(value: float | int, kind: str, rng: random.Random) -> Value:
+def input_form(value: float, kind: str, rng: random.Random) -> Value:
     """Construct a number form without changing integer selectors."""
     if kind == "float":
         return ctypes.c_float(value).value
@@ -268,9 +287,10 @@ def difference(actual: Value, expected: Value, form: str, mode: str) -> tuple[bo
     return good, a - b, limit
 
 
-def failure(seed: int, function: Function, inputs: list[Value], actual: Value,
-            expected: Value, *, delta: float, limit: float) -> None:
+def failure(seed: int, function: Function, inputs: list[Value],
+            comparison: tuple[Value, Value, float, float]) -> None:
     """Print all information needed to reproduce a failed comparison."""
+    actual, expected, delta, limit = comparison
     print(f"failure: seed {seed}; function {function.name}; inputs "
           f"{', '.join(diagnostic(x) for x in inputs)}; actual {diagnostic(actual)}; "
           f"expected {diagnostic(expected)}; difference {delta:.17g}; limit {limit:.17g}")
@@ -290,35 +310,35 @@ def sample(library: Library | StandIn, function: Function, rng: random.Random,
 
 
 def compare_form(library: Library | StandIn, function: Function, inputs: list[Value],
-                 result: Value, *, signatures: dict[str, Function], metadata: dict[str, str],
-                 seed: int) -> int:
+                 result: Value, context: CheckContext) -> int:
     """Compare a form with a separately called plain function at identical nominal inputs."""
     if function.base == function.name:
         return 0
-    plain = signatures.get(function.base)
+    plain = context.signatures.get(function.base)
     if plain is None or plain.reason:
         message = f"missing plain signature for {function.name}"
         raise ValueError(message)
     status, expected = library.call(plain, [nominal(value) for value in inputs])
     form = function.name.rsplit("_", 1)[1]
     column = {"i64": "integer", "u": "uncertain"}.get(form, form)
-    good, delta, limit = difference(result, expected, form, metadata.get(column, "rounded"))
+    mode = context.metadata.get(function.base, {}).get(column, "rounded")
+    good, delta, limit = difference(result, expected, form, mode)
     if status or not good:
-        failure(seed, function, inputs, result, expected, delta=delta, limit=limit)
+        failure(context.seed, function, inputs, (result, expected, delta, limit))
         return 1
     return 0
 
 
-def run(library: Library | StandIn, functions: list[Function], seed: int, count: int,
-        *, root: Path, table: Path | None = None) -> int:
+def run(library: Library | StandIn, functions: list[Function], options: RunOptions) -> int:
     """Generate cases, retry domain errors, compare forms, and return an exit status."""
+    seed, count, root, table = options.seed, options.count, options.root, options.table
     print(f"random check: seed {seed}")
     rng = random.Random(seed)  # noqa: S311 -- repeatable numeric test draws, never secrets.
     metadata = examples(root)
     ranges = rows(root / "tools/random_inputs.d/ranges.tsv")
     findings = {r["function"] for r in rows(root / "tools/random_inputs.d/findings.tsv")}
     print(f"open findings: {len(findings)}")
-    by_name = {f.name: f for f in functions}
+    context = CheckContext(seed, {f.name: f for f in functions}, metadata)
     failures = cases = drawn = 0
     missing = []
     with contextlib.ExitStack() as stack:
@@ -339,16 +359,14 @@ def run(library: Library | StandIn, functions: list[Function], seed: int, count:
                 status, inputs, result = sample(library, function, rng, ranges, example)
                 if status:
                     failures += 1
-                    failure(seed, function, inputs, float(status), 0,
-                            delta=float(status), limit=0)
+                    failure(seed, function, inputs, (float(status), 0, float(status), 0))
                     continue
                 cases += 1
                 if handle:
                     cells = [cell(v, p.type) for v, p in zip(inputs, function.inputs, strict=True)]
                     kind = function.outputs[0].type
                     handle.write("\t".join([function.name, *cells, cell(result, kind)]) + "\n")
-                failures += compare_form(library, function, inputs, result,
-                                         signatures=by_name, metadata=meta, seed=seed)
+                failures += compare_form(library, function, inputs, result, context)
         print(f"no inputs: {len(missing)}" + (": " + ", ".join(missing) if missing else ""))
         if cases == 0:
             failures += 1
@@ -430,23 +448,23 @@ def self_test() -> int:
         for seed in [*seeds, seeds[0]]:
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
-                assert run(StandIn(), functions, seed, 3, root=root, table=table) == 0
+                assert run(StandIn(), functions, RunOptions(seed, 3, root, table)) == 0
             outputs.append((output.getvalue(), table.read_bytes()))
             assert output.getvalue().splitlines()[0] == f"random check: seed {seed}"
         assert outputs[0] != outputs[1]
         assert outputs[0] == outputs[2]
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            assert run(StandIn(wrong=True), functions, seeds[0], 1, root=root) == 1
+            assert run(StandIn(wrong=True), functions, RunOptions(seeds[0], 1, root)) == 1
         for word in ("probe_f32", "inputs", "actual", "expected", "difference", "limit",
                      f"repeat with RICEMATH_RANDOM_SEED={seeds[0]}"):
             assert word in output.getvalue()
         with contextlib.redirect_stdout(io.StringIO()):
-            assert run(StandIn(rejects=MAX_REDRAWS), functions, seeds[0], 1, root=root) == 0
+            assert run(StandIn(rejects=MAX_REDRAWS), functions, RunOptions(seeds[0], 1, root)) == 0
             rejected = StandIn(rejects=1000)
-            assert run(rejected, functions[:1], seeds[0], 1, root=root) == 1
+            assert run(rejected, functions[:1], RunOptions(seeds[0], 1, root)) == 1
             assert rejected.calls == MAX_REDRAWS + 1
-            assert run(StandIn(), [], seeds[0], 1, root=root) == 1
+            assert run(StandIn(), [], RunOptions(seeds[0], 1, root)) == 1
         self_test_layouts(root, functions)
     print("random check self-test: fresh seeds, repeatable, wrong result, retries, "
           "missing dependencies, header coverage, table cells: ok")
@@ -470,7 +488,7 @@ def main() -> int:
     try:
         functions = prototypes((ROOT / "capi/include/ricemath_constants.h").read_text())
         coverage(functions, rows(ROOT / "tools/random_inputs.d/not-drawn.tsv"))
-        return run(Library(args.library), functions, seed, args.count, root=ROOT, table=args.table)
+        return run(Library(args.library), functions, RunOptions(seed, args.count, ROOT, args.table))
     except (OSError, ValueError, AttributeError, OverflowError) as error:
         print(f"random check: seed {seed}")
         print(f"failure: {error}")
