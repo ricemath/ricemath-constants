@@ -237,8 +237,8 @@ def input_form(value: float, kind: str, rng: random.Random) -> Value:
     if kind == "float":
         return ctypes.c_float(value).value
     if TYPES[kind] is Ratio:
-        return Ratio(rng.randint(-SMALL_INTEGER_MAX, SMALL_INTEGER_MAX),
-                     rng.randint(1, SMALL_INTEGER_MAX))
+        denominator = 1 if rng.choice((False, True)) else rng.randint(1, SMALL_INTEGER_MAX)
+        return Ratio(rng.randint(-SMALL_INTEGER_MAX, SMALL_INTEGER_MAX), denominator)
     if TYPES[kind] is Measured:
         return Measured(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
     return float(value) if kind == "double" else int(value)
