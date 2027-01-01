@@ -59,11 +59,11 @@ def render() -> str:
         if len(outputs) == 1:
             native_args.append("out float v")
             result, ret, call_out = "float", "v", "out var v"
-            doc = f"The single-precision form of <see cref=\"{base}\"/>."
+            doc = f'The single-precision form of <see cref="{base}"/>.'
         else:
             native_args += ["out float value", "out float std_dev"]
             result, ret, call_out = "MeasurementF32", "new(v, s)", "out var v, out var s"
-            doc = f"The single-precision form of <see cref=\"{base}\"/>."
+            doc = f'The single-precision form of <see cref="{base}"/>.'
         native_args.append("ref Detail detail")
         native.append(
             f'    [LibraryImport(L, EntryPoint = "rm_constants_{name}")]\n'
