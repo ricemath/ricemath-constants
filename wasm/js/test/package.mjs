@@ -11,7 +11,7 @@ import test from 'node:test';
 const packageDir = fileURLToPath(new URL('..', import.meta.url));
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
-const files = ['index.js', 'index.d.ts', 'constants.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
+const files = ['index.js', 'index.d.ts', 'number-forms.js', 'number-forms.d.ts', 'single.js', 'constants.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
 
 function run(command, args, cwd, env = {}) {
   return execFileSync(command, args, {
