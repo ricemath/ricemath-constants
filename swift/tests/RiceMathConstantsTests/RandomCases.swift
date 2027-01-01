@@ -2,7 +2,7 @@
 @testable import RiceMathConstants
 
 /// One call for each function of the random table that swift/ has, found by its C name.
-let randomCalls: [String: ([Int]) throws -> RandomValue] = [
+let randomCalls: [String: @Sendable ([Int]) throws -> RandomValue] = [
     "value": { a in .d(try Codata.value(a[0])) },
     "uncertainty": { a in .d(try Codata.uncertainty(a[0])) },
     "relative_uncertainty": { a in .d(try Codata.relativeUncertainty(a[0])) },

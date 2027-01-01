@@ -125,7 +125,7 @@ def cases_file():
             "u": ".u({})", "uf": ".uf({})"}
     out = [FIRST, "@testable import RiceMathConstants", "",
            "/// One call for each function of the random table that swift/ has, found by its C name.",
-           "let randomCalls: [String: ([Int]) throws -> RandomValue] = ["]
+           "let randomCalls: [String: @Sendable ([Int]) throws -> RandomValue] = ["]
     for name, kind, call in rows:
         if kind in ("u", "uf"):
             body = f".{kind}(try {call})"

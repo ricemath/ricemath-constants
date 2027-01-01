@@ -4,7 +4,7 @@ import XCTest
 @testable import RiceMathConstants
 
 /// A result of one call of the random-input test.
-enum RandomValue {
+enum RandomValue: Sendable {
     case d(Double), f(Float), i(Int), u(Measured), uf(MeasuredFloat)
 }
 

@@ -13,7 +13,7 @@ final class F32FormsTests: XCTestCase {
             }
             XCTAssertEqual(form.bitPattern, Float(plain).bitPattern, name)
         }
-        XCTAssertEqual(try Codata.speedOfLightF32(), 299_792_458)
+        XCTAssertEqual(try Codata.speedOfLightF32(), Float(299_792_458))
     }
 
     func testYearForms() throws {
