@@ -164,7 +164,7 @@ def missing_names(root: Path) -> list[str]:
     listed = set(re.findall(r"`(\w+)`", line[1]))
     endings = tuple(e for e in listed if e.startswith("_"))
     rust = set()
-    for path in [*(root / "src").glob("*.rs"), *(root / "src/generated").glob("*.rs")]:
+    for path in (*(root / "src").glob("*.rs"), *(root / "src/generated").glob("*.rs")):
         rust |= set(
             re.findall(r"^pub (?:const )?fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
         )
