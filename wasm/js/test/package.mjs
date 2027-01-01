@@ -61,7 +61,7 @@ test('installed archive loads adjacent Wasm and caller bytes outside the reposit
         const view = new DataView(new ArrayBuffer(8));
         view.setFloat64(0, c.value(${JSON.stringify(key)}));
         assert.equal(view.getBigUint64(0).toString(16).padStart(16, '0'), ${JSON.stringify(bits)});
-        assert.equal(c.valueF32(${JSON.stringify(key)}), Math.fround(c.value(${JSON.stringify(key)})));
+        assert.equal(c.valueInF32(${JSON.stringify(key)}, c.codataYear()), Math.fround(c.value(${JSON.stringify(key)})));
       };
     `;
     run(process.execPath, ['--input-type=module', '--eval', `
