@@ -16,12 +16,12 @@ BASE_URL = "https://localhost:3000"
 
 # Buffer APIs mutate caller-owned output; worksheet functions return cell values.
 # Keep each public name here so the generated page accounts for every export.
-NOT_CALLABLE: dict[str, str] = {
-    name: "This call writes into a caller-owned Float64Array, which a worksheet cannot supply. "
-          "Use the scalar worksheet function with a range of constant identifiers instead."
-    for name in ("valueBatch", "uncertaintyBatch", "relativeUncertaintyBatch",
-                 "valueInBatch", "changeInSigmaBatch")
-}
+NOT_CALLABLE: dict[str, str] = dict.fromkeys(
+    ("valueBatch", "uncertaintyBatch", "relativeUncertaintyBatch",
+     "valueInBatch", "changeInSigmaBatch"),
+    "This call writes into a caller-owned Float64Array, which a worksheet cannot supply. "
+    "Use the scalar worksheet function with a range of constant identifiers instead.",
+)
 
 def snake(camel: str) -> str:
     return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), camel)
