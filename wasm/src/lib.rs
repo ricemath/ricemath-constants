@@ -10,9 +10,7 @@
 #![deny(unsafe_code)]
 #![expect(
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::indexing_slicing,
-    reason = "lengths are bounded by the fixed buffer caps"
+    reason = "the wasm32 ABI represents buffer addresses as u32 even when host tests use wider pointers"
 )]
 
 use core::sync::atomic::{AtomicU8, AtomicU32, Ordering::Relaxed};
@@ -67,8 +65,8 @@ fn fail(kind: u32, argument: &str, reason: &str) {
     let a = put(0, argument.as_bytes());
     let r = put(a, reason.as_bytes());
     STATUS.store(kind, Relaxed);
-    ARGUMENT_LEN.store(a as u32, Relaxed);
-    REASON_LEN.store(r as u32, Relaxed);
+    ARGUMENT_LEN.store(u32::try_from(a).unwrap_or(0), Relaxed);
+    REASON_LEN.store(u32::try_from(r).unwrap_or(0), Relaxed);
 }
 
 fn constant(c: u32) -> Option<Constant> {
@@ -140,7 +138,7 @@ fn with_text<R>(len: u32, f: impl FnOnce(&str) -> R) -> Option<R> {
     for (b, cell) in buf.iter_mut().zip(INPUT.iter()).take(len) {
         *b = cell.load(Relaxed);
     }
-    if let Ok(t) = core::str::from_utf8(&buf[..len]) {
+    if let Ok(t) = core::str::from_utf8(buf.get(..len).unwrap_or(&[])) {
         Some(f(t))
     } else {
         fail(INVALID_INPUT, "text", "the text is not valid UTF-8");
@@ -151,8 +149,7 @@ fn with_text<R>(len: u32, f: impl FnOnce(&str) -> R) -> Option<R> {
 /// The exports. `unsafe` appears only in the `no_mangle` attributes; there is no `unsafe` block.
 #[expect(
     unsafe_code,
-    missing_docs,
-    reason = "the no_mangle exports are the boundary; the macros write the names"
+    reason = "the WebAssembly loader requires unmangled export names, which Rust marks as unsafe attributes"
 )]
 mod exports {
     use super::{
@@ -204,6 +201,7 @@ mod exports {
 
     macro_rules! by_constant_f64 {
         ($name:ident, $f:path) => {
+            #[doc = concat!("WebAssembly export `", stringify!($name), "`.")]
             #[unsafe(no_mangle)]
             pub extern "C" fn $name(c: u32) -> f64 {
                 begin();
@@ -235,10 +233,13 @@ mod exports {
 
     macro_rules! by_constant_text {
         ($name:ident, $f:path) => {
+            #[doc = concat!("WebAssembly export `", stringify!($name), "`.")]
             #[unsafe(no_mangle)]
             pub extern "C" fn $name(c: u32) -> i32 {
                 begin();
-                constant(c).map_or(-1, |k| put(0, $f(k).as_bytes()) as i32)
+                constant(c).map_or(-1, |k| {
+                    i32::try_from(put(0, $f(k).as_bytes())).unwrap_or(-1)
+                })
             }
         };
     }
@@ -284,7 +285,7 @@ mod exports {
             for (i, k) in found.iter().take(n).enumerate() {
                 put_u32(i * 4, *k as u32);
             }
-            n as i32
+            i32::try_from(n).unwrap_or(-1)
         })
         .unwrap_or(-1)
     }
@@ -316,7 +317,7 @@ mod exports {
         for (i, y) in ys.iter().enumerate() {
             put_u32(i * 4, u32::from(*y));
         }
-        ys.len() as i32
+        i32::try_from(ys.len()).unwrap_or(-1)
     }
 
     /// The value in the adjustment of `year`; NaN on error.
@@ -385,12 +386,14 @@ mod exports {
 
     macro_rules! named {
         ($plain:ident, $with:ident, $f:ident, $fu:ident) => {
+            #[doc = concat!("WebAssembly export `", stringify!($plain), "`.")]
             #[unsafe(no_mangle)]
             pub extern "C" fn $plain() -> f64 {
                 begin();
                 rm::$f()
             }
             /// The value; the standard uncertainty goes to the output buffer.
+            #[doc = concat!("WebAssembly export `", stringify!($with), "`.")]
             #[unsafe(no_mangle)]
             pub extern "C" fn $with() -> f64 {
                 begin();

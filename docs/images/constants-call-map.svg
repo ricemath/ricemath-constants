@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="580" viewBox="0 0 880 580" role="img" aria-labelledby="map-title map-desc">
+  <title>From a constant name to its value and uncertainty</title>
+  <desc>Find, from_key, search or list supplies a Constant. Pass it to value and unit for a labelled number, measured for a value with uncertainty, name and key for labels, or year-specific calls after choosing a year from years. Named getters provide selected values directly. Arrows show caller choices, not internal calls.</desc>
+  <rect width="880" height="580" rx="12" fill="#ffffff"/>
+  <g fill="#172b4d" font-family="sans-serif">
+    <text x="30" y="38" font-size="24" font-weight="bold">Choose a constant, then read what you need</text>
+    <text x="30" y="66" font-size="16">Arrows show the usual order of calls.</text>
+  </g>
+  <g fill="#eaf3ff" stroke="#274c77" stroke-width="2">
+    <rect x="30" y="110" width="245" height="118" rx="8"/>
+    <rect x="340" y="140" width="170" height="58" rx="8"/>
+    <rect x="580" y="100" width="265" height="74" rx="8"/>
+    <rect x="580" y="202" width="265" height="74" rx="8"/>
+    <rect x="580" y="304" width="265" height="74" rx="8"/>
+    <rect x="580" y="406" width="265" height="106" rx="8"/>
+    <rect x="30" y="408" width="285" height="104" rx="8"/>
+    <rect x="340" y="316" width="170" height="62" rx="8"/>
+  </g>
+  <g fill="none" stroke="#274c77" stroke-width="2">
+    <path d="M275 169 H330 M322 163 L330 169 L322 175"/>
+    <path d="M510 169 H545 V137 H570 M562 131 L570 137 L562 143"/>
+    <path d="M545 169 V239 H570 M562 233 L570 239 L562 245"/>
+    <path d="M545 239 V341 H570 M562 335 L570 341 L562 347"/>
+    <path d="M545 341 V449 H570 M562 443 L570 449 L562 455"/>
+    <path d="M425 378 V486 H570 M562 480 L570 486 L562 492"/>
+  </g>
+  <g fill="#172b4d" font-family="sans-serif">
+    <text x="48" y="140" font-size="18" font-weight="bold">Text or collection</text>
+    <text x="48" y="168" font-size="17">find / from_key</text>
+    <text x="48" y="196" font-size="17">search / list</text>
+    <text x="368" y="177" font-size="20" font-weight="bold">Constant</text>
+    <text x="598" y="129" font-size="18" font-weight="bold">value + unit</text>
+    <text x="598" y="155" font-size="16">A number with its unit label</text>
+    <text x="598" y="231" font-size="18" font-weight="bold">measured</text>
+    <text x="598" y="257" font-size="16">Value with uncertainty</text>
+    <text x="598" y="333" font-size="18" font-weight="bold">name / key</text>
+    <text x="598" y="359" font-size="16">Readable or saved identifier</text>
+    <text x="366" y="343" font-size="18" font-weight="bold">years</text>
+    <text x="366" y="366" font-size="15">Choose a year</text>
+    <text x="598" y="434" font-size="18" font-weight="bold">A chosen adjustment</text>
+    <text x="598" y="461" font-size="16">value_in / measured_in</text>
+    <text x="598" y="488" font-size="16">is_exact_in / change_in_sigma</text>
+    <text x="48" y="437" font-size="18" font-weight="bold">A constant already known?</text>
+    <text x="48" y="465" font-size="16">Named getters give its value.</text>
+    <text x="48" y="490" font-size="16">Their _u forms keep uncertainty.</text>
+    <text x="30" y="553" font-size="15">Function map; illustration, not to scale.</text>
+  </g>
+</svg>

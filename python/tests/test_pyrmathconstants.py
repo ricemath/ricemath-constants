@@ -73,7 +73,9 @@ class TestCoverage(unittest.TestCase):
 
     def test_every_c_function_is_bound(self) -> None:
         header = (ROOT / "capi/include/ricemath_constants.h").read_text()
-        source = (ROOT / "python/pyrmathconstants/__init__.py").read_text()
+        source = "\n".join(
+            path.read_text() for path in (ROOT / "python/pyrmathconstants").glob("*.py")
+        )
         page = (ROOT / "docs/language-coverage.md").read_text()
         self.assertEqual(missing_c_bindings(header, source, page), set())
 

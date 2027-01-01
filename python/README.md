@@ -39,6 +39,34 @@ print(rm.measured("electron_mass"))  # Measured(value=9.1093837139e-31, std_dev=
 print(rm.unit("electron_mass"))  # kg
 ```
 
+## Number types
+
+The plain functions return Python `float` values with double precision. Add `_f32` to
+any of the 20 named getters, or to `value_in`, `measured_in` or `change_in_sigma`, for
+single precision. The C library rounds each result once to `f32`; Python returns that
+rounded number as a `float`. `measured_in_f32` returns a `Measured` pair of these floats.
+No NumPy import is needed. For example:
+
+```python
+import pyrmathconstants as rm
+
+print(rm.speed_of_light())  # 299792458.0
+print(rm.speed_of_light_f32())  # 299792448.0
+print(rm.measured_in_f32("speed_of_light", rm.codata_year()))  # Measured(value=299792448.0, std_dev=0.0)
+```
+
+There are no integer or ratio forms: no function takes a real parameter. A constant
+index and an adjustment year select a table entry; they are checked integers, not
+real inputs. An integer such as `2**53 + 1` is rejected as an index or year. Named
+getters take no arguments. Booleans are refused as indexes and years. A fraction
+with denominator zero is already rejected by Python's `fractions.Fraction`.
+
+The lookup and list functions (`find`, `from_key`, `search`, `list`, `codata_year`,
+`years`) and the flag function `is_exact_in` have no f32 form because they return
+text, indexes, years or flags. The generic getters keep their existing forms. For a single precision result, use
+a named getter or select an adjustment with `value_in_f32` or `measured_in_f32`.
+None of these functions takes a list, structure or array of real inputs.
+
 ## Errors
 
 An input that the library rejects raises `ConstantsError`, a subclass of `ValueError`. A number
