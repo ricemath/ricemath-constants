@@ -31,7 +31,7 @@ def main() -> None:
         path.write_text(text, encoding="utf-8")
         started = time.monotonic()
         result = subprocess.run(
-            [str(executable), str(path)], capture_output=True, text=True, timeout=59,
+            [str(executable), str(path)], check=False, capture_output=True, text=True, timeout=59,
         )
         elapsed = time.monotonic() - started
         output = (result.stdout + result.stderr).splitlines()

@@ -46,6 +46,8 @@ test "six fields" {
 Mixed float lists need an explicit element type, for example
 `let values: [f64; 2] = [-1.0, std.f64.NAN]`.
 
+### Entry result type
+
 A program entry returns `()` or `u8`; `i32` is rejected at native build time:
 
 ```blood
