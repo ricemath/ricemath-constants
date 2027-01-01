@@ -114,6 +114,9 @@ internal static class NumberForms
             check(form.ReturnType == typeof(float) || form.ReturnType == typeof(MeasurementF32), "form result type " + name);
             check(SamePlain(Call(form, args), Rounded(Call(plain, args)), false), "stored value of " + name);
         }
+        // The examples of the page.
+        check(Codata.SpeedOfLightF32().ToString("F0", CultureInfo.InvariantCulture) == "299792448", "README example of SpeedOfLightF32");
+        check(Codata.MeasuredInF32(planck, 2014).Value.ToString("E6", CultureInfo.InvariantCulture) == "6.626070E-034", "README example of MeasuredInF32");
         // A year that the library does not have is an error of the form, as of the plain function.
         check(Throws(() => Codata.ValueInF32(planck, 1900)), "value_in_f32 with an unknown year");
         check(Throws(() => Codata.MeasuredInF32(planck, 1900)), "measured_in_f32 with an unknown year");

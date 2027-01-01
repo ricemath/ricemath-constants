@@ -197,8 +197,10 @@ https://github.com/ricemath/ricemath-constants/tree/main/csharp
 Each constant has a `double` form, a `float` form and an uncertain form. The name of the `float` form ends in `F32`: it takes and gives `float`, and it is the plain result rounded one time to single precision.
 
 ```csharp
-float c = Codata.SpeedOfLightF32();                              // 2.997924E+08
-var h = Codata.MeasuredInF32(Codata.FromKey("planck"), 2014);    // Value 6.626070E-34
+float c = Codata.SpeedOfLightF32();
+Console.WriteLine(c.ToString("F0"));                             // 299792448
+var h = Codata.MeasuredInF32(Codata.FromKey("planck"), 2014);
+Console.WriteLine(h.Value.ToString("E6"));                       // 6.626070E-034
 ```
 
 The forms that this language does not have:
