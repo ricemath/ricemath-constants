@@ -20,6 +20,7 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_constants_"
@@ -416,8 +417,7 @@ class RefLine:
     args: list[str]
     call: Callable[..., object]
     rel: float
-    absolute: float | Callable[..., object]
-    source: str
+    absolute: float | Callable[..., float]
 
 
 def load_references(root: Path) -> tuple[dict[str, list[RefLine]], dict[str, str]]:
@@ -434,16 +434,18 @@ def load_references(root: Path) -> tuple[dict[str, list[RefLine]], dict[str, str
             if row["program"] not in modules:
                 spec = importlib.util.spec_from_file_location(
                     Path(row["program"]).stem, root / row["program"])
+                if spec is None or spec.loader is None:
+                    raise ImportError(row["program"])
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 modules[row["program"]] = module
             module = modules[row["program"]]
             absolute = row["abs"]
-            limit: float | Callable[..., object] = (
+            limit: float | Callable[..., float] = (
                 float(absolute) if absolute[:1].isdigit() else getattr(module, absolute))
             lines.setdefault(name, []).append(RefLine(
                 name, row["args"].split(","), getattr(module, row["callable"]),
-                float(row["rel"]), limit, row["source"]))
+                float(row["rel"]), limit))
     return lines, none
 
 
@@ -463,7 +465,7 @@ def reference_args(line: RefLine, function: Function, inputs: list[Value],
 
 
 def reference_result(lines: list[RefLine], function: Function, inputs: list[Value],
-                     keys: list[str]) -> tuple[object, float, float] | None:
+                     keys: list[str]) -> tuple[Any, float, float] | None:
     """Return the first reference that has a result: (result, relative limit, absolute limit)."""
     for line in lines:
         args = reference_args(line, function, inputs, keys)
@@ -475,7 +477,7 @@ def reference_result(lines: list[RefLine], function: Function, inputs: list[Valu
 
 
 def reference_failure(seed: int, function: Function, inputs: list[Value], actual: Value,
-                      result: tuple[object, float, float], delta: object) -> None:
+                      result: tuple[Any, float, float], delta: object) -> None:
     """Print the seed, the function, the inputs, both results, the difference and the limit."""
     presented = ", ".join(diagnostic(v) for v in inputs)
     expected, rel, absolute = result
@@ -484,12 +486,12 @@ def reference_failure(seed: int, function: Function, inputs: list[Value], actual
           f"difference {delta}; limit relative {rel} absolute {absolute}")
 
 
-def reference_within(actual: Value, result: tuple[object, float, float]) -> tuple[bool, object]:
+def reference_within(actual: Value, result: tuple[Any, float, float]) -> tuple[bool, object]:
     """Compare a value, or a value and its uncertainty, with the reference and its limit."""
     expected, rel, absolute = result
     got = [actual.value, actual.std_dev] if isinstance(actual, Measured) else [actual]
     want = list(expected) if isinstance(expected, tuple) else [expected]
-    worst: object = 0
+    worst: Any = 0
     good = len(got) == len(want)
     for a, b in zip(got, want, strict=False):
         delta = abs(b - a)
@@ -497,6 +499,29 @@ def reference_within(actual: Value, result: tuple[object, float, float]) -> tupl
         good = good and math.isfinite(a) and delta <= limit
         worst = max(worst, delta)
     return good, worst
+
+
+def compare_cases(library: Library | StandIn, function: Function, lines: list[RefLine],
+                  keys: list[str], state: tuple[Any, ...]) -> tuple[int, int, int]:
+    """Run the cases of one function; return (failures, compared, without reference value)."""
+    seed, count, rng, ranges, example = state
+    failures = cases = skipped = 0
+    for _case in range(count):
+        status, inputs, actual = sample(library, function, rng, ranges, example)
+        if status:
+            failures += 1
+            failure(seed, function, inputs, (float(status), 0, float(status), 0))
+            continue
+        result = reference_result(lines, function, inputs, keys)
+        if result is None:
+            skipped += 1
+            continue
+        cases += 1
+        good, delta = reference_within(actual, result)
+        if not good:
+            failures += 1
+            reference_failure(seed, function, inputs, actual, result, delta)
+    return failures, cases, skipped
 
 
 def run_reference(library: Library | StandIn, functions: list[Function], options: RunOptions,
@@ -519,10 +544,9 @@ def run_reference(library: Library | StandIn, functions: list[Function], options
         if function.reason or function.name in findings or function.base in findings:
             continue
         example = example_values(function, metadata.get(function.base, {}), root)
-        if draw(function, rng, ranges, example) is None:
+        if draw(function, rng, ranges, example) is None or function.name != function.base:
             continue
-        if function.name != function.base:
-            continue
+        state = (seed, count, rng, ranges, example)
         if function.name in lines:
             with_reference.add(function.name)
         elif function.name in none:
@@ -532,21 +556,10 @@ def run_reference(library: Library | StandIn, functions: list[Function], options
             no_line.append(function.name)
             continue
         drawn += 1
-        for _case in range(count):
-            status, inputs, actual = sample(library, function, rng, ranges, example)
-            if status:
-                failures += 1
-                failure(seed, function, inputs, (float(status), 0, float(status), 0))
-                continue
-            result = reference_result(lines[function.name], function, inputs, keys)
-            if result is None:
-                skipped += 1
-                continue
-            cases += 1
-            good, delta = reference_within(actual, result)
-            if not good:
-                failures += 1
-                reference_failure(seed, function, inputs, actual, result, delta)
+        bad, done, skip = compare_cases(library, function, lines[function.name], keys, state)
+        failures += bad
+        cases += done
+        skipped += skip
     print(f"reference: {len(with_reference)} functions, none: {len(with_none)}, "
           f"no line: {len(no_line)}, open findings: {len(findings)}")
     if no_line:

@@ -85,12 +85,6 @@ def value_of(key, year):
     return row[0] if row else None
 
 
-def uncertainty_of(key, year):
-    """Standard uncertainty in an adjustment, or None."""
-    row = value_in(key, year)
-    return row[1] if row else None
-
-
 def exact_of(key, year):
     """1 when the constant is exact in the adjustment, else 0; None with no row."""
     row = value_in(key, year)
