@@ -4,3 +4,4 @@ Add reproducibility, rejection, failure, and gate-step tests in Rust.
 Run focused checks and lint commands; the full gate is reserved for merge tests.
 Header inspection found status-plus-output ABI, paired uncertainty outputs, and no ratio exports; random integer indices will use repository tables. Added the initial failing Rust contract test.
 - 2027-01-01T16:47:31Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-96266fbaacf046b989dde5a3a71890fa.md, tests/random_inputs.rs, tools/random_inputs.d/findings.tsv, tools/random_inputs.d/not-drawn.tsv, tools/random_inputs.d/ranges.tsv.
+Implemented header classification, bit table cells, seeded draws, C calls, form comparisons, bounded retries and executable stand-in contracts. mw-test incorrectly adds pytest --collect-only to cargo; running the focused Rust test directly as a fallback.

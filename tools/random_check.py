@@ -87,9 +87,9 @@ def rows(path: Path) -> list[dict[str, str]]:
 
 def prototypes(text: str) -> list[Function]:
     """Classify every exported prototype, refusing unknown ABI layouts."""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     found = []
-    for match in re.finditer(r"int32_t\s+rm_constants_(\w+)\s*\((.*?)\)\s*;", text, re.S):
+    for match in re.finditer(r"int32_t\s+rm_constants_(\w+)\s*\((.*?)\)\s*;", text, re.DOTALL):
         inputs, outputs, reason = [], [], ""
         for raw in match[2].split(","):
             raw = raw.strip()
@@ -108,7 +108,8 @@ def prototypes(text: str) -> list[Function]:
             reason = "array or buffer call"
         found.append(Function(match[1], inputs, outputs, reason))
     if not found:
-        raise ValueError("C header has no exported prototypes")
+        msg = "C header has no exported prototypes"
+        raise ValueError(msg)
     return found
 
 
@@ -117,8 +118,11 @@ def coverage(functions: list[Function], omitted: list[dict[str, str]]) -> None:
     actual = {f.name for f in functions if f.reason}
     listed = {r["function"] for r in omitted if r["reason"].strip()}
     if actual != listed:
-        raise ValueError(f"not-drawn.tsv differs from header: missing={sorted(actual - listed)}, "
-                         f"stale={sorted(listed - actual)}")
+        msg = (
+            f"not-drawn.tsv differs from header: missing={sorted(actual - listed)}, "
+                         f"stale={sorted(listed - actual)}"
+        )
+        raise ValueError(msg)
 
 
 def cell(value: Value, kind: str = "double") -> str:
@@ -161,7 +165,7 @@ def example_values(function: Function, metadata: dict[str, str], root: Path) -> 
     if not text:
         spec = root / f"spec/functions/{function.base}.yaml"
         if spec.exists():
-            match = re.search(r"^example:\s*(.*)$", spec.read_text(), re.M)
+            match = re.search(r"^example:\s*(.*)$", spec.read_text(), re.MULTILINE)
             text = match[1] if match else ""
             match = re.search(r"\w+\((.*?)\)", text)
             text = match[1] if match else ""
@@ -192,7 +196,8 @@ def draw(function: Function, rng: random.Random, ranges: list[dict[str, str]],
             elif rule["kind"] == "real":
                 value = rng.uniform(low, high)
             else:
-                raise ValueError(f"unknown range kind: {rule['kind']}")
+                msg = f"unknown range kind: {rule['kind']}"
+                raise ValueError(msg)
         elif example is not None:
             value = nominal(example[index])
             if param.type in ("double", "float"):
@@ -305,7 +310,8 @@ def run(library: Library | StandIn, functions: list[Function], seed: int, count:
                     continue
                 plain = by_name.get(function.base)
                 if plain is None or plain.reason:
-                    raise ValueError(f"missing plain signature for {function.name}")
+                    msg = f"missing plain signature for {function.name}"
+                    raise ValueError(msg)
                 plain_inputs = [nominal(value) for value in inputs]
                 plain_status, expected = library.call(plain, plain_inputs)
                 form = function.name.rsplit("_", 1)[1]
@@ -373,7 +379,8 @@ def self_test() -> int:
                 assert run(StandIn(), functions, seed, 3, root, table) == 0
             outputs.append((output.getvalue(), table.read_bytes()))
             assert output.getvalue().splitlines()[0] == f"random check: seed {seed}"
-        assert outputs[0] != outputs[1] and outputs[0] == outputs[2]
+        assert outputs[0] != outputs[1]
+        assert outputs[0] == outputs[2]
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             assert run(StandIn(wrong=True), functions, seeds[0], 1, root) == 1
@@ -392,16 +399,20 @@ def self_test() -> int:
         except ValueError:
             pass
         else:
-            raise AssertionError("missing header exclusion was accepted")
+            msg = "missing header exclusion was accepted"
+            raise AssertionError(msg)
         try:
             Library(root / "missing-library.so")
         except OSError:
             pass
         else:
-            raise AssertionError("missing C library was accepted")
+            msg = "missing C library was accepted"
+            raise AssertionError(msg)
         assert cell(Ratio(1, 2)) == "r:1/2"
         assert cell(Measured(1, 0)).startswith("u:d:")
-        assert cell(1) == "i:1" and len(cell(1.0)) == 18 and len(cell(1.0, "float")) == 10
+        assert cell(1) == "i:1"
+        assert len(cell(1.0)) == 18
+        assert len(cell(1.0, "float")) == 10
     print("random check self-test: fresh seeds, repeatable, wrong result, retries, "
           "missing dependencies, header coverage, table cells: ok")
     return 0
@@ -421,7 +432,8 @@ def main() -> int:
     seed = choose_seed()
     try:
         if args.count < 1:
-            raise ValueError("--count must be positive")
+            msg = "--count must be positive"
+            raise ValueError(msg)
         functions = prototypes((ROOT / "capi/include/ricemath_constants.h").read_text())
         coverage(functions, rows(ROOT / "tools/random_inputs.d/not-drawn.tsv"))
         return run(Library(args.library), functions, seed, args.count, ROOT, args.table)
