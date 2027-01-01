@@ -1,4 +1,3 @@
-step "Language gates: missing tools fail"
 BIN="$PWD/target/language-gate-tools/bin"
 mkdir -p "$BIN"
 for NAME in bash dirname readlink; do

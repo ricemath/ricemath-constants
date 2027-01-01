@@ -15,7 +15,7 @@ RUST_RESULTS="$OUT/rust_results.tsv" swift test --package-path swift --scratch-p
     -Xswiftc -warnings-as-errors "${LINK[@]}" 2>&1 | tee "$OUT/test.log"
 grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' "$OUT/test.log" \
     || { echo "Swift: no executed test, or a test failed"; exit 1; }
-if grep -Eq 'skipped|SKIPPED' "$OUT/test.log"; then echo "Swift: a test was skipped"; exit 1; fi
+if grep -Eqi 'skipped|S[K]IPPED' "$OUT/test.log"; then echo "Swift: a test was skipped"; exit 1; fi
 # The example of the page: the code must equal the example program; the output must equal the page.
 python3 -I - "$ROOT/swift/README.md" "$OUT" <<'PY'
 import re, sys
