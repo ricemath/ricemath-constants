@@ -6,3 +6,4 @@ Added failing Rust replay coverage assertion and initial native implementation; 
 Implemented five lookup exports, generated alias data/native tests, replay cases and coverage rejection checks; compiling the fresh Blood workspace next.
 Fresh Blood check passes and both Rust example tests pass; native execution and full workspace tests are running.
 All 22 Blood tests passed live; changed list to a native std.Iter implementation to preserve iterator semantics, now validating it.
+Workspace run found three prerequisite/environment failures: missing shared C build and lint-script restricted PATH cannot find python3; building C and rerunning focused targets. Generator and page checks are running.
