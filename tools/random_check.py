@@ -249,13 +249,13 @@ def draw(function: Function, rng: random.Random, ranges: list[dict[str, str]],
     """Use explicit ranges before examples; never guess an input domain."""
     values = []
     for index, param in enumerate(function.inputs):
-        rule = next((r for r in ranges if r["function"] in (function.name, function.base)
-                     and r["input"] == param.name), None)
+        rules = {r["function"]: r for r in ranges if r["input"] == param.name}
+        rule = rules.get(function.name, rules.get(function.base))
         if rule:
             value = ranged_value(rule, rng)
         elif example is not None:
             value = nominal(example[index])
-            if param.type in ("double", "float"):
+            if param.type in ("double", "float") or TYPES[param.type] is Measured:
                 value *= math.exp(rng.uniform(math.log(1 / 4), math.log(4)))
         else:
             return None
@@ -295,7 +295,8 @@ def difference(actual: Value, expected: Value, form: str, mode: str) -> tuple[bo
         else:
             good = cell(float(a), "float") == cell(float(b), "float")
             if isinstance(actual, Measured) and isinstance(expected, Measured):
-                good = good and cell(actual.std_dev, "float") == cell(expected.std_dev, "float")
+                good = (good and math.isfinite(actual.std_dev) and actual.std_dev >= 0
+                        and cell(actual.std_dev, "float") == cell(expected.std_dev, "float"))
             return good, a - b, limit
     if form in ("ratio", "i64") and mode == "exact":
         limit = max(EXACT_ABS_LIMIT, EXACT_REL_LIMIT * abs(b))
@@ -312,8 +313,11 @@ def failure(seed: int, function: Function, inputs: list[Value],
             comparison: tuple[Value, Value, float, float]) -> None:
     """Print all information needed to reproduce a failed comparison."""
     actual, expected, delta, limit = comparison
+    presented = ", ".join(diagnostic(value) + " " + cell(value, param.type)
+                          for value, param in zip(inputs, function.inputs, strict=True))
     print(f"failure: seed {seed}; function {function.name}; inputs "
-          f"{', '.join(diagnostic(x) for x in inputs)}; actual {diagnostic(actual)}; "
+          f"{presented}; "
+          f"actual {diagnostic(actual)}; "
           f"expected {diagnostic(expected)}; difference {delta:.17g}; limit {limit:.17g}")
 
 
@@ -443,11 +447,23 @@ def self_test_layouts(root: Path, functions: list[Function]) -> None:
     else:
         msg = "missing C library was accepted"
         raise AssertionError(msg)
-    assert cell(Ratio(1, 2)) == "r:1/2"
-    assert cell(Measured(1, 0)).startswith("u:d:")
+    ratio = Ratio(1, 2)
+    measured = Measured(1, 0)
+    assert cell(ratio) == "r:1/2"
+    assert nominal(ratio) == ratio.numerator / ratio.denominator
+    assert cell(measured).startswith("u:d:")
     assert cell(1) == "i:1"
     assert len(cell(1.0)) == 18
     assert len(cell(1.0, "float")) == 10
+    assert struct.unpack(">d", bytes.fromhex(cell(measured.value)[2:]))[0] == measured.value
+    assert difference(measured, measured.value, "u", "rounded")[0]
+    assert not difference(Measured(1, -1), 1.0, "u", "rounded")[0]
+    assert not difference(Measured(1, math.inf), 1.0, "u", "rounded")[0]
+    assert difference(ratio, nominal(ratio), "ratio", "exact")[0]
+    assert not difference(ratio, 1.0, "ratio", "exact")[0]
+    assert difference(1.0, 1.0, "f32", "native")[0]
+    assert not difference(2.0, 1.0, "f32", "native")[0]
+    assert not difference(-0.0, 0.0, "u", "rounded")[0]
 
 
 def self_test(*, fault: bool = False) -> int:
@@ -465,7 +481,7 @@ def self_test(*, fault: bool = False) -> int:
         (lists / "findings.tsv").write_text("function\tseed\tinputs\tactual\texpected\n")
         table = root / "cases.tsv"
         outputs = []
-        seeds = [secrets.randbits(63), secrets.randbits(63)]
+        seeds = [choose_seed() if fault else secrets.randbits(63), secrets.randbits(63)]
         assert seeds[0] != seeds[1]
         for seed in [*seeds, seeds[0]]:
             output = io.StringIO()
