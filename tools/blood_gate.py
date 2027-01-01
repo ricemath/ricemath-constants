@@ -232,7 +232,7 @@ def self_test() -> None:
     gate = (ROOT / "tools/gate.d/75-blood.sh").read_text(encoding="utf-8")
     preflight = gate.split("python3 -I tools/blood_gate.py", 1)[0]
     missing = subprocess.run(
-        ["/bin/sh", "-c", "step() { :; }; " + preflight],
+        ["/bin/sh", "-s"], input="step() { :; }; " + preflight,
         env={"PATH": "/nonexistent"}, capture_output=True, text=True, check=False, timeout=5,
     )
     assert missing.returncode != 0

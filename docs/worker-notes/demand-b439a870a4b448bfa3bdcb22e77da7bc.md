@@ -3,3 +3,5 @@ Remove only unused S603 suppressions, preserving runtime behavior and gate check
 Run focused lint and relevant Rust integration tests; do not run the full gate.
 Reproduced both RUF100 failures and removed the two unused directives without changing subprocess behavior.
 Ruff passes; Blood guard self-tests, gate-scope self-test and nine Rust integration tests pass. The Blood gate step and workspace tests are running.
+Blood compiled and all 45 native tests passed; replay matched 40,528 rows and rejected corrupt tables. Strict gate Ruff enables S603 unlike default Ruff, requiring compatible handling of the trusted preflight call. Workspace tests found one lint_script failure; investigating.
+Both default and strict gate Ruff now pass. The missing-Blood check uses fixed /bin/sh -s arguments and supplies the same preflight via stdin; no lint exception added. All requested generator, page, names and lint-standard checks pass.
