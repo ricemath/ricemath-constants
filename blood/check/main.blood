@@ -375,12 +375,23 @@ priv fn replay(text: str) -> u64 fails { Invalid } {
     compared
 }
 
-pub fn main() fails { std.sys.IoError, std.Malformed, Invalid } {
+pub fn main() -> i32 {
     provide { std.sys.Host } {
-        let args = std.os.args()
-        if args.len() != 1 { fail Invalid.Table }
-        let text = std.sys.Fs.read_text(args[0])?
-        let count = replay(text)?
-        std.sys.Stdio.write_out("Compared $count lines\n")?
+        let result = try {
+            let args = std.os.args()
+            if args.len() != 1 { fail Invalid.Table }
+            let text = std.sys.Fs.read_text(args[0]) catch { _ => { fail Invalid.Table } }
+            replay(text)?
+        }
+        match result {
+            .Ok(count) => {
+                std.sys.Stdio.write_out("Compared $count lines\n") catch { _ => { return 1 } }
+                0
+            },
+            .Err(_) => {
+                std.sys.Stdio.write_out("ERROR: the Blood functions and the table differ or are incomplete\n") catch { _ => { return 1 } }
+                1
+            },
+        }
     }
 }
