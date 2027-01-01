@@ -59,7 +59,7 @@ def named_names():
     return re.findall(r"pub const fn (\w+)\(\) -> f64", src)
 
 
-def call(name, args, outs):
+def call(name: str, args: tuple, outs: list) -> list:
     a = " ".join([ARGS[x] for x in args] + [f"by reference {o}" for o in outs])
     return [f'    call "rm_constants_{name}" using {a}', f"        {DETAIL}"]
 
@@ -75,12 +75,12 @@ def f32_specs():
     return specs
 
 
-def f32_calls(plain, args, kind, table):
+def f32_calls(plain: str, args: tuple, kind: str, *, table: bool) -> list:
     """Call the `_f32` form and the plain function; compare them (and the table, if given)."""
     outs_f = ["gotf"] if kind == "d" else ["gotf", "gotf2"]
     outs_p = ["got-d"] if kind == "d" else ["got-d", "got2-d"]
-    out = call(plain + "_f32", args, outs_f) + ["    perform chk-rc"]
-    out += call(plain, args, outs_p) + ["    perform chk-rc", "    move got-d to wantf"]
+    out = [*call(plain + "_f32", args, outs_f), "    perform chk-rc"]
+    out += [*call(plain, args, outs_p), "    perform chk-rc", "    move got-d to wantf"]
     if kind == "u":
         out.append("    move got2-d to wantf2")
     out += ["    perform chk-fplain"] + (["    perform chk-fplain2"] if kind == "u" else [])
@@ -99,12 +99,12 @@ def build_forms():
            "check-forms.", "    move RM-C-PLANCK to idx", "    move 2014 to yr1", "    move 2010 to yr2"]
     for plain, args, kind in f32_specs():
         out.append(f'    move "{plain}_f32" to lbl')
-        out += f32_calls(plain, args, kind, False)
+        out += f32_calls(plain, args, kind, table=False)
     out += ["    *> an index that does not exist is an error",
             "    move 999999 to idx", '    move "value_in_f32 bad index" to lbl']
-    out += call("value_in_f32", ("idx", "yr1"), ["gotf"]) + [
-        "    add 1 to checks", "    if status-rc = 0", '        move "no error" to why',
-        "        perform report-fail", "    end-if."]
+    out += [*call("value_in_f32", ("idx", "yr1"), ["gotf"]),
+            "    add 1 to checks", "    if status-rc = 0", '        move "no error" to why',
+            "        perform report-fail", "    end-if."]
     return "\n".join(out) + "\n"
 
 
@@ -120,8 +120,8 @@ def build_random():
         res = "d" if kind == "d" else "u"
         outs = ["got-d"] if kind == "d" else ["got-d", "got2-d"]
         checks = ["        perform chk-d1"] + (["        perform chk-d2"] if kind == "u" else [])
-        out += [f'        when "{plain}"'] + parse_args + [
-            f"        move fld({at}) to res-txt", f"        perform parse-res-{res}"]
+        out += [f'        when "{plain}"', *parse_args,
+                f"        move fld({at}) to res-txt", f"        perform parse-res-{res}"]
         out += ["    " + x for x in call(plain, args, outs)] + ["        perform chk-rc"] + checks
         if not args:
             out += [f'        when "{plain}_u"', f"        move fld({at}) to res-txt",
@@ -130,10 +130,10 @@ def build_random():
             out += ["        perform chk-rc", "        perform chk-d1", "        perform chk-d2"]
             out += ["    " + x for x in call(plain, args, ["want-d"])]
             out += ["        perform chk-rc", "        perform chk-dplain"]
-        out += [f'        when "{plain}_f32"'] + parse_args + [
-            f"        move fld({at}) to res-txt",
-            f"        perform parse-res-{'u' if kind == 'u' else 'f'}"]
-        out += ["    " + x for x in f32_calls(plain, args, kind, True)]
+        out += [f'        when "{plain}_f32"', *parse_args,
+                f"        move fld({at}) to res-txt",
+                f"        perform parse-res-{'u' if kind == 'u' else 'f'}"]
+        out += ["    " + x for x in f32_calls(plain, args, kind, table=True)]
     out += ["        when other", "            move 0 to hit", "    end-evaluate."]
     return "\n".join(out) + "\n"
 
