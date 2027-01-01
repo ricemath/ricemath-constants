@@ -661,7 +661,7 @@ def self_test_reference(root: Path, functions: list[Function]) -> None:
         return x + 1.0
 
     def status(call: Callable[..., object]) -> tuple[int, str]:
-        line = RefLine("probe", ["x"], call, 1e-12, 0.0, "self-test")
+        line = RefLine("probe", ["x"], call, 1e-12, 0.0)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             code = run_reference(StandIn(), functions, RunOptions(seed, 2, root),
