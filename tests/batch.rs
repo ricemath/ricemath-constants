@@ -287,3 +287,25 @@ fn perl_page_explains_batch_omissions_and_scalar_alternatives() {
         assert!(row.contains("loop") && row.contains("Perl"), "{row}");
     }
 }
+
+#[test]
+fn matlab_page_explains_batch_omissions_and_array_alternatives() {
+    // Given C batch exports, MATLAB users can find each omission and its array alternative.
+    let page =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/matlab/README.md"))
+            .unwrap();
+    for scalar in [
+        "value",
+        "uncertainty",
+        "relative_uncertainty",
+        "value_in",
+        "change_in_sigma",
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("- `{scalar}_batch`: ")))
+            .unwrap_or_else(|| panic!("MATLAB page has no reason for {scalar}_batch"));
+        assert!(row.contains(&format!("`{scalar}`")), "{row}");
+        assert!(row.contains("array") && row.contains("MATLAB"), "{row}");
+    }
+}
