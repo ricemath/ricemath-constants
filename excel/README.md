@@ -47,11 +47,15 @@ A bad input gives an Excel error. The message names the argument.
 
 ## Functions that Excel cannot call
 
+<<<<<<< HEAD
 - `valueBatch`: This call writes into a caller-owned Float64Array, which a worksheet cannot supply. Use the scalar worksheet function with a range of constant identifiers instead.
 - `uncertaintyBatch`: This call writes into a caller-owned Float64Array, which a worksheet cannot supply. Use the scalar worksheet function with a range of constant identifiers instead.
 - `relativeUncertaintyBatch`: This call writes into a caller-owned Float64Array, which a worksheet cannot supply. Use the scalar worksheet function with a range of constant identifiers instead.
 - `valueInBatch`: This call writes into a caller-owned Float64Array, which a worksheet cannot supply. Use the scalar worksheet function with a range of constant identifiers instead.
 - `changeInSigmaBatch`: This call writes into a caller-owned Float64Array, which a worksheet cannot supply. Use the scalar worksheet function with a range of constant identifiers instead.
+=======
+- `load`: Initializes the WebAssembly module; it has no worksheet result.
+>>>>>>> 746f17293635938036f2ec958ea12ca9e968e45c
 
 ## Functions
 
