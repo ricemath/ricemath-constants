@@ -21,5 +21,7 @@ printf '%s\n' "$BLOOD_RESULT" | python3 -I tools/blood_gate.py --counts
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood lint)
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build check.main -o ../check-main)
 python3 -I blood/check/replay.py target/blood/check-main
+(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build example.main -o ../example-main)
+python3 -I tools/blood_gate.py --example target/blood/example-main
 python3 -I tools/blood_gate.py --self-test
 git check-ignore blood/.blood/probe blood/constants/.blood/probe blood/check/.blood/probe

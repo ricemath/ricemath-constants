@@ -62,8 +62,8 @@ def restrictions(root: Path) -> list[str]:
     text = code(workspace.read_text(encoding="utf-8"))
     require(
         workspace,
-        re.sub(r"\s+", "", text) == 'Workspace{members:["constants","check"],toolchain:"0.0.25"}',
-        "expected constants/check members and toolchain 0.0.25",
+        re.sub(r"\s+", "", text) == 'Workspace{members:["constants","check","example"],toolchain:"0.0.25"}',
+        "expected constants/check/example members and toolchain 0.0.25",
     )
     library = root / "blood/constants/package.blood"
     text = code(library.read_text(encoding="utf-8"))
@@ -93,6 +93,16 @@ def restrictions(root: Path) -> list[str]:
         + '"entry:"check.main"deps:[Dep{name:"ricemath_constants"}]caps:[.Env,.Fs,.Stdio]}',
         "checker must depend only on the native Blood constants package",
     )
+    example = root / "blood/example/package.blood"
+    text = code(example.read_text(encoding="utf-8"))
+    require(
+        example,
+        re.sub(r"\s+", "", text)
+        == 'Package{name:"example"version:"' + version
+        + '"entry:"example.main"deps:[Dep{name:"ricemath_constants"}]caps:[.Stdio]}',
+        "example must depend only on the native Blood constants package",
+    )
+    errors += missing_names(root)
     gate = root / "tools/gate.d/75-blood.sh"
     text = "\n".join(line for line in gate.read_text(encoding="utf-8").splitlines()
                      if not line.lstrip().startswith("#"))
@@ -145,6 +155,54 @@ def restrictions(root: Path) -> list[str]:
     return errors
 
 
+def missing_names(root: Path) -> list[str]:
+    """Return a failure for each public function of src/ that is neither in blood/ nor on the page."""
+    page = root / "blood/README.md"
+    line = re.search(r"^Not in this language:(.*)$", page.read_text(encoding="utf-8"), re.MULTILINE)
+    if line is None:
+        return [f"{page.relative_to(root)}: missing the line `Not in this language:`"]
+    listed = set(re.findall(r"`(\w+)`", line[1]))
+    endings = tuple(e for e in listed if e.startswith("_"))
+    rust = set()
+    for path in [*(root / "src").glob("*.rs"), *(root / "src/generated").glob("*.rs")]:
+        rust |= set(
+            re.findall(r"^pub (?:const )?fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+        )
+    have, ported = set(), set()
+    for path in (root / "blood/constants").glob("*.blood"):
+        text = path.read_text(encoding="utf-8")
+        ported |= set(re.findall(r"^// Not ported: (\w+): .+", text, re.MULTILINE))
+        if not path.name.endswith(("_tests.blood", "_test.blood")):
+            have |= set(re.findall(r"^pub fn (\w+)\s*\(", code(text), re.MULTILINE))
+    out = [f"blood/README.md: `Not in this language:` lacks the not-ported name {n}"
+           for n in sorted(ported - listed)]
+    out += [
+        f"blood/README.md: public function of src/ is not in blood/constants/ and not on the "
+        f"`Not in this language:` line: {name}"
+        for name in sorted(rust - have - listed - ported)
+        if not name.endswith(endings)
+    ]
+    return out
+
+
+def page_example(root: Path, binary: Path) -> list[str]:
+    """Return failures when the page example differs from blood/example/ or from its output."""
+    text = (root / "blood/README.md").read_text(encoding="utf-8")
+    section = text.split("\n## Example", 1)[1].split("\n## ", 1)[0]
+    code_block = re.search(r"```blood\n(.*?)```", section, re.DOTALL)
+    output = re.search(r"The output:\n\n```text\n(.*?)```", section, re.DOTALL)
+    if code_block is None or output is None:
+        return ["blood/README.md: the example section needs a code block and its output"]
+    out = []
+    source = (root / "blood/example/main.blood").read_text(encoding="utf-8")
+    if code_block[1] != source:
+        out.append("blood/README.md: the example code differs from blood/example/main.blood")
+    run = subprocess.run([str(binary)], capture_output=True, text=True, check=False, timeout=60)
+    if run.returncode != 0 or run.stdout != output[1]:
+        out.append("blood/README.md: the output of blood/example/ differs from the page")
+    return out
+
+
 def test_count(root: Path) -> int:
     """Count declared tests in the source tree, excluding compiler stores."""
     return sum(
@@ -179,12 +237,19 @@ def self_test() -> None:
         shutil.copytree(ROOT / "blood", root / "blood", ignore=shutil.ignore_patterns(".blood"))
         shutil.copyfile(ROOT / "Cargo.toml", root / "Cargo.toml")
         (root / "src/generated").mkdir(parents=True)
-        for source in ("named.rs", "generated/named.rs"):
-            shutil.copyfile(ROOT / "src" / source, root / "src" / source)
+        for source in (ROOT / "src").glob("*.rs"):
+            shutil.copyfile(source, root / "src" / source.name)
+        for source in (ROOT / "src/generated").glob("*.rs"):
+            shutil.copyfile(source, root / "src/generated" / source.name)
         (root / "tools/gate.d").mkdir(parents=True)
         gate = Path("tools/gate.d/75-blood.sh")
         shutil.copyfile(ROOT / gate, root / gate)
         assert not restrictions(root), restrictions(root)
+        page = root / "blood/README.md"
+        original = page.read_text(encoding="utf-8")
+        page.write_text(original.replace("`value_batch`, ", ""), encoding="utf-8")
+        assert any("value_batch" in e for e in restrictions(root))
+        page.write_text(original, encoding="utf-8")
         cases = [
             ("workspace.blood", 'toolchain: "0.0.25"', ""),
             ("constants/package.blood", 'version: "0.1.0"', 'version: "wrong"'),
@@ -262,9 +327,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--counts", action="store_true")
+    parser.add_argument("--example", type=Path, help="built example program to run")
     args = parser.parse_args()
     if args.self_test:
         self_test()
+    elif args.example:
+        errors = page_example(ROOT, args.example)
+        if errors:
+            raise SystemExit("\n".join(errors))
+        print("Blood example: code and output equal the page")
     elif args.counts:
         if not counts(sys.stdin.read(), test_count(ROOT)):
             message = "ERROR: Blood test counts missing, cached or inconsistent with sources"

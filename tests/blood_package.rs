@@ -13,7 +13,7 @@ fn workspace_manifests() {
         return;
     }
     let workspace = read("blood/workspace.blood");
-    assert!(workspace.contains("members: [\"constants\", \"check\"]"));
+    assert!(workspace.contains("members: [\"constants\", \"check\", \"example\"]"));
     assert!(workspace.contains("toolchain: \"0.0.25\""));
     let library = read("blood/constants/package.blood");
     assert!(library.contains("name: \"ricemath_constants\""));
