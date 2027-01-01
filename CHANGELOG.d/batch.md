@@ -4,3 +4,4 @@
 - Explain the five batch calls on the Excel XLL page and direct worksheet users to the scalar calls for each row.
 - Keep the Excel buffer-call exclusions lint-clean with dict.fromkeys, preserving generated worksheet documentation and registry output.
 - Document the five C batch calls omitted from C#, with scalar loop alternatives and coverage checks of their stated reasons.
+- Document the five C batch calls omitted from Java, with scalar loop alternatives and coverage checks of their stated reasons.
