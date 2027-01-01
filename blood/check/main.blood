@@ -492,6 +492,10 @@ priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
 
 priv fn replay(text: str) -> u64 fails { Invalid } {
     let remaining = inventory()
+    // Fast reject: a table with a different row count cannot match the inventory.
+    let rows: u64 = 0
+    for _ in text.lines() { rows += 1 }
+    if rows != remaining.len() { fail .Table }
     let compared: u64 = 0
     for line in text.lines() {
         let fields = line.split("\t")
