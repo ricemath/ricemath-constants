@@ -1,6 +1,6 @@
 // Error cases and invariants mirror tests/earlier_years.rs; no numeric fixture results.
 priv fn rejected_year(c: Constant, year: u16, expected: Error) {
-    let errors = 0
+    let errors: u64 = 0
     let _ = value_in(c, year) catch { e => { assert e == expected
         errors += 1
         0.0 } }
@@ -20,7 +20,7 @@ priv fn rejected_year(c: Constant, year: u16, expected: Error) {
 }
 
 priv fn rejected_sigma(c: Constant, from: u16, to: u16, expected: Error) {
-    let errors = 0
+    let errors: u64 = 0
     let _ = change_in_sigma(c, from, to) catch { e => { assert e == expected
         errors += 1
         0.0 } }

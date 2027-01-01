@@ -364,7 +364,10 @@ priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
             }
         }
     }
-    if function == "years" || YEAR_FUNCTIONS.contains(function) || SIGMA_FUNCTIONS.contains(function) {
+    let is_year = function == "years"
+    for f in YEAR_FUNCTIONS { if function == f { is_year = true } }
+    for f in SIGMA_FUNCTIONS { if function == f { is_year = true } }
+    if is_year {
         if fields.len() < 3 { fail .Table }
         return evaluate_year(fields) catch {
             ricemath_constants.Error.OutOfRange { input, rule } => {
@@ -372,6 +375,7 @@ priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
                 "OutOfRange:$e"
             },
             ricemath_constants.Error.NotFinite { .. } => { fail Invalid.Table },
+            _ => ?,
         }
     }
     match function {
