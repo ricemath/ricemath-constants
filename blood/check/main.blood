@@ -367,6 +367,9 @@ priv fn evaluate_lookup(fields: Vec<str>) -> str fails { Invalid } {
 priv fn inventory() -> Set<str> {
     let keys = Set.new<str>()
     lookup_inventory(mut keys)
+    for f in NAMED_FUNCTIONS {
+        for repeat in 0..3 { keys.insert("$f\t$repeat") }
+    }
     for function in ACCESSORS {
         for i in 0..226 { keys.insert("$function\t$i") }
     }
@@ -407,6 +410,9 @@ priv fn inventory() -> Set<str> {
 priv fn evaluate(fields: Vec<str>) -> str fails { Invalid } {
     let function = fields[0]
     let arg = fields[1]
+    for f in NAMED_FUNCTIONS {
+        if function == f { return evaluate_named(fields)? }
+    }
     for f in ["find", "from_key", "search", "list", "codata_year"] {
         if function == f { return evaluate_lookup(fields)? }
     }

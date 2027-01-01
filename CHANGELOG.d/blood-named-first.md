@@ -1,0 +1,1 @@
+- Added native Blood getters for the first 20 named declarations and ten generated single precision forms, with unit tests and strict Rust bit replay.

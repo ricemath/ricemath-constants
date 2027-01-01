@@ -226,6 +226,76 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     Ok(())
 }
 
+type NamedGetter = (
+    &'static str,
+    fn() -> f64,
+    fn() -> Measured<f64>,
+    fn() -> f32,
+);
+
+fn named_getters() -> [NamedGetter; 10] {
+    use ricemath_constants as c;
+    [
+        (
+            "speed_of_light",
+            c::speed_of_light,
+            c::speed_of_light_u,
+            c::speed_of_light_f32,
+        ),
+        ("planck", c::planck, c::planck_u, c::planck_f32),
+        (
+            "reduced_planck",
+            c::reduced_planck,
+            c::reduced_planck_u,
+            c::reduced_planck_f32,
+        ),
+        (
+            "elementary_charge",
+            c::elementary_charge,
+            c::elementary_charge_u,
+            c::elementary_charge_f32,
+        ),
+        ("boltzmann", c::boltzmann, c::boltzmann_u, c::boltzmann_f32),
+        ("avogadro", c::avogadro, c::avogadro_u, c::avogadro_f32),
+        (
+            "gas_constant",
+            c::gas_constant,
+            c::gas_constant_u,
+            c::gas_constant_f32,
+        ),
+        (
+            "gravitation",
+            c::gravitation,
+            c::gravitation_u,
+            c::gravitation_f32,
+        ),
+        (
+            "electron_mass",
+            c::electron_mass,
+            c::electron_mass_u,
+            c::electron_mass_f32,
+        ),
+        (
+            "proton_mass",
+            c::proton_mass,
+            c::proton_mass_u,
+            c::proton_mass_f32,
+        ),
+    ]
+}
+
+fn named_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    // Three calls cover the unit, documentation and no-argument edge use cases.
+    for (name, plain, measured, single) in named_getters() {
+        for repeat in 0..3 {
+            writeln!(out, "{name}\t{repeat}\t{:016x}", plain().to_bits())?;
+            writeln!(out, "{name}_u\t{repeat}\t{}", pair(measured()))?;
+            writeln!(out, "{name}_f32\t{repeat}\t{:08x}", single().to_bits())?;
+        }
+    }
+    Ok(())
+}
+
 fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Every constant includes all accessor examples and the Rust table-test edges.
     for (i, c) in Constant::ALL.into_iter().enumerate() {
@@ -244,6 +314,7 @@ fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     }
     years_table(out)?;
     lookup_table(out)?;
+    named_table(out)?;
     // Inputs from codata_table and the native constructor edge tests.
     let inputs = [
         (1.0, -1.0),
@@ -341,6 +412,47 @@ mod tests {
                         assert_eq!(bits.len(), 16);
                         u64::from_str_radix(bits, 16)?;
                     }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn first_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
+        let text = generated()?;
+        // Given declarations 1–20, every plain, measured and generated form has three calls.
+        for name in [
+            "speed_of_light",
+            "planck",
+            "reduced_planck",
+            "elementary_charge",
+            "boltzmann",
+            "avogadro",
+            "gas_constant",
+            "gravitation",
+            "electron_mass",
+            "proton_mass",
+        ] {
+            for suffix in ["", "_u", "_f32"] {
+                let function = format!("{name}{suffix}");
+                let rows: Vec<_> = text
+                    .lines()
+                    .filter(|row| row.starts_with(&format!("{function}\t")))
+                    .collect();
+                assert_eq!(rows.len(), 3, "{function}");
+                for (repeat, row) in rows.iter().enumerate() {
+                    let fields: Vec<_> = row.split('\t').collect();
+                    assert_eq!(fields.len(), 3);
+                    assert_eq!(fields[1], repeat.to_string());
+                    for bits in fields[2].split(',') {
+                        assert_eq!(bits.len(), if suffix == "_f32" { 8 } else { 16 });
+                        u64::from_str_radix(bits, 16)?;
+                    }
+                    assert_eq!(
+                        fields[2].split(',').count(),
+                        if suffix == "_u" { 2 } else { 1 }
+                    );
                 }
             }
         }

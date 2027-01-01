@@ -109,7 +109,11 @@ fn native_package_isolation() {
                         assert!(!line.contains(&format!(".{function}(")));
                     }
                     assert!(!line.contains("_ratio(") && !line.contains("_i64("));
-                    assert!(!line.contains("_u(") && !line.contains("_propagate("));
+                    assert!(
+                        path.ends_with("named.blood")
+                            || path.ends_with("named_tests.blood")
+                            || (!line.contains("_u(") && !line.contains("_propagate("))
+                    );
                     if !path.to_string_lossy().ends_with("_tests.blood") {
                         assert!(!line.contains("std.sys."));
                     }

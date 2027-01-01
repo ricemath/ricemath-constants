@@ -1,0 +1,42 @@
+namespace ricemath_constants
+
+// Declarations 1–20 of src/named.rs; each generated f32 form rounds once.
+pub fn speed_of_light() -> f64 { entry(.SpeedOfLight).value }
+pub fn speed_of_light_u() -> Measured { measured(.SpeedOfLight) }
+pub fn speed_of_light_f32() -> f32 { speed_of_light().to_f32() }
+
+pub fn planck() -> f64 { entry(.Planck).value }
+pub fn planck_u() -> Measured { measured(.Planck) }
+pub fn planck_f32() -> f32 { planck().to_f32() }
+
+pub fn reduced_planck() -> f64 { entry(.Hbar).value }
+pub fn reduced_planck_u() -> Measured { measured(.Hbar) }
+pub fn reduced_planck_f32() -> f32 { reduced_planck().to_f32() }
+
+pub fn elementary_charge() -> f64 { entry(.ElementaryCharge).value }
+pub fn elementary_charge_u() -> Measured { measured(.ElementaryCharge) }
+pub fn elementary_charge_f32() -> f32 { elementary_charge().to_f32() }
+
+pub fn boltzmann() -> f64 { entry(.BoltzmannConstant).value }
+pub fn boltzmann_u() -> Measured { measured(.BoltzmannConstant) }
+pub fn boltzmann_f32() -> f32 { boltzmann().to_f32() }
+
+pub fn avogadro() -> f64 { entry(.AvogadroConstant).value }
+pub fn avogadro_u() -> Measured { measured(.AvogadroConstant) }
+pub fn avogadro_f32() -> f32 { avogadro().to_f32() }
+
+pub fn gas_constant() -> f64 { entry(.MolarGasConstant).value }
+pub fn gas_constant_u() -> Measured { measured(.MolarGasConstant) }
+pub fn gas_constant_f32() -> f32 { gas_constant().to_f32() }
+
+pub fn gravitation() -> f64 { entry(.NewtonianGravitation).value }
+pub fn gravitation_u() -> Measured { measured(.NewtonianGravitation) }
+pub fn gravitation_f32() -> f32 { gravitation().to_f32() }
+
+pub fn electron_mass() -> f64 { entry(.ElectronMass).value }
+pub fn electron_mass_u() -> Measured { measured(.ElectronMass) }
+pub fn electron_mass_f32() -> f32 { electron_mass().to_f32() }
+
+pub fn proton_mass() -> f64 { entry(.ProtonMass).value }
+pub fn proton_mass_u() -> Measured { measured(.ProtonMass) }
+pub fn proton_mass_f32() -> f32 { proton_mass().to_f32() }
