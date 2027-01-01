@@ -97,11 +97,11 @@ fn lookup_outcome(result: Result<Constant, ricemath_constants::LookupError<'_>>)
         }) => {
             format!("Ambiguous:{text}:{first}:{second}")
         }
-        Err(_) => unreachable!("lookup error variants are covered"),
+        Err(error) => format!("Unknown:{error}"),
     }
 }
 
-fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+fn lookup_find_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     let mut queries = std::collections::BTreeSet::new();
     for text in [
         "speed_of_light",
@@ -169,6 +169,11 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
             lookup_outcome(ricemath_constants::find(text))
         )?;
     }
+    Ok(())
+}
+
+fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    lookup_find_table(out)?;
     for text in [
         "planck",
         "Planck",
@@ -197,8 +202,9 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
         for capacity in [0, 1, 3, 32, 300] {
             let mut buffer = vec![Constant::SpeedOfLight; capacity];
             let n = ricemath_constants::search(text, &mut buffer);
-            let result = buffer[..n]
+            let result = buffer
                 .iter()
+                .take(n)
                 .map(|c| key(*c))
                 .collect::<Vec<_>>()
                 .join(",");
