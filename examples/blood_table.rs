@@ -226,6 +226,163 @@ fn lookup_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     Ok(())
 }
 
+fn named_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
+    // Three calls cover the unit, documentation and no-argument edge use cases.
+    for repeat in 0..3 {
+        writeln!(
+            out,
+            "speed_of_light\t{repeat}\t{:016x}",
+            ricemath_constants::speed_of_light().to_bits()
+        )?;
+        writeln!(
+            out,
+            "speed_of_light_u\t{repeat}\t{}",
+            pair(ricemath_constants::speed_of_light_u())
+        )?;
+        writeln!(
+            out,
+            "speed_of_light_f32\t{repeat}\t{:08x}",
+            ricemath_constants::speed_of_light_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "planck\t{repeat}\t{:016x}",
+            ricemath_constants::planck().to_bits()
+        )?;
+        writeln!(
+            out,
+            "planck_u\t{repeat}\t{}",
+            pair(ricemath_constants::planck_u())
+        )?;
+        writeln!(
+            out,
+            "planck_f32\t{repeat}\t{:08x}",
+            ricemath_constants::planck_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "reduced_planck\t{repeat}\t{:016x}",
+            ricemath_constants::reduced_planck().to_bits()
+        )?;
+        writeln!(
+            out,
+            "reduced_planck_u\t{repeat}\t{}",
+            pair(ricemath_constants::reduced_planck_u())
+        )?;
+        writeln!(
+            out,
+            "reduced_planck_f32\t{repeat}\t{:08x}",
+            ricemath_constants::reduced_planck_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "elementary_charge\t{repeat}\t{:016x}",
+            ricemath_constants::elementary_charge().to_bits()
+        )?;
+        writeln!(
+            out,
+            "elementary_charge_u\t{repeat}\t{}",
+            pair(ricemath_constants::elementary_charge_u())
+        )?;
+        writeln!(
+            out,
+            "elementary_charge_f32\t{repeat}\t{:08x}",
+            ricemath_constants::elementary_charge_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "boltzmann\t{repeat}\t{:016x}",
+            ricemath_constants::boltzmann().to_bits()
+        )?;
+        writeln!(
+            out,
+            "boltzmann_u\t{repeat}\t{}",
+            pair(ricemath_constants::boltzmann_u())
+        )?;
+        writeln!(
+            out,
+            "boltzmann_f32\t{repeat}\t{:08x}",
+            ricemath_constants::boltzmann_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "avogadro\t{repeat}\t{:016x}",
+            ricemath_constants::avogadro().to_bits()
+        )?;
+        writeln!(
+            out,
+            "avogadro_u\t{repeat}\t{}",
+            pair(ricemath_constants::avogadro_u())
+        )?;
+        writeln!(
+            out,
+            "avogadro_f32\t{repeat}\t{:08x}",
+            ricemath_constants::avogadro_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "gas_constant\t{repeat}\t{:016x}",
+            ricemath_constants::gas_constant().to_bits()
+        )?;
+        writeln!(
+            out,
+            "gas_constant_u\t{repeat}\t{}",
+            pair(ricemath_constants::gas_constant_u())
+        )?;
+        writeln!(
+            out,
+            "gas_constant_f32\t{repeat}\t{:08x}",
+            ricemath_constants::gas_constant_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "gravitation\t{repeat}\t{:016x}",
+            ricemath_constants::gravitation().to_bits()
+        )?;
+        writeln!(
+            out,
+            "gravitation_u\t{repeat}\t{}",
+            pair(ricemath_constants::gravitation_u())
+        )?;
+        writeln!(
+            out,
+            "gravitation_f32\t{repeat}\t{:08x}",
+            ricemath_constants::gravitation_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "electron_mass\t{repeat}\t{:016x}",
+            ricemath_constants::electron_mass().to_bits()
+        )?;
+        writeln!(
+            out,
+            "electron_mass_u\t{repeat}\t{}",
+            pair(ricemath_constants::electron_mass_u())
+        )?;
+        writeln!(
+            out,
+            "electron_mass_f32\t{repeat}\t{:08x}",
+            ricemath_constants::electron_mass_f32().to_bits()
+        )?;
+        writeln!(
+            out,
+            "proton_mass\t{repeat}\t{:016x}",
+            ricemath_constants::proton_mass().to_bits()
+        )?;
+        writeln!(
+            out,
+            "proton_mass_u\t{repeat}\t{}",
+            pair(ricemath_constants::proton_mass_u())
+        )?;
+        writeln!(
+            out,
+            "proton_mass_f32\t{repeat}\t{:08x}",
+            ricemath_constants::proton_mass_f32().to_bits()
+        )?;
+    }
+    Ok(())
+}
+
 fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Every constant includes all accessor examples and the Rust table-test edges.
     for (i, c) in Constant::ALL.into_iter().enumerate() {
@@ -244,6 +401,7 @@ fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     }
     years_table(out)?;
     lookup_table(out)?;
+    named_table(out)?;
     // Inputs from codata_table and the native constructor edge tests.
     let inputs = [
         (1.0, -1.0),
@@ -351,11 +509,24 @@ mod tests {
     fn first_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
         let text = generated()?;
         // Given declarations 1–20, every plain, measured and generated form has three calls.
-        for name in ["speed_of_light", "planck", "reduced_planck", "elementary_charge", "boltzmann", "avogadro", "gas_constant", "gravitation", "electron_mass", "proton_mass"] {
+        for name in [
+            "speed_of_light",
+            "planck",
+            "reduced_planck",
+            "elementary_charge",
+            "boltzmann",
+            "avogadro",
+            "gas_constant",
+            "gravitation",
+            "electron_mass",
+            "proton_mass",
+        ] {
             for suffix in ["", "_u", "_f32"] {
                 let function = format!("{name}{suffix}");
-                let rows: Vec<_> = text.lines()
-                    .filter(|row| row.starts_with(&format!("{function}\t"))).collect();
+                let rows: Vec<_> = text
+                    .lines()
+                    .filter(|row| row.starts_with(&format!("{function}\t")))
+                    .collect();
                 assert_eq!(rows.len(), 3, "{function}");
                 for (repeat, row) in rows.iter().enumerate() {
                     let fields: Vec<_> = row.split('\t').collect();
@@ -365,7 +536,10 @@ mod tests {
                         assert_eq!(bits.len(), if suffix == "_f32" { 8 } else { 16 });
                         u64::from_str_radix(bits, 16)?;
                     }
-                    assert_eq!(fields[2].split(',').count(), if suffix == "_u" { 2 } else { 1 });
+                    assert_eq!(
+                        fields[2].split(',').count(),
+                        if suffix == "_u" { 2 } else { 1 }
+                    );
                 }
             }
         }

@@ -58,6 +58,13 @@ def main() -> None:
         run(f"absent-{function}", "\n".join(
             r for r in rows if not r.startswith(function + "\t")
         ) + "\n")
+    # Require every named export independently; existing lookup rows stay in each table.
+    named = ('speed_of_light', 'speed_of_light_u', 'speed_of_light_f32', 'planck', 'planck_u', 'planck_f32', 'reduced_planck', 'reduced_planck_u', 'reduced_planck_f32', 'elementary_charge', 'elementary_charge_u', 'elementary_charge_f32', 'boltzmann', 'boltzmann_u', 'boltzmann_f32', 'avogadro', 'avogadro_u', 'avogadro_f32', 'gas_constant', 'gas_constant_u', 'gas_constant_f32', 'gravitation', 'gravitation_u', 'gravitation_f32', 'electron_mass', 'electron_mass_u', 'electron_mass_f32', 'proton_mass', 'proton_mass_u', 'proton_mass_f32')
+    for function in named:
+        run(f"absent-{function}", "\n".join(
+            r for r in rows if not r.startswith(function + "\t")
+        ) + "\n")
+    run("named-unknown", table + "named_unknown\t0\t0\n")
     lookup = next(r for r in rows if r.startswith("find\t"))
     run("lookup-unknown", table.replace(lookup, "lookup_unknown\ttext\tNotFound", 1))
     run("lookup-result", table.replace(lookup, lookup.rsplit("\t", 1)[0] + "\twrong", 1))

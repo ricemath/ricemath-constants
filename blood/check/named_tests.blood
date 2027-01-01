@@ -1,0 +1,27 @@
+namespace check
+
+test "named replay rejects each absent form while lookup rows remain" {
+    let text = sample()?
+    for f in NAMED_FUNCTIONS {
+        let absent = ""
+        for row in text.lines() {
+            if !row.starts_with("$f\t") { absent.push("$row\n") }
+        }
+        assert rejected(absent)
+    }
+    let bad = text.clone()
+    bad.push("named_unknown\t0\t0\n")
+    assert rejected(bad)
+}
+
+test "named replay rejects invalid call identity and result width" {
+    for f in NAMED_FUNCTIONS {
+        for repeat in ["3", "00", "-1", ""] {
+            let fields = "$f\t$repeat\t0".split("\t")
+            let refused = false
+            let _: str = evaluate_named(fields) catch { Invalid.Table => { refused = true
+                "" } }
+            assert refused
+        }
+    }
+}
