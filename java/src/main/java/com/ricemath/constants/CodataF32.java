@@ -6,15 +6,16 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
 /**
- * The single-precision forms of {@link Codata}: each method takes the arguments of the plain function
- * and gives a {@code float}. The C library rounds the result one time.
+ * The single-precision forms of {@link Codata}: each method takes the arguments of the plain
+ * function and gives a {@code float}. The C library rounds the result one time.
  */
 public final class CodataF32 {
     private CodataF32() { }
 
     private static int year(int year, String argument) {
         if (year < 0 || year > 65535) {
-            throw new ConstantsException(ErrorKind.INVALID_INPUT, argument, "a year is a whole number from 0 to 65535");
+            throw new ConstantsException(
+                ErrorKind.INVALID_INPUT, argument, "a year is a whole number from 0 to 65535");
         }
         return year;
     }
@@ -39,7 +40,8 @@ public final class CodataF32 {
             MemorySegment out = c.out(8);
             c.arg(out).arg(out.asSlice(4));
             c.check();
-            return new MeasurementF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4));
+            return new MeasurementF32(
+                out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4));
         }
     }
 
@@ -49,7 +51,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float speedOfLightF32() {
-        return number("rm_constants_speed_of_light_f32");
+        return number(
+            "rm_constants_speed_of_light_f32");
     }
 
     /**
@@ -58,7 +61,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float planckF32() {
-        return number("rm_constants_planck_f32");
+        return number(
+            "rm_constants_planck_f32");
     }
 
     /**
@@ -67,7 +71,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float reducedPlanckF32() {
-        return number("rm_constants_reduced_planck_f32");
+        return number(
+            "rm_constants_reduced_planck_f32");
     }
 
     /**
@@ -76,7 +81,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float elementaryChargeF32() {
-        return number("rm_constants_elementary_charge_f32");
+        return number(
+            "rm_constants_elementary_charge_f32");
     }
 
     /**
@@ -85,7 +91,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float boltzmannF32() {
-        return number("rm_constants_boltzmann_f32");
+        return number(
+            "rm_constants_boltzmann_f32");
     }
 
     /**
@@ -94,7 +101,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float avogadroF32() {
-        return number("rm_constants_avogadro_f32");
+        return number(
+            "rm_constants_avogadro_f32");
     }
 
     /**
@@ -103,7 +111,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float gasConstantF32() {
-        return number("rm_constants_gas_constant_f32");
+        return number(
+            "rm_constants_gas_constant_f32");
     }
 
     /**
@@ -112,7 +121,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float gravitationF32() {
-        return number("rm_constants_gravitation_f32");
+        return number(
+            "rm_constants_gravitation_f32");
     }
 
     /**
@@ -121,7 +131,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float electronMassF32() {
-        return number("rm_constants_electron_mass_f32");
+        return number(
+            "rm_constants_electron_mass_f32");
     }
 
     /**
@@ -130,7 +141,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float protonMassF32() {
-        return number("rm_constants_proton_mass_f32");
+        return number(
+            "rm_constants_proton_mass_f32");
     }
 
     /**
@@ -139,7 +151,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float neutronMassF32() {
-        return number("rm_constants_neutron_mass_f32");
+        return number(
+            "rm_constants_neutron_mass_f32");
     }
 
     /**
@@ -148,7 +161,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float atomicMassConstantF32() {
-        return number("rm_constants_atomic_mass_constant_f32");
+        return number(
+            "rm_constants_atomic_mass_constant_f32");
     }
 
     /**
@@ -157,7 +171,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float fineStructureF32() {
-        return number("rm_constants_fine_structure_f32");
+        return number(
+            "rm_constants_fine_structure_f32");
     }
 
     /**
@@ -166,7 +181,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float vacuumPermittivityF32() {
-        return number("rm_constants_vacuum_permittivity_f32");
+        return number(
+            "rm_constants_vacuum_permittivity_f32");
     }
 
     /**
@@ -175,7 +191,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float vacuumPermeabilityF32() {
-        return number("rm_constants_vacuum_permeability_f32");
+        return number(
+            "rm_constants_vacuum_permeability_f32");
     }
 
     /**
@@ -184,7 +201,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float stefanBoltzmannF32() {
-        return number("rm_constants_stefan_boltzmann_f32");
+        return number(
+            "rm_constants_stefan_boltzmann_f32");
     }
 
     /**
@@ -193,7 +211,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float rydbergF32() {
-        return number("rm_constants_rydberg_f32");
+        return number(
+            "rm_constants_rydberg_f32");
     }
 
     /**
@@ -202,7 +221,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float bohrRadiusF32() {
-        return number("rm_constants_bohr_radius_f32");
+        return number(
+            "rm_constants_bohr_radius_f32");
     }
 
     /**
@@ -211,7 +231,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float bohrMagnetonF32() {
-        return number("rm_constants_bohr_magneton_f32");
+        return number(
+            "rm_constants_bohr_magneton_f32");
     }
 
     /**
@@ -220,7 +241,8 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float faradayF32() {
-        return number("rm_constants_faraday_f32");
+        return number(
+            "rm_constants_faraday_f32");
     }
 
     /**
@@ -231,7 +253,10 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float valueInF32(int c, int year) {
-        return number("rm_constants_value_in_f32", c, (short) year(year, "year"));
+        return number(
+            "rm_constants_value_in_f32",
+            c,
+            (short) year(year, "year"));
     }
 
     /**
@@ -242,7 +267,10 @@ public final class CodataF32 {
      * @return the value and the standard uncertainty, single precision
      */
     public static MeasurementF32 measuredInF32(int c, int year) {
-        return pair("rm_constants_measured_in_f32", c, (short) year(year, "year"));
+        return pair(
+            "rm_constants_measured_in_f32",
+            c,
+            (short) year(year, "year"));
     }
 
     /**
@@ -254,6 +282,10 @@ public final class CodataF32 {
      * @return the value, rounded one time to single precision
      */
     public static float changeInSigmaF32(int c, int fromYear, int toYear) {
-        return number("rm_constants_change_in_sigma_f32", c, (short) year(fromYear, "from_year"), (short) year(toYear, "to_year"));
+        return number(
+            "rm_constants_change_in_sigma_f32",
+            c,
+            (short) year(fromYear, "from_year"),
+            (short) year(toYear, "to_year"));
     }
 }
