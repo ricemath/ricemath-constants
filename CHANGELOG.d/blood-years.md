@@ -1,0 +1,1 @@
+- Complete the native Blood 2022 table and years port with native edge tests and bitwise Rust replay for every adjustment and precision form.

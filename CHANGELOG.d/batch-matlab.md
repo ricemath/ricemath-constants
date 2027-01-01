@@ -1,0 +1,1 @@
+- Document each omitted MATLAB batch export and its existing array-call alternative, including the difference in error handling; add a Rust regression for the local coverage page.

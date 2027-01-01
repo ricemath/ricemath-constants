@@ -67,7 +67,8 @@ class TestCoverage(unittest.TestCase):
                 self.assertNotEqual(sig.return_annotation, inspect.Signature.empty)
                 for p in sig.parameters.values():
                     self.assertNotEqual(p.annotation, inspect.Parameter.empty)
-                want = [a for a in args if a != "out"]
+                # Batch outputs are caller-owned; scalar outputs remain Python return values.
+                want = args if fn.endswith("_batch") else [a for a in args if a != "out"]
                 self.assertEqual(list(sig.parameters), want)
 
     def test_every_c_function_is_bound(self) -> None:

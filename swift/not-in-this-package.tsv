@@ -21,3 +21,8 @@ faraday_f32	The forms of this language come with its own task.
 value_in_f32	The forms of this language come with its own task.
 measured_in_f32	The forms of this language come with its own task.
 change_in_sigma_f32	The forms of this language come with its own task.
+value_batch	Use value in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+uncertainty_batch	Use uncertainty in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+relative_uncertainty_batch	Use relativeUncertainty in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+value_in_batch	Use valueIn in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+change_in_sigma_batch	Use changeInSigma in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.

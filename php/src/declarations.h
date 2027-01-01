@@ -21,6 +21,11 @@ int32_t rm_constants_value_in(uint32_t c, uint16_t year, double *out, rm_constan
 int32_t rm_constants_measured_in(uint32_t c, uint16_t year, double *value, double *std_dev, rm_constants_detail *detail);
 int32_t rm_constants_is_exact_in(uint32_t c, uint16_t year, int32_t *out, rm_constants_detail *detail);
 int32_t rm_constants_change_in_sigma(uint32_t c, uint16_t from_year, uint16_t to_year, double *out, rm_constants_detail *detail);
+int32_t rm_constants_value_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+int32_t rm_constants_uncertainty_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+int32_t rm_constants_relative_uncertainty_batch(const uint32_t *c, size_t c_len, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+int32_t rm_constants_value_in_batch(const uint32_t *c, size_t c_len, const uint16_t *year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
+int32_t rm_constants_change_in_sigma_batch(const uint32_t *c, size_t c_len, const uint16_t *from_year, const uint16_t *to_year, double *out, size_t out_len, size_t *failed, rm_constants_detail *detail);
 int32_t rm_constants_speed_of_light_f32(float *out, rm_constants_detail *detail);
 int32_t rm_constants_planck_f32(float *out, rm_constants_detail *detail);
 int32_t rm_constants_reduced_planck_f32(float *out, rm_constants_detail *detail);

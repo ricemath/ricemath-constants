@@ -1,0 +1,165 @@
+namespace bench
+
+pub fn bench_value(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.value(.Planck)
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_uncertainty(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.uncertainty(.ElectronMass)
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_relative_uncertainty(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.relative_uncertainty(.ProtonMass)
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_measured(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let m = ricemath_constants.measured(.ElectronMass)
+        let x = m.value() + m.std_dev()
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_measured_new(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let m = ricemath_constants.Measured.new(1.5, 0.25) catch {
+            ricemath_constants.UncertainError.BadStdDev { .. } => { assert false; return 0u64 }
+        }
+        let x = m.value()
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_measured_exact(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let m = ricemath_constants.Measured.exact(2.5)
+        let x = m.value()
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_value_in_2010(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.value_in(.ElectronMass, 2010) catch {
+            ricemath_constants.Error.NotFinite { .. } | ricemath_constants.Error.OutOfRange { .. } => {
+                assert false
+                return 0u64
+            }
+        }
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_value_in_2014(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.value_in(.ElectronMass, 2014) catch {
+            ricemath_constants.Error.NotFinite { .. } | ricemath_constants.Error.OutOfRange { .. } => {
+                assert false
+                return 0u64
+            }
+        }
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_value_in_2022(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.value_in(.ElectronMass, 2022) catch {
+            ricemath_constants.Error.NotFinite { .. } | ricemath_constants.Error.OutOfRange { .. } => {
+                assert false
+                return 0u64
+            }
+        }
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_measured_in_2014(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let m = ricemath_constants.measured_in(.ProtonMass, 2014) catch {
+            ricemath_constants.Error.NotFinite { .. } | ricemath_constants.Error.OutOfRange { .. } => {
+                assert false
+                return 0u64
+            }
+        }
+        let x = m.value()
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_find_symbol(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let c = ricemath_constants.find("electron_mass") catch {
+            ricemath_constants.LookupError.NotFound { .. } | ricemath_constants.LookupError.Ambiguous { .. } => {
+                assert false
+                return 0u64
+            }
+        }
+        let x = ricemath_constants.value(c)
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_from_key(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let c = ricemath_constants.from_key("electron_mass") catch {
+            ricemath_constants.LookupError.NotFound { .. } | ricemath_constants.LookupError.Ambiguous { .. } => {
+                assert false
+                return 0u64
+            }
+        }
+        let x = ricemath_constants.value(c)
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_speed_of_light(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.speed_of_light()
+        acc = acc + x
+    }
+    acc.to_bits()
+}
+
+pub fn bench_planck(mut b: std.perf.Bencher) -> u64 {
+    let acc: f64 = 0.0
+    while b.step() {
+        let x = ricemath_constants.planck()
+        acc = acc + x
+    }
+    acc.to_bits()
+}

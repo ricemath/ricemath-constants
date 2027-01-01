@@ -1,6 +1,6 @@
 # Math::RiceMath::Constants
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-constants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-constants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-constants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-constants/blob/main/vb/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-constants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-constants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-constants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-constants/blob/main/vb/README.md) | [Blood](https://github.com/ricemath/ricemath-constants/blob/main/blood/README.md)
 
 The recommended values of the fundamental physical constants (CODATA), each with its standard
 uncertainty, its unit and a flag that says if it is exact. Perl 5.20 or later.
@@ -135,6 +135,20 @@ or import all with `use Math::RiceMath::Constants qw(:all)`. Each function has P
 | `bohr_magneton_u()` | hash reference | The value and standard uncertainty of the Bohr magneton, both in J T-1. |
 | `faraday()` | number | The value of the Faraday constant, in C mol-1. |
 | `faraday_u()` | hash reference | The value and standard uncertainty of the Faraday constant, both in C mol-1. |
+
+## Batch calls
+
+The Perl interface returns scalar values. For table rows, fill a Perl array
+with a loop over the corresponding scalar call:
+
+- `value_batch`: Use a Perl loop over `value` to fill the output array.
+- `uncertainty_batch`: Use a Perl loop over `uncertainty` to fill the output array.
+- `relative_uncertainty_batch`: Use a Perl loop over `relative_uncertainty` to fill the output array.
+- `value_in_batch`: Use a Perl loop over `value_in` with each row's adjustment year.
+- `change_in_sigma_batch`: Use a Perl loop over `change_in_sigma` with each row's two adjustment years.
+
+These batch calls write into caller-owned double buffers in C and Python;
+this Perl interface uses Perl arrays and scalar results instead.
 
 Each named function has a form with `_u` that returns the hash reference. The number has the unit in the table.
 A constant with no unit has the unit `1`.

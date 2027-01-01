@@ -1,0 +1,1 @@
+- Complete native Blood lookup and all 40 named declarations with generated single precision forms, native tests and strict Rust bit replay.

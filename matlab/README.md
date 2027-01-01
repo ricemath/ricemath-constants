@@ -1,6 +1,7 @@
 # ricemath constants for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-constants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-constants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-constants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-constants/blob/main/vb/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-constants/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-constants/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-constants/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-constants/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-constants/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-constants/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-constants/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-constants/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-constants/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-constants/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-constants/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-constants/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-constants/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-constants/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-constants/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-constants/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-constants/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-constants/blob/main/vb/README.md) | [Blood](https://github.com/ricemath/ricemath-constants/blob/main/blood/README.md)
+
 
 
 
@@ -88,6 +89,24 @@ In the lists below, `c` is a constant (a number or text, or an array or cell arr
 - `measured_in(c, year)`: `[v, s]`, the value and standard uncertainty in the adjustment of that year.
 - `is_exact_in(c, year)`: true when the constant is exact in the adjustment of that year.
 - `change_in_sigma(c, from_year, to_year)`: the change of a constant between two adjustments, in units of the earlier standard uncertainty. It has no unit.
+
+### Batch calls
+
+The MATLAB and Octave interface accepts arrays in its scalar functions. It
+evaluates each element through the corresponding C scalar call. The C batch
+functions use caller-owned output buffers and have no separate `.m` file or
+gateway entry:
+
+- `value_batch`: Use MATLAB `value` with an array of constant identifiers.
+- `uncertainty_batch`: Use MATLAB `uncertainty` with an array of constant identifiers.
+- `relative_uncertainty_batch`: Use MATLAB `relative_uncertainty` with an array of constant identifiers.
+- `value_in_batch`: Use MATLAB `value_in` with an array of constant identifiers and adjustment years.
+- `change_in_sigma_batch`: Use MATLAB `change_in_sigma` with an array of constant identifiers and the two adjustment years.
+
+Each input can be a scalar or an array of the same size as the other array
+inputs. These calls return MATLAB arrays. An invalid element raises an error;
+the C batch functions instead write NaN for failed rows and report the first
+failed index. Use the C or Python batch interface when that behavior is needed.
 
 ### Functions with no own file
 
