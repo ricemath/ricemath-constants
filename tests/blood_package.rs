@@ -191,9 +191,18 @@ fn gate_enforces_fresh_counts_and_replay() {
         return;
     }
     let gate = read("tools/gate.d/75-blood.sh");
-    for required in ["tools/blood_gate.py", "--counts", "blood/check/replay.py",
-                     "target/blood/table.tsv", "blood_table", "blood build check.main"] {
-        assert!(gate.contains(required), "missing gate requirement: {required}");
+    for required in [
+        "tools/blood_gate.py",
+        "--counts",
+        "blood/check/replay.py",
+        "target/blood/table.tsv",
+        "blood_table",
+        "blood build check.main",
+    ] {
+        assert!(
+            gate.contains(required),
+            "missing gate requirement: {required}"
+        );
     }
     assert_eq!(gate.matches("blood test").count(), 1);
 }

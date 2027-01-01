@@ -8,18 +8,43 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MATH = ("exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan "
-        "atan2 sinh cosh tanh cbrt hypot erf erfc").split()
+MATH = [
+    "exp",
+    "exp2",
+    "expm1",
+    "ln",
+    "log1p",
+    "log2",
+    "log10",
+    "pow",
+    "sin",
+    "cos",
+    "sin_cos",
+    "tan",
+    "asin",
+    "acos",
+    "atan",
+    "atan2",
+    "sinh",
+    "cosh",
+    "tanh",
+    "cbrt",
+    "hypot",
+    "erf",
+    "erfc",
+]
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
 
 
 def code(text: str, strings: bool = False) -> str:
     """Remove comments, and optionally strings, while retaining line boundaries."""
+
     def replace(match: re.Match[str]) -> str:
         token = match[0]
         if token.startswith('"') and not strings:
             return token
-        return re.sub(r'[^\n]', ' ', token)
+        return re.sub(r"[^\n]", " ", token)
+
     return TOKEN.sub(replace, text)
 
 
@@ -31,100 +56,130 @@ def restrictions(root: Path) -> list[str]:
         if not valid:
             errors.append(f"{path.relative_to(root)}: {reason}")
 
-    workspace = root / 'blood/workspace.blood'
-    text = code(workspace.read_text(encoding='utf-8'))
-    require(workspace, re.sub(r'\s+', '', text) ==
-            'Workspace{members:["constants","check"],toolchain:"0.0.25"}',
-            'expected constants/check members and toolchain 0.0.25')
-    library = root / 'blood/constants/package.blood'
-    text = code(library.read_text(encoding='utf-8'))
-    version = tomllib.loads((root / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
-    require(library, bool(re.search(r'\bname\s*:\s*"ricemath_constants"', text)),
-            'expected library name ricemath_constants')
-    require(library, bool(re.search(r'\bversion\s*:\s*"' + re.escape(version) + '"', text)),
-            'library version differs from Cargo.toml')
-    require(library, bool(re.search(r'\bcaps\s*:\s*\[\s*\]', text)), 'expected caps: []')
-    require(library, not re.search(r'\b(?:deps|test_deps)\b', code(text, strings=True)),
-            'library must have no deps or test_deps')
-    for path in sorted((root / 'blood').rglob('*.blood')):
-        if '.blood' in path.relative_to(root / 'blood').parts:
+    workspace = root / "blood/workspace.blood"
+    text = code(workspace.read_text(encoding="utf-8"))
+    require(
+        workspace,
+        re.sub(r"\s+", "", text) == 'Workspace{members:["constants","check"],toolchain:"0.0.25"}',
+        "expected constants/check members and toolchain 0.0.25",
+    )
+    library = root / "blood/constants/package.blood"
+    text = code(library.read_text(encoding="utf-8"))
+    version = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    require(
+        library,
+        bool(re.search(r'\bname\s*:\s*"ricemath_constants"', text)),
+        "expected library name ricemath_constants",
+    )
+    require(
+        library,
+        bool(re.search(r'\bversion\s*:\s*"' + re.escape(version) + '"', text)),
+        "library version differs from Cargo.toml",
+    )
+    require(library, bool(re.search(r"\bcaps\s*:\s*\[\s*\]", text)), "expected caps: []")
+    require(
+        library,
+        not re.search(r"\b(?:deps|test_deps)\b", code(text, strings=True)),
+        "library must have no deps or test_deps",
+    )
+    for path in sorted((root / "blood").rglob("*.blood")):
+        if ".blood" in path.relative_to(root / "blood").parts:
             continue
-        text = code(path.read_text(encoding='utf-8'), strings=True)
-        require(path, not re.search(r'\bextern\b', text), 'extern is forbidden')
-        if path.name == 'package.blood':
-            require(path, not re.search(r'\bffi\b', text), 'ffi is forbidden')
-        if path.is_relative_to(root / 'blood/constants'):
-            if not path.name.endswith(('_tests.blood', '_test.blood')):
-                require(path, not re.search(r'\bstd\s*\.\s*sys\s*\.', text),
-                        'std.sys. is forbidden outside tests')
-            call = re.search(r'\b(' + '|'.join(MATH) + r')\s*\(', text)
-            require(path, call is None, f'prohibited math call: {call[1] if call else ""}')
+        text = code(path.read_text(encoding="utf-8"), strings=True)
+        require(path, not re.search(r"\bextern\b", text), "extern is forbidden")
+        if path.name == "package.blood":
+            require(path, not re.search(r"\bffi\b", text), "ffi is forbidden")
+        if path.is_relative_to(root / "blood/constants"):
+            if not path.name.endswith(("_tests.blood", "_test.blood")):
+                require(
+                    path,
+                    not re.search(r"\bstd\s*\.\s*sys\s*\.", text),
+                    "std.sys. is forbidden outside tests",
+                )
+            call = re.search(r"\b(" + "|".join(MATH) + r")\s*\(", text)
+            require(path, call is None, f"prohibited math call: {call[1] if call else ''}")
     return errors
 
 
 def test_count(root: Path) -> int:
     """Count declared tests in the source tree, excluding compiler stores."""
-    return sum(len(re.findall(r'^\s*test\s+"', code(p.read_text(encoding='utf-8')), re.MULTILINE))
-               for p in (root / 'blood').rglob('*.blood')
-               if '.blood' not in p.relative_to(root / 'blood').parts)
+    return sum(
+        len(re.findall(r'^\s*test\s+"', code(p.read_text(encoding="utf-8")), re.MULTILINE))
+        for p in (root / "blood").rglob("*.blood")
+        if ".blood" not in p.relative_to(root / "blood").parts
+    )
 
 
 def counts(text: str, expected: int) -> bool:
     """Accept one live, complete execution summary and no cached execution."""
-    summaries = re.findall(r'\bpicked=(\d+) executed=(\d+) passed=(\d+) '
-                           r'failed=(\d+) skipped=(\d+) refused=(\d+)\b', text)
-    cached = re.search(r'\bcached\b', text, re.IGNORECASE)
-    return (expected > 0 and not cached and len(summaries) == 1
-            and tuple(map(int, summaries[0])) == (expected, expected, expected, 0, 0, 0))
+    summaries = re.findall(
+        r"\bpicked=(\d+) executed=(\d+) passed=(\d+) "
+        r"failed=(\d+) skipped=(\d+) refused=(\d+)\b",
+        text,
+    )
+    cached = re.search(r"\bcached\b", text, re.IGNORECASE)
+    return (
+        expected > 0
+        and not cached
+        and len(summaries) == 1
+        and tuple(map(int, summaries[0])) == (expected, expected, expected, 0, 0, 0)
+    )
 
 
 def self_test() -> None:
     """Exercise isolated source violations, comment handling and refusal summaries."""
-    parent = ROOT / 'target/blood'
+    parent = ROOT / "target/blood"
     parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='restrictions-', dir=parent) as directory:
+    with tempfile.TemporaryDirectory(prefix="restrictions-", dir=parent) as directory:
         root = Path(directory)
-        shutil.copytree(ROOT / 'blood', root / 'blood', ignore=shutil.ignore_patterns('.blood'))
-        shutil.copyfile(ROOT / 'Cargo.toml', root / 'Cargo.toml')
+        shutil.copytree(ROOT / "blood", root / "blood", ignore=shutil.ignore_patterns(".blood"))
+        shutil.copyfile(ROOT / "Cargo.toml", root / "Cargo.toml")
         assert not restrictions(root), restrictions(root)
         cases = [
-            ('workspace.blood', 'toolchain: "0.0.25"', ''),
-            ('constants/package.blood', 'version: "0.1.0"', 'version: "wrong"'),
-            ('constants/package.blood', 'caps: []', 'caps: [.Fs]'),
-            ('constants/package.blood', 'caps: []', ''),
-            ('constants/package.blood', 'caps: []', 'caps: [], deps: []'),
-            ('constants/package.blood', 'caps: []', 'caps: [], test_deps: []'),
-            ('check/package.blood', 'Package {', 'Package { ffi: []'),
-            ('constants/lib.blood', '', '\nextern fn bad()\n'),
-            ('constants/lib.blood', '', '\nstd.sys.Fs.read()\n'),
+            ("workspace.blood", 'toolchain: "0.0.25"', ""),
+            ("constants/package.blood", 'version: "0.1.0"', 'version: "wrong"'),
+            ("constants/package.blood", "caps: []", "caps: [.Fs]"),
+            ("constants/package.blood", "caps: []", ""),
+            ("constants/package.blood", "caps: []", "caps: [], deps: []"),
+            ("constants/package.blood", "caps: []", "caps: [], test_deps: []"),
+            ("check/package.blood", "Package {", "Package { ffi: []"),
+            ("constants/lib.blood", "", "\nextern fn bad()\n"),
+            ("constants/lib.blood", "", "\nstd.sys.Fs.read()\n"),
         ]
-        cases += [('constants/lib.blood', '', f'\nstd.f64.{name} (0.0)\n') for name in MATH]
+        cases += [("constants/lib.blood", "", f"\nstd.f64.{name} (0.0)\n") for name in MATH]
         for name, old, new in cases:
-            path = root / 'blood' / name
-            original = path.read_text(encoding='utf-8')
-            path.write_text(original.replace(old, new, 1) if old else original + new,
-                            encoding='utf-8')
+            path = root / "blood" / name
+            original = path.read_text(encoding="utf-8")
+            path.write_text(
+                original.replace(old, new, 1) if old else original + new, encoding="utf-8"
+            )
             errors = restrictions(root)
             assert errors and any(str(path.relative_to(root)) in e for e in errors), (name, new)
-            path.write_text(original, encoding='utf-8')
-        path = root / 'blood/constants/lib.blood'
-        with path.open('a', encoding='utf-8') as stream:
-            stream.write('\n// extern fn bad; std.sys.Fs; std.f64.exp(1)\n'
-                         '/* extern fn bad; std.sys.Fs; std.f64.exp(1) */\n')
+            path.write_text(original, encoding="utf-8")
+        path = root / "blood/constants/lib.blood"
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(
+                "\n// extern fn bad; std.sys.Fs; std.f64.exp(1)\n"
+                "/* extern fn bad; std.sys.Fs; std.f64.exp(1) */\n"
+            )
         assert not restrictions(root), restrictions(root)
     n = test_count(ROOT)
-    summary = f'picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0'
+    summary = f"picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0"
     assert counts(summary, n)
     assert not counts(summary, 0)
-    for bad in ['', summary + ' cached=0', summary + '\n' + summary,
-                summary.replace(f'executed={n}', 'executed=0'),
-                summary.replace(f'picked={n}', 'picked=0'),
-                summary.replace(f'passed={n}', 'passed=0'),
-                summary.replace('failed=0', 'failed=1'),
-                summary.replace('skipped=0', 'skipped=1'),
-                summary.replace('refused=0', 'refused=1')]:
+    for bad in [
+        "",
+        summary + " cached=0",
+        summary + "\n" + summary,
+        summary.replace(f"executed={n}", "executed=0"),
+        summary.replace(f"picked={n}", "picked=0"),
+        summary.replace(f"passed={n}", "passed=0"),
+        summary.replace("failed=0", "failed=1"),
+        summary.replace("skipped=0", "skipped=1"),
+        summary.replace("refused=0", "refused=1"),
+    ]:
         assert not counts(bad, n), bad
-    print('Blood gate self-test: ok')
+    print("Blood gate self-test: ok")
 
 
 def main() -> None:
@@ -132,21 +187,23 @@ def main() -> None:
     import sys
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--self-test', action='store_true')
-    parser.add_argument('--counts', action='store_true')
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--counts", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
     elif args.counts:
         if not counts(sys.stdin.read(), test_count(ROOT)):
-            raise SystemExit('ERROR: Blood test counts missing, cached or inconsistent with sources')
-        print(f'Blood live tests: {test_count(ROOT)} picked, executed and passed')
+            raise SystemExit(
+                "ERROR: Blood test counts missing, cached or inconsistent with sources"
+            )
+        print(f"Blood live tests: {test_count(ROOT)} picked, executed and passed")
     else:
         errors = restrictions(ROOT)
         if errors:
-            raise SystemExit('\n'.join(errors))
-        print('Blood native source restrictions: ok')
+            raise SystemExit("\n".join(errors))
+        print("Blood native source restrictions: ok")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
