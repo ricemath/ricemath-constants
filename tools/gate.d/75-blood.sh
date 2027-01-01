@@ -15,7 +15,7 @@ shutil.copytree("blood", root / "work", ignore=shutil.ignore_patterns(".blood"))
 PY
 nice -n 10 cargo run --offline --locked -j 2 --quiet --example blood_table > target/blood/table.tsv
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood check)
-BLOOD_RESULT=$(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test) || exit 1
+BLOOD_RESULT=$(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test 2>&1) || exit 1
 printf '%s\n' "$BLOOD_RESULT"
 printf '%s\n' "$BLOOD_RESULT" | python3 -I tools/blood_gate.py --counts
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood lint)

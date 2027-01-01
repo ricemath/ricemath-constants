@@ -206,3 +206,44 @@ fn gate_enforces_fresh_counts_and_replay() {
     }
     assert_eq!(gate.matches("blood test").count(), 1);
 }
+
+#[test]
+fn blood_gate_placement() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let gate = read("tools/gate.sh");
+    let language = gate
+        .find("step \"Visual Basic:")
+        .expect("last built-in language step");
+    let parts = gate
+        .find("for part in tools/gate.d/")
+        .expect("parts runner");
+    let pages = gate
+        .rfind("step \"Made files: check of the pages")
+        .expect("final page check");
+    assert!(language < parts && parts < pages);
+    let mut names: Vec<_> = fs::read_dir(root.join("tools/gate.d"))
+        .expect("gate parts exist")
+        .map(|entry| entry.expect("readable gate part").path())
+        .collect();
+    names.sort();
+    let mut blood = 0;
+    for path in names {
+        let text = fs::read_to_string(&path).expect("gate part is readable");
+        if text.lines().any(|line| line.starts_with("step \"Blood")) {
+            blood += 1;
+        }
+        if text
+            .lines()
+            .any(|line| line.starts_with("step \"Java:") || line.starts_with("step \"C#:"))
+        {
+            assert!(path.file_name().expect("part name") < std::ffi::OsStr::new("75-blood.sh"));
+        }
+    }
+    assert_eq!(blood, 1);
+    let scope = read("tools/gate_scope.py");
+    assert!(scope.contains("\"blood\": (r\"Blood\", (\"blood/\",), (\"blood\",)),"));
+}
