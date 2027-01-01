@@ -13,8 +13,8 @@ fn npm_gate_part_runs_from_the_root_when_sourced_by_sh() {
         eprintln!("npm gate check skipped: tools is absent from this crate archive");
         return;
     }
-    let part = fs::read_to_string(root.join("tools/gate.d/56-npm-package.sh"))
-        .expect("npm gate part");
+    let part =
+        fs::read_to_string(root.join("tools/gate.d/56-npm-package.sh")).expect("npm gate part");
     let dir = std::env::temp_dir().join(format!("npm-gate-part-{}", std::process::id()));
     fs::create_dir_all(dir.join("tools/gate.d")).expect("gate folder");
     fs::create_dir_all(dir.join("wasm")).expect("wasm folder");
