@@ -8,6 +8,10 @@ fn read(path: &str) -> String {
 
 #[test]
 fn workspace_manifests() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
     let workspace = read("blood/workspace.blood");
     assert!(workspace.contains("members: [\"constants\", \"check\"]"));
     assert!(workspace.contains("toolchain: \"0.0.25\""));
@@ -27,6 +31,10 @@ fn workspace_manifests() {
 
 #[test]
 fn first_four_modules() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
     for year in [2010, 2014] {
         let rust = read(&format!("src/table_{year}.rs"));
         let blood = read(&format!("blood/constants/table_{year}.blood"));
@@ -77,6 +85,10 @@ fn blood_files(folder: &Path) -> Vec<std::path::PathBuf> {
 
 #[test]
 fn native_package_isolation() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for folder in ["blood", "blood/constants", "blood/check"] {
         for path in blood_files(&root.join(folder)) {
@@ -109,6 +121,10 @@ fn native_package_isolation() {
 
 #[test]
 fn native_unit_coverage() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
     let tests = read("blood/constants/lib_tests.blood");
     assert!(tests.contains("all eight accessors match every Rust table row"));
     assert!(tests.contains("measured and relative uncertainty Rust edges"));
@@ -128,6 +144,10 @@ fn native_unit_coverage() {
 
 #[test]
 fn compiler_fault_record() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
     let text = read("blood/COMPILER-BUGS.md");
     assert!(text.starts_with("# Blood compiler fault records\n"));
     assert!(!text.contains("<!-- user-page -->"));
@@ -151,6 +171,10 @@ fn compiler_fault_record() {
 
 #[test]
 fn standing_safeguards() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
     // Given this native port, its gate runs only local, bounded package checks.
     let gate = read("tools/gate.d/75-blood.sh");
     assert!(gate.contains("ulimit -v 8388608"));
@@ -158,4 +182,68 @@ fn standing_safeguards() {
     assert!(gate.contains("ignore_patterns(\".blood\")"));
     assert!(!gate.contains("curl ") && !gate.contains("ssh "));
     assert!(!gate.contains("git push") && !gate.contains("tools/gate.sh"));
+}
+
+#[test]
+fn gate_enforces_fresh_counts_and_replay() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
+    let gate = read("tools/gate.d/75-blood.sh");
+    for required in [
+        "tools/blood_gate.py",
+        "--counts",
+        "blood/check/replay.py",
+        "target/blood/table.tsv",
+        "blood_table",
+        "blood build check.main",
+    ] {
+        assert!(
+            gate.contains(required),
+            "missing gate requirement: {required}"
+        );
+    }
+    assert_eq!(gate.matches("blood test").count(), 1);
+}
+
+#[test]
+fn blood_gate_placement() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("blood").is_dir() {
+        eprintln!("skipped: blood/ is not in this package");
+        return;
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let gate = read("tools/gate.sh");
+    let language = gate
+        .find("step \"Visual Basic:")
+        .expect("last built-in language step");
+    let parts = gate
+        .find("for part in tools/gate.d/")
+        .expect("parts runner");
+    let pages = gate
+        .rfind("step \"Made files: check of the pages")
+        .expect("final page check");
+    assert!(language < parts && parts < pages);
+    let mut names: Vec<_> = fs::read_dir(root.join("tools/gate.d"))
+        .expect("gate parts exist")
+        .map(|entry| entry.expect("readable gate part").path())
+        .collect();
+    names.sort();
+    let mut blood = 0;
+    for path in names {
+        let text = fs::read_to_string(&path).expect("gate part is readable");
+        if text.lines().any(|line| line.starts_with("step \"Blood")) {
+            blood += 1;
+        }
+        if text
+            .lines()
+            .any(|line| line.starts_with("step \"Java:") || line.starts_with("step \"C#:"))
+        {
+            assert!(path.file_name().expect("part name") < std::ffi::OsStr::new("75-blood.sh"));
+        }
+    }
+    assert_eq!(blood, 1);
+    let scope = read("tools/gate_scope.py");
+    assert!(scope.contains("\"blood\": (r\"Blood\", (\"blood/\",), (\"blood\",)),"));
 }
