@@ -121,16 +121,11 @@ def cases_file():
     rows.append(("value_in_f32", "f", "Codata.valueInF32(a[0], a[1])"))
     rows.append(("measured_in_f32", "uf", "Codata.measuredInF32(a[0], a[1])"))
     rows.append(("change_in_sigma_f32", "f", "Codata.changeInSigmaF32(a[0], a[1], a[2])"))
-    wrap = {"d": ".d({})", "f": ".f({})", "i": ".i({})",
-            "u": ".u({})", "uf": ".uf({})"}
     out = [FIRST, "@testable import RiceMathConstants", "",
            "/// One call for each function of the random table that swift/ has, found by its C name.",
            "let randomCalls: [String: @Sendable ([Int]) throws -> RandomValue] = ["]
     for name, kind, call in rows:
-        if kind in ("u", "uf"):
-            body = f".{kind}(try {call})"
-        else:
-            body = f".{kind}(try {call})"
+        body = f".{kind}(try {call})"
         out.append(f'    "{name}": {{ a in {body} }},')
     out += ["]", "", "/// Forms that use the relative limit, not one rounding.",
             "let randomNativeForms: Set<String> = [" + ", ".join(f'"{n}"' for n in native_forms()) + "]", ""]
