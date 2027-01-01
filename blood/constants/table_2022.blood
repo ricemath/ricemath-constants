@@ -460,7 +460,6 @@ priv const ALL: [Constant; 226] = [
     Constant.WienFrequencyDisplacementConstant,
 ]
 
-@derive(Copy)
 priv struct Entry {
     key: str, name: str, unit: str, value: f64, uncertainty: f64, exact: bool
 }
@@ -695,7 +694,7 @@ priv const TABLE: [Entry; 226] = [
 ]
 
 priv fn entry(c: Constant) -> Entry {
-    TABLE[match c {
+    let index: u64 = match c {
         .SpeedOfLight => 0,
         .Mu0 => 1,
         .Mu0Over4pi1e7 => 2,
@@ -922,5 +921,6 @@ priv fn entry(c: Constant) -> Entry {
         .SecondRadiationConstant => 223,
         .WienWavelengthDisplacementConstant => 224,
         .WienFrequencyDisplacementConstant => 225,
-    }]
+    }
+    TABLE[index]
 }

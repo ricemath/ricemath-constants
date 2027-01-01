@@ -4,7 +4,7 @@ namespace ricemath_constants
 @derive(Copy, Eq)
 pub struct Measured { priv raw_value: f64, priv raw_std_dev: f64 }
 
-@derive(Copy, Eq)
+@derive(Eq)
 pub enum UncertainError { BadStdDev { input: str } }
 
 impl std.Show for UncertainError {
@@ -12,7 +12,9 @@ impl std.Show for UncertainError {
         match error {
             .BadStdDev(input) => {
                 if input == "" { s.push("std_dev is negative, infinite or NaN") }
-                else { s.push("std_dev of input `$input` is negative, infinite or NaN") }
+                else { s.push("std_dev of input `")
+                    s.push(input)
+                    s.push("` is negative, infinite or NaN") }
             },
         }
     }
