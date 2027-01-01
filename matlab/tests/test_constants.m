@@ -22,7 +22,7 @@ end
 
 % --- every .m file has the help text parts
 files = dir(fullfile(root, 'matlab/+ricemath/+constants/*.m'));
-assert(numel(files) == 18, 'number of .m files');
+assert(numel(files) == 41, 'number of .m files');
 for i = 1:numel(files)
   text = fileread(fullfile(files(i).folder, files(i).name));
   for part = {'Inputs:', 'Outputs:', 'Errors:', 'Example:'}
@@ -124,5 +124,23 @@ try
 catch err
   assert(~isempty(strfind(err.message, 'to_year')), err.message);
 end
+
+% --- single-precision forms: the plain result rounded one time, class single, one call of each form
+named = {'speed_of_light', 'planck', 'reduced_planck', 'elementary_charge', 'boltzmann', 'avogadro', 'gas_constant', ...
+         'gravitation', 'electron_mass', 'proton_mass', 'neutron_mass', 'atomic_mass_constant', 'fine_structure', ...
+         'vacuum_permittivity', 'vacuum_permeability', 'stefan_boltzmann', 'rydberg', 'bohr_radius', 'bohr_magneton', 'faraday'};
+for i = 1:numel(named)
+  g = feval(['ricemath.constants.' named{i} '_f32']);
+  assert(isa(g, 'single') && g == single(ricemath_constants_mex(named{i})), named{i});
+  checks = checks + 1;
+end
+assert(ricemath.constants.speed_of_light_f32() == single(299792458));
+assert(isa(ricemath.constants.value_in_f32('planck', 2014), 'single'));
+assert(ricemath.constants.value_in_f32('planck', 2014) == single(ricemath.constants.value_in('planck', 2014)));
+[v32, s32] = ricemath.constants.measured_in_f32('electron_mass', 2014);
+[v64, s64] = ricemath.constants.measured_in('electron_mass', 2014);
+assert(isa(v32, 'single') && isa(s32, 'single') && v32 == single(v64) && s32 == single(s64));
+assert(ricemath.constants.change_in_sigma_f32('electron_mass', 2014, 2022) == single(ricemath.constants.change_in_sigma('electron_mass', 2014, 2022)));
+assert(strcmp(error_id(@() ricemath.constants.value_in_f32(0, 2000)), 'ricemath:constants:invalid_input'));
 
 printf('matlab tests: %d checks passed\n', checks);

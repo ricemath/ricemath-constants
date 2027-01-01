@@ -141,11 +141,42 @@ The gateway `ricemath_constants_mex` still has them, so `ricemath_constants_mex(
 
 - 0.1.0: first version. The functions above, MEX gateway over the C library, tests under Octave.
 
-## C number forms
+## Number types
 
-The forms of this language come with its own task.
+The plain functions give `double`. The forms that end in `_f32` give `single`: the double result rounded one time.
+The 20 named constants, `value_in`, `measured_in` and `change_in_sigma` have this form.
 
-`speed_of_light_f32`, `planck_f32`, `reduced_planck_f32`, `elementary_charge_f32`, `boltzmann_f32`, `avogadro_f32`, `gas_constant_f32`, `gravitation_f32`, `electron_mass_f32`, `proton_mass_f32`, `neutron_mass_f32`, `atomic_mass_constant_f32`, `fine_structure_f32`, `vacuum_permittivity_f32`, `vacuum_permeability_f32`, `stefan_boltzmann_f32`, `rydberg_f32`, `bohr_radius_f32`, `bohr_magneton_f32`, `faraday_f32`, `value_in_f32`, `measured_in_f32`, `change_in_sigma_f32` are not exposed by this package.
+```matlab
+class(ricemath.constants.speed_of_light_f32())
+[v, s] = ricemath.constants.measured_in_f32('electron_mass', 2014);
+printf('%s %s\n', class(v), class(s));
+disp(ricemath.constants.value_in_f32('planck', 2014) == single(ricemath.constants.value_in('planck', 2014)))
+```
+
+Output:
+
+```text
+ans = single
+single single
+1
+```
+
+`speed_of_light_f32` and the other named forms have a `.m` file, the same as the functions above.
+The plain named getters and the `_u` forms (value and standard uncertainty as `double`) stay in `ricemath_constants_mex`.
+
+This package has no other form, because the library has no such form that fits a MATLAB value with no allocation:
+
+- `_ratio` (an exact fraction): the C result is a structure of two 64-bit integers. MATLAB and Octave have no 64-bit ratio type here, so no wrapper.
+- `_i64` (a 64-bit whole number): a `double` cannot hold each 64-bit number, so the binding leaves it out.
+- `_batch` forms: see Batch calls above; arrays work in the scalar functions.
+
+No constant is above the range of `single` (about 3.4e38): the largest is the Avogadro constant, near 6e23. A number with no form stays in `double`.
+
+### Random-input test
+
+The test `matlab/tests/test_random.m` reads a table of new random inputs that `python3 -I tools/random_check.py --table FILE` writes with the results of the Rust library.
+It calls each function of the table that this package has, and compares the bits with the Rust result and each `_f32` or `_u` form with the plain function.
+The first line of the table is `# seed N`; repeat a failed run with `RICEMATH_RANDOM_SEED=N`. Set `RICEMATH_RANDOM_TABLE=FILE` to run the test; with no variable it prints one line and passes.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
