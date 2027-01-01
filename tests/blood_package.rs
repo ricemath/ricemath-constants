@@ -136,6 +136,7 @@ fn native_unit_coverage() {
         "error_tests",
         "table_2010_tests",
         "table_2014_tests",
+        "table_2022_tests",
     ] {
         let source = read(&format!("blood/constants/{file}.blood"));
         assert!(!source.contains("@skip") && !source.contains("@target"));
