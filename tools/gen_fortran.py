@@ -28,6 +28,7 @@ def forms():
             if param.startswith("rm_constants_detail"):
                 continue
             kind, ident = re.match(r"(\w+\s*\*?)\s*(\w+)$", param).groups()
+            kind = kind.strip()
             if kind.replace(" ", "") == "float*":
                 outs.append(ident)
             elif kind in ("uint32_t", "uint16_t"):
@@ -176,7 +177,7 @@ def random_test(fns):
             add(n, k, r, "")
         if n in f32names:
             add(n, k, r, "_f32")
-    src = open(Path(__file__).with_name("fortran_random_template.f90")).read()
+    src = (ROOT / "tools" / "fortran_random_template.f90").read_text()
     return src.replace("!@BRANCHES@", "".join(branches))
 
 
