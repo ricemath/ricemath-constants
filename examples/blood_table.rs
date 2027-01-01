@@ -12,20 +12,21 @@ fn pair(m: Measured<f64>) -> String {
     )
 }
 
-fn main() {
+fn table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Every constant includes all accessor examples and the Rust table-test edges.
     for (i, c) in Constant::ALL.into_iter().enumerate() {
-        println!("value\t{i}\t{:016x}", value(c).to_bits());
-        println!("uncertainty\t{i}\t{:016x}", uncertainty(c).to_bits());
-        println!(
+        writeln!(out, "value\t{i}\t{:016x}", value(c).to_bits())?;
+        writeln!(out, "uncertainty\t{i}\t{:016x}", uncertainty(c).to_bits())?;
+        writeln!(
+            out,
             "relative_uncertainty\t{i}\t{:016x}",
             relative_uncertainty(c).to_bits()
-        );
-        println!("unit\t{i}\t{}", unit(c));
-        println!("is_exact\t{i}\t{}", is_exact(c));
-        println!("measured\t{i}\t{}", pair(measured(c)));
-        println!("name\t{i}\t{}", name(c));
-        println!("key\t{i}\t{}", key(c));
+        )?;
+        writeln!(out, "unit\t{i}\t{}", unit(c))?;
+        writeln!(out, "is_exact\t{i}\t{}", is_exact(c))?;
+        writeln!(out, "measured\t{i}\t{}", pair(measured(c)))?;
+        writeln!(out, "name\t{i}\t{}", name(c))?;
+        writeln!(out, "key\t{i}\t{}", key(c))?;
     }
     // Inputs from codata_table and the native constructor edge tests.
     let inputs = [
@@ -44,34 +45,128 @@ fn main() {
             Ok(m) => pair(m),
             Err(_) => "BadStdDev".to_owned(),
         };
-        println!(
+        writeln!(
+            out,
             "Measured.new\t{:016x}\t{:016x}\t{result}",
             v.to_bits(),
             s.to_bits()
-        );
+        )?;
     }
     for v in [2.0, f64::NAN, f64::NEG_INFINITY, -0.0] {
         let m = Measured::exact(v);
-        println!("Measured.exact\t{:016x}\t{}", v.to_bits(), pair(m));
-        println!("Measured.value\t{}\t{:016x}", pair(m), m.value().to_bits());
-        println!(
+        writeln!(out, "Measured.exact\t{:016x}\t{}", v.to_bits(), pair(m))?;
+        writeln!(
+            out,
+            "Measured.value\t{}\t{:016x}",
+            pair(m),
+            m.value().to_bits()
+        )?;
+        writeln!(
+            out,
             "Measured.std_dev\t{}\t{:016x}",
             pair(m),
             m.std_dev().to_bits()
-        );
+        )?;
     }
     // Exercise field decoding as well as display of every plain error variant.
     for input in ["x", "mass", ""] {
         let finite = Error::NotFinite { input };
-        println!("Error.NotFinite\t{input}\t{finite}");
+        writeln!(out, "Error.NotFinite\t{input}\t{finite}")?;
         let range = Error::OutOfRange {
             input,
             rule: "positive",
         };
-        println!("Error.OutOfRange\t{input}\tpositive\t{range}");
+        writeln!(out, "Error.OutOfRange\t{input}\tpositive\t{range}")?;
     }
     for input in ["", "mass", "x"] {
         let error = ricemath_constants::UncertainError::BadStdDev { input };
-        println!("UncertainError.BadStdDev\t{input}\t{error}");
+        writeln!(out, "UncertainError.BadStdDev\t{input}\t{error}")?;
+    }
+    Ok(())
+}
+
+fn main() -> std::io::Result<()> {
+    table(&mut std::io::stdout().lock())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::table;
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn generated() -> Result<String, Box<dyn core::error::Error>> {
+        let mut buffer = Vec::new();
+        table(&mut buffer)?;
+        Ok(String::from_utf8(buffer)?)
+    }
+
+    #[test]
+    fn rust_table_encoding() -> Result<(), Box<dyn core::error::Error>> {
+        for row in generated()?.lines() {
+            let fields: Vec<_> = row.split('\t').collect();
+            let function = fields.first().ok_or("missing function")?;
+            let result = fields.last().ok_or("missing result")?;
+            assert!(fields.len() >= 3);
+            if ["value", "uncertainty", "relative_uncertainty"].contains(function) {
+                assert_eq!(result.len(), 16);
+                u64::from_str_radix(result, 16)?;
+            }
+            if *function == "measured" || *function == "Measured.exact" {
+                let values: Vec<_> = result.split(',').collect();
+                assert_eq!(values.len(), 2);
+                for bits in values {
+                    assert_eq!(bits.len(), 16);
+                    u64::from_str_radix(bits, 16)?;
+                }
+            }
+            if function.starts_with("Measured.") {
+                for argument in fields.iter().skip(1).take(fields.len() - 2) {
+                    for bits in argument.split(',') {
+                        assert_eq!(bits.len(), 16);
+                        u64::from_str_radix(bits, 16)?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn reference_coverage() -> Result<(), Box<dyn core::error::Error>> {
+        let mut cases = BTreeSet::new();
+        let mut counts = BTreeMap::new();
+        for row in generated()?.lines() {
+            let (identity, _) = row.rsplit_once('\t').ok_or("missing result")?;
+            assert!(cases.insert(identity.to_owned()), "duplicate {identity}");
+            let function = row.split('\t').next().ok_or("missing function")?;
+            *counts.entry(function.to_owned()).or_insert(0) += 1;
+        }
+        for function in [
+            "value",
+            "uncertainty",
+            "relative_uncertainty",
+            "unit",
+            "is_exact",
+            "measured",
+            "name",
+            "key",
+        ] {
+            assert_eq!(
+                counts.get(function),
+                Some(&ricemath_constants::Constant::ALL.len())
+            );
+        }
+        for function in [
+            "Measured.new",
+            "Measured.exact",
+            "Measured.value",
+            "Measured.std_dev",
+            "Error.NotFinite",
+            "Error.OutOfRange",
+            "UncertainError.BadStdDev",
+        ] {
+            assert!(counts.get(function).is_some_and(|n| *n >= 3));
+        }
+        Ok(())
     }
 }
