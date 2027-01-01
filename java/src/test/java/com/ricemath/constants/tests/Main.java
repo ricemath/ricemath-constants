@@ -1,6 +1,8 @@
 package com.ricemath.constants.tests;
 
 import com.ricemath.constants.Codata;
+import com.ricemath.constants.CodataF32;
+import com.ricemath.constants.MeasurementF32;
 import com.ricemath.constants.ConstantsException;
 import com.ricemath.constants.ErrorKind;
 import com.ricemath.constants.Measurement;
@@ -342,9 +344,10 @@ public final class Main {
             System.exit(failures == 0 ? 0 : 1);
             return;
         }
-        String[] names = {"coverage", "fixtures", "errors", "threads", "replay"};
+        String[] names = {"coverage", "single", "fixtures", "errors", "threads", "replay"};
         Step[] steps = {
             () -> coverage(root),
+            Main::singleForms,
             () -> fixtures(root),
             Main::errors,
             Main::threads,
