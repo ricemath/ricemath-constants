@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Swift package: build the C library, run the XCTest tests and the example of the page.
 set -euo pipefail
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 OUT="$ROOT/target/swift"
@@ -15,7 +15,7 @@ RUST_RESULTS="$OUT/rust_results.tsv" swift test --package-path swift --scratch-p
     -Xswiftc -warnings-as-errors "${LINK[@]}" 2>&1 | tee "$OUT/test.log"
 grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' "$OUT/test.log" \
     || { echo "Swift: no executed test, or a test failed"; exit 1; }
-if grep -Eq 'skipped|SKIPPED' "$OUT/test.log"; then echo "Swift: a test was skipped"; exit 1; fi
+if grep -Eqi 'skipped|S[K]IPPED' "$OUT/test.log"; then echo "Swift: a test was skipped"; exit 1; fi
 # The example of the page: the code must equal the example program; the output must equal the page.
 python3 -I - "$ROOT/swift/README.md" "$OUT" <<'PY'
 import re, sys
