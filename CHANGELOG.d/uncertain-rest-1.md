@@ -1,0 +1,1 @@
+- Document why `change_in_sigma` has no uncertainty form: its inputs are a constant identifier and integer adjustment years, with no real parameter.
