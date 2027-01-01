@@ -110,13 +110,6 @@ MIT OR Apache-2.0, at your option.
 - Lookup by key and search; the adjustments of 2014 and 2010; `changeInSigma`.
 - TypeScript types in `index.d.ts`.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Batch calls
 
 `valueBatch`, `uncertaintyBatch`, `relativeUncertaintyBatch`, `valueInBatch`
@@ -134,3 +127,10 @@ are still evaluated, and the first error is thrown with its zero-based `index`.
 A length error leaves the output unchanged. The wrapper uses fixed buffers in
 chunks of up to 16 rows. These batch calls have no f32, integer or ratio forms:
 they take identifiers and years and write doubles.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-constants/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

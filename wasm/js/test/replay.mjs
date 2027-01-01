@@ -145,23 +145,25 @@ for (const n of [0, 1, 63, 64, 65, 200]) {
       const args = [...inputs, dest];
       args[column] = column === columns.length ? new Float64Array(n + 1).fill(Infinity) : [...inputs[column], 0];
       throwsAt(() => batch(...args), column === columns.length ? 'out' : column === 1 && columns.length === 2 ? 'year' : column === 1 ? 'from_year' : column === 2 ? 'to_year' : 'out', 'batch length');
-      same(dest.every((v) => v === Infinity), true, 'length leaves output');
+      same(args.at(-1).every((v) => v === Infinity), true, 'length leaves output');
     }
     if (n === 0) continue;
-    for (const bad of [NaN, Infinity, -1]) {
-      const inputs = columns.map((values) => [...values]);
-      const at = Math.floor(n / 2);
-      inputs[0][at] = bad;
-      try {
-        batch(...inputs, output);
-        throw new Error('batch accepted invalid input');
-      } catch (error) {
-        same(error instanceof c.ConstantsError, true, 'batch error type');
-        same(error.index, at, 'batch first index');
-      }
-      for (let i = 0; i < n; i += 1) {
-        if (i === at) same(Number.isNaN(output[i]), true, 'bad row NaN');
-        else same(bits(output[i]), bits(scalar(...columns.map((values) => values[i]))), 'neighbor bits');
+    for (let column = 0; column < columns.length; column += 1) {
+      for (const bad of [NaN, Infinity, -1]) {
+        const inputs = columns.map((values) => [...values]);
+        const at = Math.floor(n / 2);
+        inputs[column][at] = bad;
+        try {
+          batch(...inputs, output);
+          throw new Error('batch accepted invalid input');
+        } catch (error) {
+          same(error instanceof c.ConstantsError, true, 'batch error type');
+          same(error.index, at, 'batch first index');
+        }
+        for (let i = 0; i < n; i += 1) {
+          if (i === at) same(Number.isNaN(output[i]), true, 'bad row NaN');
+          else same(bits(output[i]), bits(scalar(...columns.map((values) => values[i]))), 'neighbor bits');
+        }
       }
     }
   }
