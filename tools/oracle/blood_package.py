@@ -167,8 +167,10 @@ def generated() -> dict[str, str]:
             f"        assert {name}_u() == measured(.{variant})",
             f"        assert {name}_u().value() == {name}()",
             f"        assert {name}_u().std_dev() == uncertainty(.{variant})",
-            f"        assert std.f32.to_bits({name}_f32()) == "
-            f"std.f32.to_bits(value(.{variant}).to_f32())",
+            (
+                f"        assert std.f32.to_bits({name}_f32()) == "
+                f"std.f32.to_bits(value(.{variant}).to_f32())"
+            ),
             f"        assert std.f64.is_finite({name}()) && {name}() > 0.0",
             f"        assert {name}_u().std_dev() >= 0.0",
             f"        assert ({name}_u().std_dev() == 0.0) == is_exact(.{variant})",
