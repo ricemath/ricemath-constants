@@ -193,7 +193,7 @@ func runTable(path string) (seed string, failures []string, cases int, err error
 	if err != nil {
 		return "", nil, 0, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	sc := bufio.NewScanner(file)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	for sc.Scan() {
