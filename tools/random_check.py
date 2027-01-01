@@ -91,8 +91,8 @@ def prototypes(text: str) -> list[Function]:
     found = []
     for match in re.finditer(r"int32_t\s+rm_constants_(\w+)\s*\((.*?)\)\s*;", text, re.DOTALL):
         inputs, outputs, reason = [], [], ""
-        for raw in match[2].split(","):
-            raw = raw.strip()
+        for raw_param in match[2].split(","):
+            raw = raw_param.strip()
             if raw in ("", "void") or raw.endswith("*detail"):
                 continue
             param = re.fullmatch(r"(\w+)\s*(\*)?\s*(\w+)", raw)
@@ -180,6 +180,33 @@ def example_values(function: Function, metadata: dict[str, str], root: Path) -> 
         isinstance(x, (int, float)) for x in values) else None
 
 
+def ranged_value(rule: dict[str, str], rng: random.Random) -> float | int:
+    """Draw from an explicit interval or a discrete admissible set."""
+    if rule.get("choices"):
+        return int(rng.choice(rule["choices"].split(",")))
+    low, high = float(rule["low"]), float(rule["high"])
+    if rule["kind"] == "integer":
+        return rng.randint(int(low), int(high))
+    if rule["kind"] == "log":
+        return math.exp(rng.uniform(math.log(low), math.log(high)))
+    if rule["kind"] == "real":
+        return rng.uniform(low, high)
+    message = f"unknown range kind: {rule['kind']}"
+    raise ValueError(message)
+
+
+def input_form(value: float | int, kind: str, rng: random.Random) -> Value:
+    """Construct a number form without changing integer selectors."""
+    if kind == "float":
+        return ctypes.c_float(value).value
+    if TYPES[kind] is Ratio:
+        return Ratio(rng.randint(-SMALL_INTEGER_MAX, SMALL_INTEGER_MAX),
+                     rng.randint(1, SMALL_INTEGER_MAX))
+    if TYPES[kind] is Measured:
+        return Measured(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
+    return float(value) if kind == "double" else int(value)
+
+
 def draw(function: Function, rng: random.Random, ranges: list[dict[str, str]],
          example: list[Value] | None) -> list[Value] | None:
     """Use explicit ranges before examples; never guess an input domain."""
@@ -188,32 +215,14 @@ def draw(function: Function, rng: random.Random, ranges: list[dict[str, str]],
         rule = next((r for r in ranges if r["function"] in (function.name, function.base)
                      and r["input"] == param.name), None)
         if rule:
-            low, high = float(rule["low"]), float(rule["high"])
-            if rule["kind"] == "integer":
-                value = rng.randint(int(low), int(high))
-            elif rule["kind"] == "log":
-                value = math.exp(rng.uniform(math.log(low), math.log(high)))
-            elif rule["kind"] == "real":
-                value = rng.uniform(low, high)
-            else:
-                msg = f"unknown range kind: {rule['kind']}"
-                raise ValueError(msg)
+            value = ranged_value(rule, rng)
         elif example is not None:
             value = nominal(example[index])
             if param.type in ("double", "float"):
                 value *= math.exp(rng.uniform(math.log(1 / 4), math.log(4)))
         else:
             return None
-        if param.type == "float":
-            value = ctypes.c_float(value).value
-        elif TYPES[param.type] is Ratio:
-            value = Ratio(rng.randint(-SMALL_INTEGER_MAX, SMALL_INTEGER_MAX),
-                          rng.randint(1, SMALL_INTEGER_MAX))
-        elif TYPES[param.type] is Measured:
-            value = Measured(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
-        elif param.type != "double":
-            value = int(value)
-        values.append(value)
+        values.append(input_form(value, param.type, rng))
     return values
 
 
@@ -221,6 +230,7 @@ class Library:
     """A C library invoked only through signatures parsed from its header."""
 
     def __init__(self, path: Path) -> None:
+        """Load the selected shared library; missing files are fatal."""
         self.dll = ctypes.CDLL(str(path.resolve()))
 
     def call(self, function: Function, inputs: list[Value]) -> tuple[int, Value]:
@@ -259,18 +269,51 @@ def difference(actual: Value, expected: Value, form: str, mode: str) -> tuple[bo
 
 
 def failure(seed: int, function: Function, inputs: list[Value], actual: Value,
-            expected: Value, delta: float, limit: float) -> None:
+            expected: Value, *, delta: float, limit: float) -> None:
     """Print all information needed to reproduce a failed comparison."""
     print(f"failure: seed {seed}; function {function.name}; inputs "
           f"{', '.join(diagnostic(x) for x in inputs)}; actual {diagnostic(actual)}; "
           f"expected {diagnostic(expected)}; difference {delta:.17g}; limit {limit:.17g}")
 
 
+def sample(library: Library | StandIn, function: Function, rng: random.Random,
+           ranges: list[dict[str, str]], example: list[Value] | None,
+           ) -> tuple[int, list[Value], Value]:
+    """Allow at most twenty redraws after the first rejected draw."""
+    for _attempt in range(MAX_REDRAWS + 1):
+        inputs = draw(function, rng, ranges, example)
+        assert inputs is not None
+        status, result = library.call(function, inputs)
+        if status == 0:
+            break
+    return status, inputs, result
+
+
+def compare_form(library: Library | StandIn, function: Function, inputs: list[Value],
+                 result: Value, *, signatures: dict[str, Function], metadata: dict[str, str],
+                 seed: int) -> int:
+    """Compare a form with a separately called plain function at identical nominal inputs."""
+    if function.base == function.name:
+        return 0
+    plain = signatures.get(function.base)
+    if plain is None or plain.reason:
+        message = f"missing plain signature for {function.name}"
+        raise ValueError(message)
+    status, expected = library.call(plain, [nominal(value) for value in inputs])
+    form = function.name.rsplit("_", 1)[1]
+    column = {"i64": "integer", "u": "uncertain"}.get(form, form)
+    good, delta, limit = difference(result, expected, form, metadata.get(column, "rounded"))
+    if status or not good:
+        failure(seed, function, inputs, result, expected, delta=delta, limit=limit)
+        return 1
+    return 0
+
+
 def run(library: Library | StandIn, functions: list[Function], seed: int, count: int,
-        root: Path, table: Path | None = None) -> int:
+        *, root: Path, table: Path | None = None) -> int:
     """Generate cases, retry domain errors, compare forms, and return an exit status."""
     print(f"random check: seed {seed}")
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 -- repeatable numeric test draws, never secrets.
     metadata = examples(root)
     ranges = rows(root / "tools/random_inputs.d/ranges.tsv")
     findings = {r["function"] for r in rows(root / "tools/random_inputs.d/findings.tsv")}
@@ -279,7 +322,8 @@ def run(library: Library | StandIn, functions: list[Function], seed: int, count:
     failures = cases = drawn = 0
     missing = []
     with contextlib.ExitStack() as stack:
-        handle = stack.enter_context(table.open("w", encoding="ascii", newline="\n")) if table else None
+        handle = (stack.enter_context(table.open("w", encoding="ascii", newline="\n"))
+                  if table else None)
         if handle:
             handle.write(f"# seed {seed}\n")
         for function in functions:
@@ -287,39 +331,24 @@ def run(library: Library | StandIn, functions: list[Function], seed: int, count:
                 continue
             meta = metadata.get(function.base, {})
             example = example_values(function, meta, root)
-            if draw(function, random.Random(seed), ranges, example) is None:
+            if draw(function, rng, ranges, example) is None:
                 missing.append(function.name)
                 continue
             drawn += 1
             for _case in range(count):
-                for _attempt in range(MAX_REDRAWS + 1):
-                    inputs = draw(function, rng, ranges, example)
-                    status, result = library.call(function, inputs)
-                    if status == 0:
-                        break
-                else:
+                status, inputs, result = sample(library, function, rng, ranges, example)
+                if status:
                     failures += 1
-                    failure(seed, function, inputs, float(status), 0, float(status), 0)
+                    failure(seed, function, inputs, float(status), 0,
+                            delta=float(status), limit=0)
                     continue
                 cases += 1
                 if handle:
                     cells = [cell(v, p.type) for v, p in zip(inputs, function.inputs, strict=True)]
                     kind = function.outputs[0].type
                     handle.write("\t".join([function.name, *cells, cell(result, kind)]) + "\n")
-                if function.base == function.name:
-                    continue
-                plain = by_name.get(function.base)
-                if plain is None or plain.reason:
-                    msg = f"missing plain signature for {function.name}"
-                    raise ValueError(msg)
-                plain_inputs = [nominal(value) for value in inputs]
-                plain_status, expected = library.call(plain, plain_inputs)
-                form = function.name.rsplit("_", 1)[1]
-                column = {"i64": "integer", "u": "uncertain"}.get(form, form)
-                good, delta, limit = difference(result, expected, form, meta.get(column, "rounded"))
-                if plain_status or not good:
-                    failures += 1
-                    failure(seed, function, inputs, result, expected, delta, limit)
+                failures += compare_form(library, function, inputs, result,
+                                         signatures=by_name, metadata=meta, seed=seed)
         print(f"no inputs: {len(missing)}" + (": " + ", ".join(missing) if missing else ""))
         if cases == 0:
             failures += 1
@@ -335,6 +364,7 @@ class StandIn:
     """Deterministic scalar ABI stand-in used only by the executable self-test."""
 
     def __init__(self, *, wrong: bool = False, rejects: int = 0) -> None:
+        """Configure deliberate rejection or a faulty float form."""
         self.wrong = wrong
         self.rejects = rejects
         self.calls = 0
@@ -354,6 +384,30 @@ def choose_seed() -> int:
     """Use the explicit seed when present, otherwise obtain fresh system randomness."""
     seed = os.environ.get("RICEMATH_RANDOM_SEED")
     return secrets.randbits(63) if seed is None else int(seed)
+
+
+def self_test_layouts(root: Path, functions: list[Function]) -> None:
+    """Check coverage, missing libraries, and portable cells."""
+    coverage(functions, [])
+    try:
+        coverage(prototypes("int32_t rm_constants_text(char *out);"), [])
+    except ValueError:
+        pass
+    else:
+        msg = "missing header exclusion was accepted"
+        raise AssertionError(msg)
+    try:
+        Library(root / "missing-library.so")
+    except OSError:
+        pass
+    else:
+        msg = "missing C library was accepted"
+        raise AssertionError(msg)
+    assert cell(Ratio(1, 2)) == "r:1/2"
+    assert cell(Measured(1, 0)).startswith("u:d:")
+    assert cell(1) == "i:1"
+    assert len(cell(1.0)) == 18
+    assert len(cell(1.0, "float")) == 10
 
 
 def self_test() -> int:
@@ -376,43 +430,24 @@ def self_test() -> int:
         for seed in [*seeds, seeds[0]]:
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
-                assert run(StandIn(), functions, seed, 3, root, table) == 0
+                assert run(StandIn(), functions, seed, 3, root=root, table=table) == 0
             outputs.append((output.getvalue(), table.read_bytes()))
             assert output.getvalue().splitlines()[0] == f"random check: seed {seed}"
         assert outputs[0] != outputs[1]
         assert outputs[0] == outputs[2]
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            assert run(StandIn(wrong=True), functions, seeds[0], 1, root) == 1
+            assert run(StandIn(wrong=True), functions, seeds[0], 1, root=root) == 1
         for word in ("probe_f32", "inputs", "actual", "expected", "difference", "limit",
                      f"repeat with RICEMATH_RANDOM_SEED={seeds[0]}"):
             assert word in output.getvalue()
         with contextlib.redirect_stdout(io.StringIO()):
-            assert run(StandIn(rejects=MAX_REDRAWS), functions, seeds[0], 1, root) == 0
+            assert run(StandIn(rejects=MAX_REDRAWS), functions, seeds[0], 1, root=root) == 0
             rejected = StandIn(rejects=1000)
-            assert run(rejected, functions[:1], seeds[0], 1, root) == 1
+            assert run(rejected, functions[:1], seeds[0], 1, root=root) == 1
             assert rejected.calls == MAX_REDRAWS + 1
-            assert run(StandIn(), [], seeds[0], 1, root) == 1
-        coverage(functions, [])
-        try:
-            coverage(prototypes("int32_t rm_constants_text(char *out);"), [])
-        except ValueError:
-            pass
-        else:
-            msg = "missing header exclusion was accepted"
-            raise AssertionError(msg)
-        try:
-            Library(root / "missing-library.so")
-        except OSError:
-            pass
-        else:
-            msg = "missing C library was accepted"
-            raise AssertionError(msg)
-        assert cell(Ratio(1, 2)) == "r:1/2"
-        assert cell(Measured(1, 0)).startswith("u:d:")
-        assert cell(1) == "i:1"
-        assert len(cell(1.0)) == 18
-        assert len(cell(1.0, "float")) == 10
+            assert run(StandIn(), [], seeds[0], 1, root=root) == 1
+        self_test_layouts(root, functions)
     print("random check self-test: fresh seeds, repeatable, wrong result, retries, "
           "missing dependencies, header coverage, table cells: ok")
     return 0
@@ -429,14 +464,13 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         return self_test()
+    if args.count < 1:
+        parser.error("--count must be positive")
     seed = choose_seed()
     try:
-        if args.count < 1:
-            msg = "--count must be positive"
-            raise ValueError(msg)
         functions = prototypes((ROOT / "capi/include/ricemath_constants.h").read_text())
         coverage(functions, rows(ROOT / "tools/random_inputs.d/not-drawn.tsv"))
-        return run(Library(args.library), functions, seed, args.count, ROOT, args.table)
+        return run(Library(args.library), functions, seed, args.count, root=ROOT, table=args.table)
     except (OSError, ValueError, AttributeError, OverflowError) as error:
         print(f"random check: seed {seed}")
         print(f"failure: {error}")
