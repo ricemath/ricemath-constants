@@ -14,6 +14,7 @@
     },
     "./constants.wasm": "./constants.wasm"
   },
+<<<<<<< HEAD
   "files": [
     "index.js",
     "index.d.ts",
@@ -23,6 +24,9 @@
     "LICENSE-APACHE",
     "NOTICE"
   ],
+=======
+  "files": ["index.js", "index.d.ts", "number-forms.js", "number-forms.d.ts", "single.js", "constants.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+>>>>>>> 48ecc5107d72f814774f14d30e2f6937953ad896
   "sideEffects": false,
   "repository": {
     "type": "git",

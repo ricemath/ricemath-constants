@@ -45,6 +45,32 @@ ConstantsError invalid_input year - the library has no adjustment of this year, 
 
 A constant is a `number` (its index in `list()`) or a `string` (its key, for example `'planck'`). Numbers are plain JavaScript `number` values; text is `string`; lists are `number[]`. No function in this package gives an integer above 2^53, so `bigint` is not used. A year is a whole number from 0 to 65535. The module gives its memory back after each call, also after an error: it has two fixed buffers and no allocator.
 
+## Number types
+
+The usual functions return JavaScript `number` values with double precision.
+The ending `F32` gives a single-precision result, still stored as a JavaScript
+`number`. It rounds once with `Math.fround`. For a measured result, it rounds
+both the value and its uncertainty. A finite result outside the single-precision
+range throws `ConstantsError`; very small results may round to zero.
+
+```js
+console.log(c.speedOfLight());    // 299792458
+console.log(c.speedOfLightF32()); // 299792448
+```
+
+The arguments stay the same: a constant is a key or an index, and a year is a
+whole number. No function has a real parameter, so there are no integer and ratio
+forms. A `bigint` or `{ num, den }` is not an accepted index or year. In particular,
+`2n ** 53n + 1n` and a ratio with denominator zero are rejected there.
+
+Functions that return an index, a year, text, a flag or a list have no `F32` form:
+`find`, `fromKey`, `search`, `list`, `codataYear`, `years`, `isExact`, `isExactIn`,
+`unit`, `name` and `key`. The general getters `value`, `uncertainty`,
+`relativeUncertainty`, `measured` and the named `U` getters also have no `F32`
+form; use their usual forms to keep double precision.
+The existing lists and measured objects require no new allocation in the
+WebAssembly library.
+
 ## Errors
 
 Every error is a `ConstantsError` (it extends `Error`) with three fields:
