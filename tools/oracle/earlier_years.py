@@ -35,7 +35,7 @@ def table(path):
 
 @lru_cache(maxsize=1)
 def year_tables():
-    """The value and uncertainty of each key for each adjustment, at 50 digits."""
+    """Return the value and uncertainty of each key for each adjustment, at 50 digits."""
     with workprec(169):
         return {2010: table(ROOT / "spec" / "constants_2010.tsv"),
                 2014: table(ROOT / "spec" / "constants_2014.tsv"),
@@ -59,7 +59,7 @@ def current_value(key):
 
 
 def current_uncertainty(key):
-    """Standard uncertainty in the newest adjustment, or None."""
+    """Return the standard uncertainty in the newest adjustment, or None."""
     row = value_in(key, 2022)
     return row[1] if row else None
 
@@ -100,7 +100,7 @@ def sigma_of(key, from_year, to_year):
         return sigma_change(a[0], a[1], b[0])
 
 
-def sigma_limit(key, from_year, to_year):
+def sigma_limit(key, from_year, _to_year):
     """Absolute part of the test limit for the change in sigma: 3e-16 |value| / uncertainty."""
     a = value_in(key, from_year)
     return None if a is None or a[1] == 0 else mpf("3e-16") * abs(a[0]) / a[1]

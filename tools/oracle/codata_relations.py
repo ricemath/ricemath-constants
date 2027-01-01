@@ -94,14 +94,14 @@ def relations():
     return t, defining, exact, derived
 
 
-def relation_value(key):
+def relation_value(key: str) -> object:
     """Value of an exact or derived constant from its relation, or None for any other key."""
     _t, _defining, exact, derived = relations()
     group = exact.get(key) or derived.get(key)
     return group[0] if group else None
 
 
-def relation_limit(key):
+def relation_limit(key: str) -> object:
     """Absolute limit of the test: 0 for an exact relation, the standard uncertainty for a derived one."""
     t, _defining, _exact, derived = relations()
     return mpf(t[key]["uncertainty"]) if key in derived else mpf(0)

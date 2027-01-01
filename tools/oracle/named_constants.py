@@ -43,7 +43,7 @@ def reference_table():
     return t, values
 
 
-def named_value(function):
+def named_value(function: str) -> object:
     """Value of the named function from the document digits, or None for another function."""
     _t, values = reference_table()
     return values[NAMED[function]] if function in NAMED else None

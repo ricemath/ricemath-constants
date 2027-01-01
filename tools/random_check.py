@@ -7,6 +7,7 @@ import ast
 import contextlib
 import csv
 import ctypes
+import importlib
 import importlib.util
 import io
 import math
@@ -17,10 +18,12 @@ import secrets
 import struct
 import sys
 import tempfile
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_constants_"
@@ -477,10 +480,10 @@ def reference_result(lines: list[RefLine], function: Function, inputs: list[Valu
 
 
 def reference_failure(seed: int, function: Function, inputs: list[Value], actual: Value,
-                      result: tuple[Any, float, float], delta: object) -> None:
+                      found: tuple[tuple[Any, float, float], object]) -> None:
     """Print the seed, the function, the inputs, both results, the difference and the limit."""
     presented = ", ".join(diagnostic(v) for v in inputs)
-    expected, rel, absolute = result
+    (expected, rel, absolute), delta = found
     print(f"failure: seed {seed}; function {function.name}; inputs {presented}; "
           f"rust {diagnostic(actual)}; reference {expected}; "
           f"difference {delta}; limit relative {rel} absolute {absolute}")
@@ -520,7 +523,7 @@ def compare_cases(library: Library | StandIn, function: Function, lines: list[Re
         good, delta = reference_within(actual, result)
         if not good:
             failures += 1
-            reference_failure(seed, function, inputs, actual, result, delta)
+            reference_failure(seed, function, inputs, actual, (result, delta))
     return failures, cases, skipped
 
 
@@ -577,9 +580,9 @@ def run_reference(library: Library | StandIn, functions: list[Function], options
 
 
 def check_mpmath() -> bool:
-    """The reference mode needs mpmath 1.3.0; a missing tool is a failure, never a skip."""
+    """Require mpmath 1.3.0 for the reference mode; a missing tool is a failure, never a skip."""
     try:
-        import mpmath
+        mpmath = importlib.import_module("mpmath")
     except ImportError:
         mpmath = None
     if mpmath is None or mpmath.__version__ != "1.3.0":
@@ -651,7 +654,7 @@ def self_test_layouts(root: Path, functions: list[Function]) -> None:
 
 
 def self_test_reference(root: Path, functions: list[Function]) -> None:
-    """A right reference passes; a wrong one exits 1 with all the facts and the repeat line."""
+    """Prove a right reference passes and a wrong one exits 1 with the facts and repeat line."""
     seed = secrets.randbits(63)
 
     def right(x: float) -> float:
