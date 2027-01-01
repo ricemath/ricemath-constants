@@ -213,8 +213,43 @@ def named_spec(ids):
         ada = "_".join(p[:1].upper() + p[1:] for p in fn.split("_"))
         cid = by_camel[camel]
         out += [f"   function {ada} return Real is (Value ({cid}));",
-                f"   function {ada}_U return Measured_Number is (Measured ({cid}));", ""]
+                f"   function {ada}_U return Measured_Number is (Measured ({cid}));",
+                f"   function {ada}_F32 return Real_32 is (Round_To_F32 (Value ({cid})));", ""]
     out += ["end Ricemath_Constants.Named;", ""]
+    return "\n".join(out)
+
+
+def names_spec(ids):
+    """A test-only table that maps the lower-case name of each named getter to its three forms."""
+    src = (ROOT / "src" / "named.rs").read_text()
+    pairs = re.findall(r"pub const fn (\w+)\(\) -> f64 \{\s*TABLE\[Constant::(\w+) as usize\]", src)
+    fns = [fn for fn, _ in pairs]
+    first, last = spans(fns)
+    out = [HEADER.format("src/named.rs"), "", "with Ricemath_Constants;       use Ricemath_Constants;",
+           "with Ricemath_Constants.Named;", "", "package Random_Names is", "",
+           f"   Count : constant := {len(fns)};", "", "   Name_Text : constant String :="]
+    body = concat(fns, "     ")
+    body[-1] += ";"
+    out += body + ["", "   type Position_Array is array (1 .. Count) of Positive;", "",
+                   "   Name_First : constant Position_Array :="]
+    body = wrap([str(x) for x in first], "     [", width=170)
+    body[-1] += "];"
+    out += body + ["", "   Name_Last : constant Position_Array :="]
+    body = wrap([str(x) for x in last], "     [", width=170)
+    body[-1] += "];"
+    out += body
+    out += ["", "   type Plain_Function is access function return Real;",
+            "   type Uncertain_Function is access function return Measured_Number;",
+            "   type Single_Function is access function return Real_32;", "",
+            "   Plain : constant array (1 .. Count) of Plain_Function :="]
+    ada = ["_".join(p[:1].upper() + p[1:] for p in fn.split("_")) for fn in fns]
+    for label, typ, suffix in (("Plain", None, ""), ("Uncertain", None, "_U"), ("Single", None, "_F32")):
+        if label != "Plain":
+            out += ["", f"   {label} : constant array (1 .. Count) of {label}_Function :="]
+        b = wrap([f"Named.{a}{suffix}'Access" for a in ada], "     [", width=170)
+        b[-1] += "];"
+        out += b
+    out += ["", "end Random_Names;", ""]
     return "\n".join(out)
 
 
@@ -226,6 +261,7 @@ def build():
         "ricemath_constants_old.ads": old_spec(ids),
         "ricemath_constants_aliases.ads": alias_spec(ids),
         "ricemath_constants-named.ads": named_spec(ids),
+        "../tests/src/random_names.ads": names_spec(ids),
     }
 
 
@@ -241,7 +277,7 @@ def main():
         if "--check" in args:
             if not path.exists() or path.read_text() != text:
                 raise SystemExit(f"ada/src/{name} differs from tools/gen_ada.py output")
-            print(f"gen_ada: {name} is current")
+            print(f"gen_ada: {name.rsplit('/', 1)[-1]} is current")
         else:
             path.write_text(text)
 
