@@ -16,6 +16,7 @@ import secrets
 import struct
 import sys
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -105,7 +106,7 @@ def rows(path: Path) -> list[dict[str, str]]:
 
 def number_structures(text: str) -> None:
     """Recognize ratio and measured layouts by their fields, never by a guessed ABI name."""
-    layouts = {
+    layouts: dict[tuple[tuple[str, ...], ...], type[Ratio] | type[Measured]] = {
         (("int64_t", "numerator"), ("int64_t", "denominator")): Ratio,
         (("int64_t", "num"), ("int64_t", "den")): Ratio,
         (("double", "value"), ("double", "std_dev")): Measured,
@@ -241,7 +242,7 @@ def input_form(value: float, kind: str, rng: random.Random) -> Value:
         return Ratio(rng.randint(-SMALL_INTEGER_MAX, SMALL_INTEGER_MAX), denominator)
     if TYPES[kind] is Measured:
         return Measured(value, abs(value) * rng.uniform(UNCERTAINTY_LOW, UNCERTAINTY_HIGH))
-    return float(value) if kind == "double" else int(value)
+    return value if kind == "double" else int(value)
 
 
 def draw(function: Function, rng: random.Random, ranges: list[dict[str, str]],
@@ -270,7 +271,7 @@ class Library:
         """Load the selected shared library; missing files are fatal."""
         self.dll = ctypes.CDLL(str(path.resolve()))
 
-    def call(self, function: Function, inputs: list[Value]) -> tuple[int, Value]:
+    def call(self, function: Function, inputs: Sequence[Value]) -> tuple[int, Value]:
         """Return the status and a numeric result, pairing uncertainty outputs."""
         export = getattr(self.dll, PREFIX + function.name)
         export.argtypes = [TYPES[p.type] for p in function.inputs] + [
@@ -325,13 +326,14 @@ def sample(library: Library | StandIn, function: Function, rng: random.Random,
            ranges: list[dict[str, str]], example: list[Value] | None,
            ) -> tuple[int, list[Value], Value]:
     """Allow at most twenty redraws after the first rejected draw."""
-    for _attempt in range(MAX_REDRAWS + 1):
+    remaining = MAX_REDRAWS
+    while True:
         inputs = draw(function, rng, ranges, example)
         assert inputs is not None
         status, result = library.call(function, inputs)
-        if status == 0:
-            break
-    return status, inputs, result
+        if status == 0 or remaining == 0:
+            return status, inputs, result
+        remaining -= 1
 
 
 def compare_form(library: Library | StandIn, function: Function, inputs: list[Value],
@@ -359,7 +361,7 @@ def run(library: Library | StandIn, functions: list[Function], options: RunOptio
     """Generate cases, retry domain errors, compare forms, and return an exit status."""
     seed, count, root, table = options.seed, options.count, options.root, options.table
     print(f"random check: seed {seed}")
-    rng = random.Random(seed)  # noqa: S311 -- repeatable numeric test draws, never secrets.
+    rng = random.Random(seed)
     metadata = examples(root)
     ranges = rows(root / "tools/random_inputs.d/ranges.tsv")
     findings = {r["function"] for r in rows(root / "tools/random_inputs.d/findings.tsv")}
@@ -413,7 +415,7 @@ class StandIn:
         self.rejects = rejects
         self.calls = 0
 
-    def call(self, function: Function, inputs: list[Value]) -> tuple[int, Value]:
+    def call(self, function: Function, inputs: Sequence[Value]) -> tuple[int, Value]:
         """Return a rounded identity, optionally corrupted or rejected."""
         self.calls += 1
         if self.calls <= self.rejects:
@@ -483,7 +485,7 @@ def self_test(*, fault: bool = False) -> int:
         outputs = []
         seeds = [choose_seed() if fault else secrets.randbits(63), secrets.randbits(63)]
         assert seeds[0] != seeds[1]
-        for seed in [*seeds, seeds[0]]:
+        for seed in (*seeds, seeds[0]):
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
                 assert run(StandIn(), functions, RunOptions(seed, 3, root, table)) == 0
