@@ -1,5 +1,6 @@
 namespace check
 
+@derive(Copy)
 priv enum Invalid { Table }
 
 priv fn hex(x: f64) -> str { std.text.fmt_hex_u64(std.f64.to_bits(x), 16) }
@@ -385,11 +386,13 @@ pub fn main() -> i32 {
         }
         match result {
             .Ok(count) => {
-                std.sys.Stdio.write_out("Compared $count lines\n") catch { _ => { return 1 } }
+                std.sys.Stdio.write_out("Compared $count lines\n") catch { error => { std.sys.Stdio.eprintln("$error")
+                    return 1 } }
                 0
             },
             .Err(_) => {
-                std.sys.Stdio.write_out("ERROR: the Blood functions and the table differ or are incomplete\n") catch { _ => { return 1 } }
+                std.sys.Stdio.write_out("ERROR: the Blood functions and the table differ or are incomplete\n") catch { error => { std.sys.Stdio.eprintln("$error")
+                    return 1 } }
                 1
             },
         }
