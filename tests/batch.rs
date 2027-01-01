@@ -266,3 +266,24 @@ fn go_page_explains_batch_omissions_and_scalar_alternatives() {
         assert!(row.contains("loop") && row.contains("Go"), "{row}");
     }
 }
+
+#[test]
+fn perl_page_explains_batch_omissions_and_scalar_alternatives() {
+    // Given Rust batch calls, Perl users can find each omission and its scalar loop alternative.
+    let page =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/perl/README.md")).unwrap();
+    for scalar in [
+        "value",
+        "uncertainty",
+        "relative_uncertainty",
+        "value_in",
+        "change_in_sigma",
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("- `{scalar}_batch`: ")))
+            .unwrap_or_else(|| panic!("Perl page has no reason for {scalar}_batch"));
+        assert!(row.contains(&format!("`{scalar}`")), "{row}");
+        assert!(row.contains("loop") && row.contains("Perl"), "{row}");
+    }
+}
