@@ -292,8 +292,7 @@ fn perl_page_explains_batch_omissions_and_scalar_alternatives() {
 fn matlab_page_explains_batch_omissions_and_array_alternatives() {
     // Given C batch exports, MATLAB users can find each omission and its array alternative.
     let page =
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/matlab/README.md"))
-            .unwrap();
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/matlab/README.md")).unwrap();
     for scalar in [
         "value",
         "uncertainty",
