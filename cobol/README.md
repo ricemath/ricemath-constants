@@ -120,6 +120,35 @@ Twenty constants also have a function of their own name, with no index: `rm_cons
 `bohr_radius`, `bohr_magneton` and `faraday` (all with the prefix `rm_constants_`). Each gives the
 value. With the suffix `_u` it gives the value and the standard uncertainty.
 
+## Number types
+
+Each function that returns a real number has a single-precision form with the ending `_f32`.
+It gives a `COMP-1` item, and its value is the plain `COMP-2` result rounded one time.
+
+```cobol
+       01 c-f32 usage comp-1.
+       call "rm_constants_planck_f32" using by reference c-f32
+           by reference RM-CONSTANTS-DETAIL returning status-rc
+       display "planck (single precision): " c-f32
+```
+
+It prints:
+
+```
+planck (single precision): 6.6260702E-34
+```
+
+The forms `_u` (value and standard uncertainty) of the named constants are there too. This language
+has no `_ratio` and no integer forms: the library has none for constants, because a constant is
+a measured real number and not an exact ratio. The `*_batch` functions need caller-owned arrays and
+are not in this binding; call the scalar function for each row.
+
+The random-input test (`cobol/tests/random.cob`) reads a table of new inputs that the library made
+with `tools/random_check.py`, calls each function of the table that this binding has, and compares
+the bits with the Rust result and the `_f32` forms with the plain function. When a case fails, it
+prints the seed and both results: repeat it with `RICEMATH_RANDOM_SEED=<seed>`. Without
+`RICEMATH_RANDOM_TABLE` the test prints one line and passes.
+
 ## Release notes
 
 - First release: the COBOL copybooks and an example over the C library.

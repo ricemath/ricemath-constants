@@ -1,0 +1,1 @@
+- COBOL: the _f32 forms (COMP-1) of the named constants and of value_in, measured_in and change_in_sigma have a test, and a random-input test reads a table of new inputs.
