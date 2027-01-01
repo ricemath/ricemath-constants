@@ -75,6 +75,36 @@ kg
 invalidInput year the library has no adjustment of this year, see `years()`
 ```
 
+## Number types
+
+Each number function has a `Double` form and a `Float` form. The `Float` form comes in two ways: the older
+`as: Float.self` call rounds the `Double` result one time; the `F32` call (`planckF32()`) takes the single
+precision result of the C library. Both give the same `Float`.
+
+```swift
+print(try Codata.speedOfLightF32())
+print(try Codata.planckF32())
+let m = try Codata.measuredInF32(try Codata.fromKey("planck"), 2014)
+print(m.value, m.stdDev)
+```
+
+The output:
+
+```text
+2.99792448e+08
+6.62607e-34
+6.62607e-34 8.1e-41
+```
+
+This package has no ratio form and no integer form: no function of the C library has an input or a result
+that needs them. Forms that need a list or an array are not in this package.
+
+The random-input test (`RandomInputTests`) reads a table that `tools/random_check.py --table FILE` writes with a new seed
+on each gate run, and calls each function of the table that this package has. Each result must have the bits of the
+Rust result, and each `F32` form must equal the plain function rounded one time. A failed case prints the seed;
+repeat it with `RICEMATH_RANDOM_SEED=<seed>` and set `RICEMATH_RANDOM_TABLE` to the new table.
+Without `RICEMATH_RANDOM_TABLE` the test prints one line and passes.
+
 ## Errors
 
 An input that the library rejects throws `ConstantsError`. It has three members: `kind`
@@ -137,6 +167,10 @@ exist. The library has no `bulk` or `batch` call.
 | `bohrRadius()`, `bohrRadius(as: Float.self)`, `bohrRadiusU()`, `bohrRadiusU(as: Float.self)` | `Double`, `Float`, `Measured`, `MeasuredFloat` | The value of the Bohr radius, in m. The `U` forms also give the standard uncertainty, in m. |
 | `bohrMagneton()`, `bohrMagneton(as: Float.self)`, `bohrMagnetonU()`, `bohrMagnetonU(as: Float.self)` | `Double`, `Float`, `Measured`, `MeasuredFloat` | The value of the Bohr magneton, in J T-1. The `U` forms also give the standard uncertainty, in J T-1. |
 | `faraday()`, `faraday(as: Float.self)`, `faradayU()`, `faradayU(as: Float.self)` | `Double`, `Float`, `Measured`, `MeasuredFloat` | The value of the Faraday constant, in C mol-1. The `U` forms also give the standard uncertainty, in C mol-1. |
+| `speedOfLightF32()`, `planckF32()`, `reducedPlanckF32()`, `elementaryChargeF32()`, `boltzmannF32()`, `avogadroF32()`, `gasConstantF32()`, `gravitationF32()`, `electronMassF32()`, `protonMassF32()`, `neutronMassF32()`, `atomicMassConstantF32()`, `fineStructureF32()`, `vacuumPermittivityF32()`, `vacuumPermeabilityF32()`, `stefanBoltzmannF32()`, `rydbergF32()`, `bohrRadiusF32()`, `bohrMagnetonF32()`, `faradayF32()` | `Float` | The named constants in single precision, from the C library with no rounding step in Swift. |
+| `valueInF32(c, year)` | `Float` | The value of `c` in the adjustment of `year`, in single precision. |
+| `measuredInF32(c, year)` | `MeasuredFloat` | The value and standard uncertainty of `c` in the adjustment of `year`, in single precision. |
+| `changeInSigmaF32(c, fromYear, toYear)` | `Float` | The change of `c` between two adjustments, in single precision. |
 
 ## Functions with no Swift call
 
