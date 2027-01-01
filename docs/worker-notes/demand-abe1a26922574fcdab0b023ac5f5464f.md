@@ -7,3 +7,4 @@ Formatting, Ruff, library lint, and Excel generation checks pass. The runner app
 The mw-test runner fails before executing Rust tests because it always appends --collect-only. Running the named focused Cargo tests directly as a compatibility fallback; the whole gate remains reserved for merge checks.
 Focused Cargo suites pass: core batch 8, C batch 5, WebAssembly coverage 1, Excel XLL replay 9. These include the benchmark decision test and the retained MATLAB/Excel generator checks. Finishing workspace clippy and final lint verification.
 All task changes are written and focused regression checks pass. Full tools/gate.sh execution is intentionally left to merge tests under the session rule; no gate-green result is claimed here.
+Final verification: workspace clippy with warnings denied, formatting, Ruff, library lint, parts consistency, and Excel generation all pass. Complete; criterion 3 awaits the merge-only full gate.
