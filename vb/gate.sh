@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic: build the C library, build the example and the tests, run both, check the page example.
 set -euo pipefail
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 OUT="$ROOT/target/vb"
