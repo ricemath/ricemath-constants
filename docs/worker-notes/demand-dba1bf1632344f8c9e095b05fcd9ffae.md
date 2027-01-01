@@ -3,3 +3,4 @@ I will check the MATLAB generator and WebAssembly coverage failures against the 
 I will use focused tests only; the full gate belongs to merge validation in this run.
 Resolved conflict intent: retain Python batch calls and generated f32 imports; MATLAB already skips batch signatures. WebAssembly needs real exports to preserve its coverage check. mw-test failed because its Rust adapter sends pytest collection options; use focused cargo commands.
 Added actual WebAssembly batch exports and JavaScript wrappers rather than weakening coverage; Node replay now checks all five calls, requested lengths, invalid rows, length errors and cross-chunk error order.
+Rust batch tests (6), MATLAB generator check and WebAssembly coverage pass. The wasm32 build succeeds. Regenerated the merged bibliography page, which was stale; checking Node/Python runtime and strict Clippy next.
