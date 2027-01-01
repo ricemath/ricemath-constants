@@ -13,7 +13,7 @@ run-row.
         when "speed_of_light_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_speed_of_light_u" using by reference got-d
+        call "rm_constants_speed_of_light_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -44,7 +44,7 @@ run-row.
         when "planck_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_planck_u" using by reference got-d
+        call "rm_constants_planck_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -75,7 +75,7 @@ run-row.
         when "reduced_planck_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_reduced_planck_u" using by reference got-d
+        call "rm_constants_reduced_planck_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -106,7 +106,7 @@ run-row.
         when "elementary_charge_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_elementary_charge_u" using by reference got-d
+        call "rm_constants_elementary_charge_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -137,7 +137,7 @@ run-row.
         when "boltzmann_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_boltzmann_u" using by reference got-d
+        call "rm_constants_boltzmann_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -168,7 +168,7 @@ run-row.
         when "avogadro_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_avogadro_u" using by reference got-d
+        call "rm_constants_avogadro_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -199,7 +199,7 @@ run-row.
         when "gas_constant_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_gas_constant_u" using by reference got-d
+        call "rm_constants_gas_constant_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -230,7 +230,7 @@ run-row.
         when "gravitation_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_gravitation_u" using by reference got-d
+        call "rm_constants_gravitation_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -261,7 +261,7 @@ run-row.
         when "electron_mass_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_electron_mass_u" using by reference got-d
+        call "rm_constants_electron_mass_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -292,7 +292,7 @@ run-row.
         when "proton_mass_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_proton_mass_u" using by reference got-d
+        call "rm_constants_proton_mass_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -323,7 +323,7 @@ run-row.
         when "neutron_mass_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_neutron_mass_u" using by reference got-d
+        call "rm_constants_neutron_mass_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -354,7 +354,7 @@ run-row.
         when "atomic_mass_constant_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_atomic_mass_constant_u" using by reference got-d
+        call "rm_constants_atomic_mass_constant_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -385,7 +385,7 @@ run-row.
         when "fine_structure_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_fine_structure_u" using by reference got-d
+        call "rm_constants_fine_structure_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -416,7 +416,7 @@ run-row.
         when "vacuum_permittivity_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_vacuum_permittivity_u" using by reference got-d
+        call "rm_constants_vacuum_permittivity_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -447,7 +447,7 @@ run-row.
         when "vacuum_permeability_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_vacuum_permeability_u" using by reference got-d
+        call "rm_constants_vacuum_permeability_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -478,7 +478,7 @@ run-row.
         when "stefan_boltzmann_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_stefan_boltzmann_u" using by reference got-d
+        call "rm_constants_stefan_boltzmann_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -509,7 +509,7 @@ run-row.
         when "rydberg_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_rydberg_u" using by reference got-d
+        call "rm_constants_rydberg_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -540,7 +540,7 @@ run-row.
         when "bohr_radius_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_bohr_radius_u" using by reference got-d
+        call "rm_constants_bohr_radius_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -571,7 +571,7 @@ run-row.
         when "bohr_magneton_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_bohr_magneton_u" using by reference got-d
+        call "rm_constants_bohr_magneton_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1
@@ -602,7 +602,7 @@ run-row.
         when "faraday_u"
         move fld(2) to res-txt
         perform parse-res-u
-        call "rm_constants_faraday_u" using by reference got-d
+        call "rm_constants_faraday_u" using by reference got-d by reference got2-d
             by reference RM-CONSTANTS-DETAIL returning status-rc
         perform chk-rc
         perform chk-d1

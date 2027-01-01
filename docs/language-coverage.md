@@ -29,7 +29,6 @@ can see what to use instead. A language that is not in the table has all the fun
 | java | `*_f32` | The forms of this language come with its own task. |
 | csharp | `*_f32` | The forms of this language come with its own task. |
 | fortran | `*_f32` | The forms of this language come with its own task. |
-| cobol | `*_f32` | The forms of this language come with its own task. |
 | perl | `*_f32` | The forms of this language come with its own task. |
 | matlab | `*_f32` | The forms of this language come with its own task. |
 | excel | `*_f32` | The forms of this language come with its own task. |

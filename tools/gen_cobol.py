@@ -126,7 +126,7 @@ def build_random():
         if not args:
             out += [f'        when "{plain}_u"', f"        move fld({at}) to res-txt",
                     "        perform parse-res-u"]
-            out += ["    " + x for x in call(plain + "_u", args, outs)]
+            out += ["    " + x for x in call(plain + "_u", args, ["got-d", "got2-d"])]
             out += ["        perform chk-rc", "        perform chk-d1", "        perform chk-d2"]
             out += ["    " + x for x in call(plain, args, ["want-d"])]
             out += ["        perform chk-rc", "        perform chk-dplain"]
