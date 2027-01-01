@@ -7,3 +7,4 @@ Rust coverage test failed on missing neutron_mass as intended; implemented remai
 Expanded Rust example tests pass; Blood gate and workspace tests are running. Native restriction and gate-scope self-tests pass; fixing Python lint formatting.
 Rust example passes all three tests; workspace importer tests pass so far. Blood compiler check passes; live native execution continues. Python lint now passes.
 Generator sweep found an empty obsolete changelog part; removed it after consolidating lookup/named into one line. Missing-Blood PATH check passes.
+Blood step passed 45 native tests and 40,528 replay cases with every corruption rejection. Fixed oversized getter registry for clippy; all generator/page checks pass after changelog cleanup.

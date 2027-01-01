@@ -233,7 +233,7 @@ type NamedGetter = (
     fn() -> f32,
 );
 
-fn named_getters() -> [NamedGetter; 20] {
+const NAMED_GETTERS: [NamedGetter; 20] = {
     use ricemath_constants as c;
     [
         (
@@ -332,11 +332,11 @@ fn named_getters() -> [NamedGetter; 20] {
         ),
         ("faraday", c::faraday, c::faraday_u, c::faraday_f32),
     ]
-}
+};
 
 fn named_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Three calls cover the unit, documentation and no-argument edge use cases.
-    for (name, plain, measured, single) in named_getters() {
+    for (name, plain, measured, single) in NAMED_GETTERS {
         for repeat in 0..3 {
             writeln!(out, "{name}\t{repeat}\t{:016x}", plain().to_bits())?;
             writeln!(out, "{name}_u\t{repeat}\t{}", pair(measured()))?;
