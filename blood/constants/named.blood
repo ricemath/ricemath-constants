@@ -1,6 +1,6 @@
 namespace ricemath_constants
 
-// Declarations 1–20 of src/named.rs; each generated f32 form rounds once.
+// Declarations 1–40 of src/named.rs; each generated f32 form rounds once.
 pub fn speed_of_light() -> f64 { entry(.SpeedOfLight).value }
 pub fn speed_of_light_u() -> Measured { measured(.SpeedOfLight) }
 pub fn speed_of_light_f32() -> f32 { speed_of_light().to_f32() }
@@ -40,3 +40,43 @@ pub fn electron_mass_f32() -> f32 { electron_mass().to_f32() }
 pub fn proton_mass() -> f64 { entry(.ProtonMass).value }
 pub fn proton_mass_u() -> Measured { measured(.ProtonMass) }
 pub fn proton_mass_f32() -> f32 { proton_mass().to_f32() }
+
+pub fn neutron_mass() -> f64 { entry(.NeutronMass).value }
+pub fn neutron_mass_u() -> Measured { measured(.NeutronMass) }
+pub fn neutron_mass_f32() -> f32 { neutron_mass().to_f32() }
+
+pub fn atomic_mass_constant() -> f64 { entry(.AtomicMassConstant).value }
+pub fn atomic_mass_constant_u() -> Measured { measured(.AtomicMassConstant) }
+pub fn atomic_mass_constant_f32() -> f32 { atomic_mass_constant().to_f32() }
+
+pub fn fine_structure() -> f64 { entry(.FineStructureConstant).value }
+pub fn fine_structure_u() -> Measured { measured(.FineStructureConstant) }
+pub fn fine_structure_f32() -> f32 { fine_structure().to_f32() }
+
+pub fn vacuum_permittivity() -> f64 { entry(.Epsilon0).value }
+pub fn vacuum_permittivity_u() -> Measured { measured(.Epsilon0) }
+pub fn vacuum_permittivity_f32() -> f32 { vacuum_permittivity().to_f32() }
+
+pub fn vacuum_permeability() -> f64 { entry(.Mu0).value }
+pub fn vacuum_permeability_u() -> Measured { measured(.Mu0) }
+pub fn vacuum_permeability_f32() -> f32 { vacuum_permeability().to_f32() }
+
+pub fn stefan_boltzmann() -> f64 { entry(.StefanBoltzmannConstant).value }
+pub fn stefan_boltzmann_u() -> Measured { measured(.StefanBoltzmannConstant) }
+pub fn stefan_boltzmann_f32() -> f32 { stefan_boltzmann().to_f32() }
+
+pub fn rydberg() -> f64 { entry(.RydbergConstant).value }
+pub fn rydberg_u() -> Measured { measured(.RydbergConstant) }
+pub fn rydberg_f32() -> f32 { rydberg().to_f32() }
+
+pub fn bohr_radius() -> f64 { entry(.BohrRadius).value }
+pub fn bohr_radius_u() -> Measured { measured(.BohrRadius) }
+pub fn bohr_radius_f32() -> f32 { bohr_radius().to_f32() }
+
+pub fn bohr_magneton() -> f64 { entry(.BohrMagneton).value }
+pub fn bohr_magneton_u() -> Measured { measured(.BohrMagneton) }
+pub fn bohr_magneton_f32() -> f32 { bohr_magneton().to_f32() }
+
+pub fn faraday() -> f64 { entry(.FaradayConstant).value }
+pub fn faraday_u() -> Measured { measured(.FaradayConstant) }
+pub fn faraday_f32() -> f32 { faraday().to_f32() }

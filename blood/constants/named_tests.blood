@@ -130,3 +130,133 @@ test "named proton_mass plain measured and single precision Rust cases" {
         assert (proton_mass_u().std_dev() == 0.0) == is_exact(.ProtonMass)
     }
 }
+
+test "named neutron_mass plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(neutron_mass()) == std.f64.to_bits(value(.NeutronMass))
+        assert neutron_mass_u() == measured(.NeutronMass)
+        assert neutron_mass_u().value() == neutron_mass()
+        assert neutron_mass_u().std_dev() == uncertainty(.NeutronMass)
+        assert std.f32.to_bits(neutron_mass_f32()) == std.f32.to_bits(value(.NeutronMass).to_f32())
+        assert std.f64.is_finite(neutron_mass()) && neutron_mass() > 0.0
+        assert neutron_mass_u().std_dev() >= 0.0
+        assert (neutron_mass_u().std_dev() == 0.0) == is_exact(.NeutronMass)
+    }
+}
+
+test "named atomic_mass_constant plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(atomic_mass_constant()) == std.f64.to_bits(value(.AtomicMassConstant))
+        assert atomic_mass_constant_u() == measured(.AtomicMassConstant)
+        assert atomic_mass_constant_u().value() == atomic_mass_constant()
+        assert atomic_mass_constant_u().std_dev() == uncertainty(.AtomicMassConstant)
+        assert std.f32.to_bits(atomic_mass_constant_f32()) == std.f32.to_bits(value(.AtomicMassConstant).to_f32())
+        assert std.f64.is_finite(atomic_mass_constant()) && atomic_mass_constant() > 0.0
+        assert atomic_mass_constant_u().std_dev() >= 0.0
+        assert (atomic_mass_constant_u().std_dev() == 0.0) == is_exact(.AtomicMassConstant)
+    }
+}
+
+test "named fine_structure plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(fine_structure()) == std.f64.to_bits(value(.FineStructureConstant))
+        assert fine_structure_u() == measured(.FineStructureConstant)
+        assert fine_structure_u().value() == fine_structure()
+        assert fine_structure_u().std_dev() == uncertainty(.FineStructureConstant)
+        assert std.f32.to_bits(fine_structure_f32()) == std.f32.to_bits(value(.FineStructureConstant).to_f32())
+        assert std.f64.is_finite(fine_structure()) && fine_structure() > 0.0
+        assert fine_structure_u().std_dev() >= 0.0
+        assert (fine_structure_u().std_dev() == 0.0) == is_exact(.FineStructureConstant)
+    }
+}
+
+test "named vacuum_permittivity plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(vacuum_permittivity()) == std.f64.to_bits(value(.Epsilon0))
+        assert vacuum_permittivity_u() == measured(.Epsilon0)
+        assert vacuum_permittivity_u().value() == vacuum_permittivity()
+        assert vacuum_permittivity_u().std_dev() == uncertainty(.Epsilon0)
+        assert std.f32.to_bits(vacuum_permittivity_f32()) == std.f32.to_bits(value(.Epsilon0).to_f32())
+        assert std.f64.is_finite(vacuum_permittivity()) && vacuum_permittivity() > 0.0
+        assert vacuum_permittivity_u().std_dev() >= 0.0
+        assert (vacuum_permittivity_u().std_dev() == 0.0) == is_exact(.Epsilon0)
+    }
+}
+
+test "named vacuum_permeability plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(vacuum_permeability()) == std.f64.to_bits(value(.Mu0))
+        assert vacuum_permeability_u() == measured(.Mu0)
+        assert vacuum_permeability_u().value() == vacuum_permeability()
+        assert vacuum_permeability_u().std_dev() == uncertainty(.Mu0)
+        assert std.f32.to_bits(vacuum_permeability_f32()) == std.f32.to_bits(value(.Mu0).to_f32())
+        assert std.f64.is_finite(vacuum_permeability()) && vacuum_permeability() > 0.0
+        assert vacuum_permeability_u().std_dev() >= 0.0
+        assert (vacuum_permeability_u().std_dev() == 0.0) == is_exact(.Mu0)
+    }
+}
+
+test "named stefan_boltzmann plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(stefan_boltzmann()) == std.f64.to_bits(value(.StefanBoltzmannConstant))
+        assert stefan_boltzmann_u() == measured(.StefanBoltzmannConstant)
+        assert stefan_boltzmann_u().value() == stefan_boltzmann()
+        assert stefan_boltzmann_u().std_dev() == uncertainty(.StefanBoltzmannConstant)
+        assert std.f32.to_bits(stefan_boltzmann_f32()) == std.f32.to_bits(value(.StefanBoltzmannConstant).to_f32())
+        assert std.f64.is_finite(stefan_boltzmann()) && stefan_boltzmann() > 0.0
+        assert stefan_boltzmann_u().std_dev() >= 0.0
+        assert (stefan_boltzmann_u().std_dev() == 0.0) == is_exact(.StefanBoltzmannConstant)
+    }
+}
+
+test "named rydberg plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(rydberg()) == std.f64.to_bits(value(.RydbergConstant))
+        assert rydberg_u() == measured(.RydbergConstant)
+        assert rydberg_u().value() == rydberg()
+        assert rydberg_u().std_dev() == uncertainty(.RydbergConstant)
+        assert std.f32.to_bits(rydberg_f32()) == std.f32.to_bits(value(.RydbergConstant).to_f32())
+        assert std.f64.is_finite(rydberg()) && rydberg() > 0.0
+        assert rydberg_u().std_dev() >= 0.0
+        assert (rydberg_u().std_dev() == 0.0) == is_exact(.RydbergConstant)
+    }
+}
+
+test "named bohr_radius plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(bohr_radius()) == std.f64.to_bits(value(.BohrRadius))
+        assert bohr_radius_u() == measured(.BohrRadius)
+        assert bohr_radius_u().value() == bohr_radius()
+        assert bohr_radius_u().std_dev() == uncertainty(.BohrRadius)
+        assert std.f32.to_bits(bohr_radius_f32()) == std.f32.to_bits(value(.BohrRadius).to_f32())
+        assert std.f64.is_finite(bohr_radius()) && bohr_radius() > 0.0
+        assert bohr_radius_u().std_dev() >= 0.0
+        assert (bohr_radius_u().std_dev() == 0.0) == is_exact(.BohrRadius)
+    }
+}
+
+test "named bohr_magneton plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(bohr_magneton()) == std.f64.to_bits(value(.BohrMagneton))
+        assert bohr_magneton_u() == measured(.BohrMagneton)
+        assert bohr_magneton_u().value() == bohr_magneton()
+        assert bohr_magneton_u().std_dev() == uncertainty(.BohrMagneton)
+        assert std.f32.to_bits(bohr_magneton_f32()) == std.f32.to_bits(value(.BohrMagneton).to_f32())
+        assert std.f64.is_finite(bohr_magneton()) && bohr_magneton() > 0.0
+        assert bohr_magneton_u().std_dev() >= 0.0
+        assert (bohr_magneton_u().std_dev() == 0.0) == is_exact(.BohrMagneton)
+    }
+}
+
+test "named faraday plain measured and single precision Rust cases" {
+    for repeat in 0..3 {
+        assert std.f64.to_bits(faraday()) == std.f64.to_bits(value(.FaradayConstant))
+        assert faraday_u() == measured(.FaradayConstant)
+        assert faraday_u().value() == faraday()
+        assert faraday_u().std_dev() == uncertainty(.FaradayConstant)
+        assert std.f32.to_bits(faraday_f32()) == std.f32.to_bits(value(.FaradayConstant).to_f32())
+        assert std.f64.is_finite(faraday()) && faraday() > 0.0
+        assert faraday_u().std_dev() >= 0.0
+        assert (faraday_u().std_dev() == 0.0) == is_exact(.FaradayConstant)
+    }
+}

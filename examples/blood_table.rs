@@ -233,7 +233,7 @@ type NamedGetter = (
     fn() -> f32,
 );
 
-fn named_getters() -> [NamedGetter; 10] {
+const NAMED_GETTERS: [NamedGetter; 20] = {
     use ricemath_constants as c;
     [
         (
@@ -281,12 +281,62 @@ fn named_getters() -> [NamedGetter; 10] {
             c::proton_mass_u,
             c::proton_mass_f32,
         ),
+        (
+            "neutron_mass",
+            c::neutron_mass,
+            c::neutron_mass_u,
+            c::neutron_mass_f32,
+        ),
+        (
+            "atomic_mass_constant",
+            c::atomic_mass_constant,
+            c::atomic_mass_constant_u,
+            c::atomic_mass_constant_f32,
+        ),
+        (
+            "fine_structure",
+            c::fine_structure,
+            c::fine_structure_u,
+            c::fine_structure_f32,
+        ),
+        (
+            "vacuum_permittivity",
+            c::vacuum_permittivity,
+            c::vacuum_permittivity_u,
+            c::vacuum_permittivity_f32,
+        ),
+        (
+            "vacuum_permeability",
+            c::vacuum_permeability,
+            c::vacuum_permeability_u,
+            c::vacuum_permeability_f32,
+        ),
+        (
+            "stefan_boltzmann",
+            c::stefan_boltzmann,
+            c::stefan_boltzmann_u,
+            c::stefan_boltzmann_f32,
+        ),
+        ("rydberg", c::rydberg, c::rydberg_u, c::rydberg_f32),
+        (
+            "bohr_radius",
+            c::bohr_radius,
+            c::bohr_radius_u,
+            c::bohr_radius_f32,
+        ),
+        (
+            "bohr_magneton",
+            c::bohr_magneton,
+            c::bohr_magneton_u,
+            c::bohr_magneton_f32,
+        ),
+        ("faraday", c::faraday, c::faraday_u, c::faraday_f32),
     ]
-}
+};
 
 fn named_table(out: &mut impl std::io::Write) -> std::io::Result<()> {
     // Three calls cover the unit, documentation and no-argument edge use cases.
-    for (name, plain, measured, single) in named_getters() {
+    for (name, plain, measured, single) in NAMED_GETTERS {
         for repeat in 0..3 {
             writeln!(out, "{name}\t{repeat}\t{:016x}", plain().to_bits())?;
             writeln!(out, "{name}_u\t{repeat}\t{}", pair(measured()))?;
@@ -419,7 +469,7 @@ mod tests {
     }
 
     #[test]
-    fn first_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
+    fn complete_named_group_coverage() -> Result<(), Box<dyn core::error::Error>> {
         let text = generated()?;
         // Given declarations 1–20, every plain, measured and generated form has three calls.
         for name in [
@@ -433,6 +483,16 @@ mod tests {
             "gravitation",
             "electron_mass",
             "proton_mass",
+            "neutron_mass",
+            "atomic_mass_constant",
+            "fine_structure",
+            "vacuum_permittivity",
+            "vacuum_permeability",
+            "stefan_boltzmann",
+            "rydberg",
+            "bohr_radius",
+            "bohr_magneton",
+            "faraday",
         ] {
             for suffix in ["", "_u", "_f32"] {
                 let function = format!("{name}{suffix}");
