@@ -11,6 +11,37 @@ fn checkout() -> bool {
 }
 
 fn check(arguments: &[&str], seed: Option<&str>) -> Output {
+    // A fresh checkout may run this test before the gate has built the C library.
+    // Build once for the tests that need it; the checker itself never builds or skips.
+    if !arguments
+        .iter()
+        .any(|arg| matches!(*arg, "--self-test" | "--self-test-fault" | "--library"))
+    {
+        static C_LIBRARY: std::sync::Once = std::sync::Once::new();
+        C_LIBRARY.call_once(|| {
+            let build = Command::new("nice")
+                .args([
+                    "-n",
+                    "10",
+                    "cargo",
+                    "build",
+                    "--offline",
+                    "--locked",
+                    "-j",
+                    "2",
+                    "-p",
+                    "ricemath-constants-capi",
+                ])
+                .current_dir(root())
+                .output()
+                .expect("build C library for random input tests");
+            assert!(
+                build.status.success(),
+                "{}",
+                String::from_utf8_lossy(&build.stderr)
+            );
+        });
+    }
     let mut command = Command::new("python3");
     command
         .args(["-I", "tools/random_check.py"])
@@ -24,9 +55,13 @@ fn check(arguments: &[&str], seed: Option<&str>) -> Output {
 }
 
 fn scratch(name: &str) -> PathBuf {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("scratch directory timestamp")
+        .as_nanos();
     let folder = root()
         .join("target/random-input-tests")
-        .join(format!("{}-{name}", std::process::id()));
+        .join(format!("{}-{stamp}-{name}", std::process::id()));
     std::fs::create_dir_all(&folder).expect("create case table scratch folder");
     folder
 }
