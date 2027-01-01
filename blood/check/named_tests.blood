@@ -14,7 +14,7 @@ test "named replay rejects each absent form while lookup rows remain" {
     assert rejected(bad)
 }
 
-test "named replay rejects invalid call identity and result width" {
+test "named replay rejects invalid call identity" {
     for f in NAMED_FUNCTIONS {
         for repeat in ["3", "00", "-1", ""] {
             let fields = "$f\t$repeat\t0".split("\t")
@@ -24,4 +24,12 @@ test "named replay rejects invalid call identity and result width" {
             assert refused
         }
     }
+}
+
+test "named replay rejects incorrect result widths" {
+    let text = sample()?
+    let good = hex(ricemath_constants.speed_of_light())
+    let single = single_hex(ricemath_constants.speed_of_light_f32())
+    assert rejected(text.replace("speed_of_light\t0\t$good", "speed_of_light\t0\t$single"))
+    assert rejected(text.replace("speed_of_light_f32\t0\t$single", "speed_of_light_f32\t0\t$good"))
 }
