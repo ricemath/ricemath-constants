@@ -36,7 +36,7 @@ fn first_four_modules() {
                 .map(|line| line.trim().to_owned())
                 .collect()
         };
-        assert!(!rows(&rust).is_empty());
+        assert_ne!(rows(&rust).len(), 0);
         assert_eq!(rows(&rust), rows(&blood));
     }
     let rust = read("src/table_2022.rs");
@@ -47,7 +47,7 @@ fn first_four_modules() {
             .map(|line| line.trim().to_owned())
             .collect()
     };
-    assert!(!rows(&rust).is_empty());
+    assert_ne!(rows(&rust).len(), 0);
     assert_eq!(rows(&rust), rows(&blood));
     let library = read("blood/constants/lib.blood");
     for signature in [
