@@ -45,3 +45,14 @@ test "six fields" {
 
 Mixed float lists need an explicit element type, for example
 `let values: [f64; 2] = [-1.0, std.f64.NAN]`.
+
+A program entry returns `()` or `u8`; `i32` is rejected at native build time:
+
+```blood
+namespace limits
+pub fn main() -> i32 { 1 }
+```
+
+Use `pub fn main() -> u8 { 1 }` to report an unsuccessful comparison without an
+uncaught failure after the final diagnostic. This is a language limit, not a
+compiler fault; no ported function is blocked.
