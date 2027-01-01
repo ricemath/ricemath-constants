@@ -66,3 +66,18 @@ Omitted (no benchmark; same body shape as the covered ones):
 - The other named functions (`reduced_planck`, `elementary_charge`, ... `faraday`) and their `_u` and `_f32` forms: each one is `entry(c).value` or `measured(c)` like `speed_of_light` and `planck`.
 
 Inputs are fixed in the source and use constants from the cases of `examples/blood_table.rs`. Each result is returned as bits of an accumulator.
+
+## Optimization attempts
+
+Line samples were not available (`perf_event_paranoid=4`); the attempts use `blood bench` and the source.
+
+The baseline was reproduced on the same computer with `blood bench --save before` on the unchanged library
+(`from_key` 972 ns, `find_symbol` 854 ns, `value_in_2010` 88 ns, `value_in_2014` 88 ns; these agree with the ranges above).
+
+| Attempt | Result | Decision |
+|---|---|---|
+| `from_key`: compare the text length before the text in the scan. | `from_key` 580, 661, 667 ns in three runs, against 743 to 1072 ns before. The ranges overlap. One `--compare` run printed `CHECKSUM_MISMATCH` for `find_symbol`, which this change does not touch. `blood test`: 45 of 45 passed. | Not retained: the gain is not above tool noise, and the checksum message is not explained. |
+
+Untouched modules (no measured gain, time limit of the session): `lookup`, `years`, `named`, `table_2010`, `table_2014`, `table_2022`.
+Not tried: a direct index for `value_in` (2010, 2014) and an alias table without `split` in `by_alias`; both need a
+reproducible measurement with a lower noise first. No library code, public name or signature changed.
