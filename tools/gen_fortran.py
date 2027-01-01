@@ -57,7 +57,6 @@ def src_module(fns):
         out += ["      type(c_detail_f32), intent(inout) :: d", "      integer(c_int32_t) :: r", "    end function"]
     out += ["  end interface", "contains"]
     for n, ins, outs in fns:
-        ins_txt = ", ".join(("year" if "year" in i else i) if False else i for i in ins)
         out.append(f"\n  !> The single-precision form of `rm_{n}`.")
         out.append(f"  subroutine rm_{n}_f32({', '.join(ins + outs)}{', ' if ins or outs else ''}status, detail)")
         ints = [i for i in ins]
@@ -127,7 +126,7 @@ def shape_table(fns):
         if n not in shapes:
             shapes[n] = (k, r)  # a named constant: no input
     named = [n for n, ins, _ in fns if not ins]
-    return shapes, named, set(n for n, _, _ in fns)
+    return shapes, named, {n for n, _, _ in fns}
 
 
 INPUT_NAMES = ["i1", "i2", "i3"]

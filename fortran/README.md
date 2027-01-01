@@ -126,7 +126,7 @@ these routines are only indexes and years. The `_u` routines (value and standard
 double precision. The batch routines, the text routines and the list routines have no single-precision
 form, because they write arrays or text.
 
-The random-input test is `fortran/test/random_table.f90`. Each gate run draws new inputs with
+The random-input test is `fortran/test/random_table.f90`. Each test run can draw new inputs with
 `tools/random_check.py --table FILE` and the test compares each routine of the table with the result
 of the Rust library (the same bits) and each `_f32` form with the plain routine. It passes at once when
 `RICEMATH_RANDOM_TABLE` is not set. To repeat a failure, set `RICEMATH_RANDOM_SEED` to the seed that
