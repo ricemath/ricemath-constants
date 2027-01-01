@@ -139,7 +139,11 @@ exist. The library has no `bulk` or `batch` call.
 
 ## Functions with no Swift call
 
-None. Each function of the C header has a call in this package.
+- `value_batch`: Use value in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `uncertainty_batch`: Use uncertainty in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `relative_uncertainty_batch`: Use relativeUncertainty in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `value_in_batch`: Use valueIn in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
+- `change_in_sigma_batch`: Use changeInSigma in a Swift loop over rows; this package returns scalar results rather than accepting caller-owned batch output buffers.
 
 ## Release notes
 

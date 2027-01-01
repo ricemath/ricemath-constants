@@ -160,3 +160,53 @@ export const bohrMagneton = () => x.rm_bohr_magneton();
 export const bohrMagnetonU = () => measuredNamed(x.rm_bohr_magneton_u());
 export const faraday = () => x.rm_faraday();
 export const faradayU = () => measuredNamed(x.rm_faraday_u());
+
+// Normalize a chunk before writing INPUT: resolving text also uses that buffer.
+function batch(fn, c, output, columns = []) {
+  if (!(output instanceof Float64Array)) fail('out', 'must be a Float64Array');
+  for (const [name, values] of [['out', output], ...columns]) {
+    if (values.length !== c.length) fail(name, 'all slice lengths must equal c length', 'length');
+  }
+  let first;
+  for (let start = 0; start < c.length; start += 16) {
+    const count = Math.min(16, c.length - start);
+    const rows = [];
+    for (let i = 0; i < count; i += 1) {
+      const row = [0, 0, 0];
+      for (const [j, [name, values]] of [['c', c], ...columns].entries()) {
+        try {
+          row[j] = j === 0 ? index(values[start + i]) : year(name, values[start + i]);
+        } catch (error) {
+          if (!(error instanceof ConstantsError)) throw error;
+          row[j] = 0xffffffff;
+          if (!first || start + i < first.index) {
+            error.index = start + i;
+            first = error;
+          }
+        }
+      }
+      rows.push(row);
+    }
+    const v = view();
+    for (let i = 0; i < count; i += 1) {
+      for (let j = 0; j < 3; j += 1) v.setUint32(x.rm_input_ptr() + i * 12 + j * 4, rows[i][j], true);
+    }
+    const failed = x[fn](count);
+    for (let i = 0; i < count; i += 1) output[start + i] = v.getFloat64(out() + 256 + i * 8, true);
+    try { check(); } catch (error) {
+      if (!first || start + failed < first.index) {
+        error.index = start + failed;
+        first = error;
+      }
+    }
+  }
+  if (first) throw first;
+}
+
+export function valueBatch(c, out) { batch('rm_value_batch', c, out); }
+export function uncertaintyBatch(c, out) { batch('rm_uncertainty_batch', c, out); }
+export function relativeUncertaintyBatch(c, out) { batch('rm_relative_uncertainty_batch', c, out); }
+export function valueInBatch(c, year, out) { batch('rm_value_in_batch', c, out, [['year', year]]); }
+export function changeInSigmaBatch(c, from, to, out) {
+  batch('rm_change_in_sigma_batch', c, out, [['from_year', from], ['to_year', to]]);
+}

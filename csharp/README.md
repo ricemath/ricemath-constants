@@ -171,9 +171,17 @@ to `Faraday`) have a form with the suffix `U` that returns `Measurement`.
 
 ## Functions with no C# method
 
-None. Each function of the C header has a method. The C library has no callback, no `float` form
-and no function that takes an array of numbers, so the rules for delegates, `float` overloads and
-`ReadOnlySpan` do not apply to this library.
+The C# package uses scalar methods for rows of a table. These five C batch calls
+write into caller-owned buffers and report the first invalid row after completing
+the output. C# callers can use a loop over the scalar methods; catch
+`ConstantsException` for each invalid row if later rows must still be evaluated.
+These loops make one native call per row.
+
+- `value_batch`: C# has no buffer binding for this call; use a loop over `Codata.Value`.
+- `uncertainty_batch`: C# has no buffer binding for this call; use a loop over `Codata.Uncertainty`.
+- `relative_uncertainty_batch`: C# has no buffer binding for this call; use a loop over `Codata.RelativeUncertainty`.
+- `value_in_batch`: C# has no buffer binding for this call; use a loop over `Codata.ValueIn`.
+- `change_in_sigma_batch`: C# has no buffer binding for this call; use a loop over `Codata.ChangeInSigma`.
 
 ## Release notes
 

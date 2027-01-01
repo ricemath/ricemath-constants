@@ -12,6 +12,17 @@ can see what to use instead. A language that is not in the table has all the fun
 | excel-xll | `list` | A worksheet function of this add-in gives one cell and cannot give an array of indexes; use FIND with a name. |
 | excel-xll | `search` | A worksheet function of this add-in gives one cell and cannot give an array of matches; the name is FIND. |
 | excel-xll | `years` | A worksheet function of this add-in gives one cell and cannot give an array of years; the name is CODATA_YEAR. |
+| go | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| ada | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| r | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| java | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| csharp | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| fortran | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| cobol | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| perl | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| matlab | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| excel | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
+| excel-xll | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | go | `*_f32` | The forms of this language come with its own task. |
 | ada | `*_f32` | The forms of this language come with its own task. |
 | r | `*_f32` | The forms of this language come with its own task. |

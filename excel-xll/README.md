@@ -120,6 +120,11 @@ The C library has more functions. These have no worksheet function, for the reas
 - `search`: not in Excel because it fills a list that the caller provides; use `FIND`.
 - `list`: not in Excel because it fills a list that the caller provides; the indexes run from 0 up to the count.
 - `years`: not in Excel because it fills a list that the caller provides; the years are 2010, 2014 and 2022.
+- `value_batch`: not in Excel because it writes into a caller-provided output array; use `VALUE` in each row.
+- `uncertainty_batch`: not in Excel because it writes into a caller-provided output array; use `UNCERTAINTY` in each row.
+- `relative_uncertainty_batch`: not in Excel because it writes into a caller-provided output array; use `RELATIVE_UNCERTAINTY` in each row.
+- `value_in_batch`: not in Excel because it writes into a caller-provided output array; use `VALUE_IN` in each row.
+- `change_in_sigma_batch`: not in Excel because it writes into a caller-provided output array; use `CHANGE_IN_SIGMA` in each row.
 
 ## Release notes
 

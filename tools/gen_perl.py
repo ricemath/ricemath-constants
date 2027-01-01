@@ -153,6 +153,20 @@ or import all with `use Math::RiceMath::Constants qw(:all)`. Each function has P
 """
 
 TAIL = """
+## Batch calls
+
+The Perl interface returns scalar values. For table rows, fill a Perl array
+with a loop over the corresponding scalar call:
+
+- `value_batch`: Use a Perl loop over `value` to fill the output array.
+- `uncertainty_batch`: Use a Perl loop over `uncertainty` to fill the output array.
+- `relative_uncertainty_batch`: Use a Perl loop over `relative_uncertainty` to fill the output array.
+- `value_in_batch`: Use a Perl loop over `value_in` with each row's adjustment year.
+- `change_in_sigma_batch`: Use a Perl loop over `change_in_sigma` with each row's two adjustment years.
+
+These batch calls write into caller-owned double buffers in C and Python;
+this Perl interface uses Perl arrays and scalar results instead.
+
 Each named function has a form with `_u` that returns the hash reference. The number has the unit in the table.
 A constant with no unit has the unit `1`.
 

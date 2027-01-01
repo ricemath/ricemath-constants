@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+value_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+uncertainty_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+relative_uncertainty_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+value_in_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
+change_in_sigma_batch	-	-	-	-	-			batch: writes f64 outputs; input identifiers and years have no real-number forms
