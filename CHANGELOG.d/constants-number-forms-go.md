@@ -1,0 +1,1 @@
+- The Go package has the single-precision forms (for example `PlanckF32`, `ValueInF32`) and a test with random inputs that reads a table made by the random check.

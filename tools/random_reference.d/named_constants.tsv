@@ -1,0 +1,21 @@
+function	program	callable	args	rel	abs	source
+speed_of_light	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+planck	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+reduced_planck	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+elementary_charge	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+boltzmann	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+avogadro	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+gas_constant	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+gravitation	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+electron_mass	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+proton_mass	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+neutron_mass	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+atomic_mass_constant	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+fine_structure	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+vacuum_permittivity	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+vacuum_permeability	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+stefan_boltzmann	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+rydberg	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+bohr_radius	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+bohr_magneton	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15
+faraday	tools/oracle/named_constants.py	named_value	@function	1e-15	0	tests/named_constants.rs: digits of the document rounded to f64, relative error below 1e-15

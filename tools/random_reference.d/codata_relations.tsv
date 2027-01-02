@@ -1,0 +1,2 @@
+function	program	callable	args	rel	abs	source
+value	tools/oracle/codata_relations.py	relation_value	key:c	1e-15	relation_limit	tests/codata_relations.rs: exact relations rel < 1e-15; derived relations differ by less than the standard uncertainty (docs/methods/)
