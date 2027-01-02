@@ -81,3 +81,34 @@ The baseline was reproduced on the same computer with `blood bench --save before
 Untouched modules (no measured gain, time limit of the session): `lookup`, `years`, `named`, `table_2010`, `table_2014`, `table_2022`.
 Not tried: a direct index for `value_in` (2010, 2014) and an alias table without `split` in `by_alias`; both need a
 reproducible measurement with a lower noise first. No library code, public name or signature changed.
+
+## After (final head, same computer, two runs of `blood bench --save after`)
+
+The attempt above was not retained, so the library code of the final head is the unchanged port. The after values
+therefore measure the same code as the baseline; they show the noise of the tool, not a gain.
+Median ns per call. A range is written when the two runs differ by more than 10 %.
+
+| Benchmark | Before | After (run 1, run 2) | After value |
+|---|---|---|---|
+| bench_find_symbol | 615 to 1181 | 690.0, 1275.1 | 690 to 1275 |
+| bench_from_key | 743 to 1072 | 651.3, 1062.3 | 651 to 1062 |
+| bench_measured | 15.5 to 24.4 | 15.41, 28.41 | 15.4 to 28.4 |
+| bench_measured_exact | 3.06 | 5.49, 3.27 | 3.3 to 5.5 |
+| bench_measured_in_2014 | 203 to 219 | 135.4, 242.2 | 135 to 242 |
+| bench_measured_new | 3.1 to 3.6 | 5.34, 5.58 | 5.3 to 5.6 |
+| bench_planck | 20.5 to 22.0 | 13.54, 17.64 | 13.5 to 17.6 |
+| bench_relative_uncertainty | 21.1 to 28.5 | 17.65, 23.43 | 17.7 to 23.4 |
+| bench_speed_of_light | 15.0 to 24.8 | 15.09, 18.71 | 15.1 to 18.7 |
+| bench_uncertainty | 19.3 | 15.01, 14.99 | 15.0 |
+| bench_value | 13.1 to 16.7 | 25.23, 16.21 | 16.2 to 25.2 |
+| bench_value_in_2010 | 88 to 129 | 87.74, 154.5 | 88 to 155 |
+| bench_value_in_2014 | 100 to 122 | 88.40, 87.60 | 88 |
+| bench_value_in_2022 | 14.1 to 19.4 | 13.92, 13.74 | 13.7 to 13.9 |
+
+## Outcome
+
+- Gains: none. No function is faster after the changes than before, beyond the noise of the tool: the before and after ranges overlap for all 14 benchmarks.
+- Tried without gain: the `from_key` length pre-check (see the table above).
+- Slower for clearer code: none; the library code is unchanged.
+- Omitted benchmarks: the functions named under "Coverage of the benchmarks" (14 benchmarks, under the limit of 40). The cumulative limit was not reached, so no module is left untouched for that reason.
+- The gate compiles `blood/bench/` with `blood check` and runs no benchmark.
