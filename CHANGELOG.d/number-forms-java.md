@@ -1,0 +1,1 @@
+- Java: single-precision forms (`CodataF32`, `MeasurementF32`) written by `tools/gen_java.py`, and a random-input test (`RandomInput`) that the gate runs on a new table each time.
