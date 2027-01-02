@@ -115,6 +115,35 @@ Each function below has no input. It gives the value in the unit that `Unit` giv
 - `IsExactIn(c, year)`: true when the constant is exact in that year. Result: `bool`. Same errors.
 - `ChangeInSigma(c, fromYear, toYear)`: the change of the value, as a count of standard uncertainties of `fromYear`. No unit. Result: `float64`. Errors: `ErrOutOfRange`, argument `from_year` or `to_year`; also `from_year` when the constant is exact in `fromYear`.
 
+## Number types
+
+The plain functions use `float64`. Each of them that gives a real number also has a form with the ending `F32`. It takes and gives `float32`. The function calculates in double precision, and the result is rounded one time to single precision. A result above the range of `float32` gives `ErrOutOfRange`, argument `result`. `MeasuredInF32` gives a `MeasuredNumberF32`, with the fields `Value` and `StdDev` in `float32`.
+
+```go
+h, _ := constants.PlanckF32()
+fmt.Println("planck as float32:", h)
+
+m, _ := constants.MeasuredInF32(constants.ConstElectronMass, 2014)
+fmt.Println("electron mass in 2014:", m.Value, "+/-", m.StdDev)
+```
+
+Output:
+
+```
+planck as float32: 6.62607e-34
+electron mass in 2014: 9.109383e-31 +/- 1.1e-38
+```
+
+The forms are `SpeedOfLightF32`, `PlanckF32`, `ReducedPlanckF32`, `ElementaryChargeF32`, `BoltzmannF32`, `AvogadroF32`, `GasConstantF32`, `GravitationF32`, `ElectronMassF32`, `ProtonMassF32`, `NeutronMassF32`, `AtomicMassConstantF32`, `FineStructureF32`, `VacuumPermittivityF32`, `VacuumPermeabilityF32`, `StefanBoltzmannF32`, `RydbergF32`, `BohrRadiusF32`, `BohrMagnetonF32`, `FaradayF32`, `ValueInF32`, `MeasuredInF32` and `ChangeInSigmaF32`.
+
+Forms that this package does not have:
+
+- The forms for integers and exact ratios (`_ratio`, `_i64`): no function has an integer or ratio input, so no form makes sense.
+- The forms of the functions with text, a list or an array (`Find`, `FromKey`, `Search`, `List`, `Years`, `Unit`, `Name`, `Key`) and the batch calls: they give no real number.
+- `Value`, `Uncertainty`, `RelativeUncertainty` and `Measured` have no `F32` form: they take a `Constant` and the list of forms gives them none. Use `float32(v)` on the result.
+
+The package has a test with random inputs. When you set `RICEMATH_RANDOM_TABLE` to a table file of random cases with the Rust results, `go test` calls each function of the table that this package has, and compares it with the Rust result and with the plain function. A failed case prints the seed, the function, the inputs and both results. Repeat it with `RICEMATH_RANDOM_SEED=<seed>` when you make the table again. With no variable set, the test prints one line and passes.
+
 ## Functions with no Go twin
 
 The Rust batch calls have no Go twin. Go calls the scalar functions directly,
