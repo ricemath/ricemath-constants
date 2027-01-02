@@ -106,10 +106,79 @@ def named_file(ids):
     return "\n".join(out)
 
 
+def named_functions():
+    src = (ROOT / "src" / "named.rs").read_text()
+    return [pascal(fn) for fn, _ in re.findall(r"pub const fn (\w+)\(\) -> f64 \{\s*TABLE\[Constant::(\w+) as usize\]", src)]
+
+
+def forms_file(names):
+    """Build the f32 forms file: the plain function calculates in double precision, then one rounding."""
+    out = [HEADER.format("src/named.rs and docs/number-forms/*.tsv"), "", "package constants", "",
+           "import \"math\"", "",
+           "// single rounds a double result one time to single precision.",
+           "// It gives ErrOutOfRange (argument \"result\") when the result is above the range of float32.",
+           "func single(x float64) (float32, error) {",
+           "	y := float32(x)",
+           "	if math.IsInf(float64(y), 0) && !math.IsInf(x, 0) {",
+           "		return 0, &Error{Kind: ErrOutOfRange, Input: \"result\", Rule: \"the result is outside the range of float32\"}",
+           "	}",
+           "	return y, nil",
+           "}", "",
+           "// MeasuredNumberF32 is a value and its standard deviation in single precision.",
+           "type MeasuredNumberF32 struct {", "\tValue  float32", "\tStdDev float32", "}", ""]
+    for go in names:
+        out += [f"// {go}F32 is {go} rounded one time to single precision.",
+                f"func {go}F32() (float32, error) {{",
+                f"\tv, err := {go}()", "\tif err != nil {", "\t\treturn 0, err", "\t}", "\treturn single(v)", "}", ""]
+    out += ["// ValueInF32 is ValueIn rounded one time to single precision.",
+            "func ValueInF32(c Constant, year int) (float32, error) {",
+            "\tv, err := ValueIn(c, year)", "\tif err != nil {", "\t\treturn 0, err", "\t}", "\treturn single(v)", "}", "",
+            "// MeasuredInF32 is MeasuredIn with each number rounded one time to single precision.",
+            "func MeasuredInF32(c Constant, year int) (MeasuredNumberF32, error) {",
+            "\tm, err := MeasuredIn(c, year)", "\tif err != nil {", "\t\treturn MeasuredNumberF32{}, err", "\t}",
+            "\tv, err := single(m.Value)", "\tif err != nil {", "\t\treturn MeasuredNumberF32{}, err", "\t}",
+            "\tu, err := single(m.StdDev)", "\tif err != nil {", "\t\treturn MeasuredNumberF32{}, err", "\t}",
+            "\treturn MeasuredNumberF32{v, u}, nil", "}", "",
+            "// ChangeInSigmaF32 is ChangeInSigma rounded one time to single precision.",
+            "func ChangeInSigmaF32(c Constant, fromYear, toYear int) (float32, error) {",
+            "\tv, err := ChangeInSigma(c, fromYear, toYear)", "\tif err != nil {", "\t\treturn 0, err", "\t}",
+            "\treturn single(v)", "}", ""]
+    return "\n".join(out)
+
+
+def snake(go):
+    return re.sub(r"(?<!^)([A-Z])", lambda m: "_" + m.group(1), go).lower()
+
+
+def random_funcs_file(names):
+    """Name of each table function and the adapter that calls its Go function."""
+    out = [HEADER.format("src/named.rs"), "", "package constants_test", "", 'import c "ricemath.com/constants"', "",
+           "// randomFuncs finds the Go function of a table row by the name of the row.",
+           "var randomFuncs = map[string]randomFunc{"]
+    rows = []
+    for go in names:
+        rows += [(snake(go), f"noArg(c.{go})"), (snake(go) + "_u", f"noArgU(c.{go}U)"),
+                 (snake(go) + "_f32", f"noArgF(c.{go}F32)")]
+    rows += [("value", "byC(c.Value)"), ("uncertainty", "byC(c.Uncertainty)"),
+             ("relative_uncertainty", "byC(c.RelativeUncertainty)"), ("is_exact", "byCBool(c.IsExact)"),
+             ("measured", "byCU(c.Measured)"), ("codata_year", "noArgI(c.CodataYear)"),
+             ("value_in", "byCY(c.ValueIn)"), ("measured_in", "byCYU(c.MeasuredIn)"),
+             ("is_exact_in", "byCYBool(c.IsExactIn)"), ("change_in_sigma", "byCYY(c.ChangeInSigma)"),
+             ("value_in_f32", "byCYF(c.ValueInF32)"), ("measured_in_f32", "byCYUF(c.MeasuredInF32)"),
+             ("change_in_sigma_f32", "byCYYF(c.ChangeInSigmaF32)")]
+    width = max(len(key) for key, _ in rows) + 4
+    for key, call in rows:
+        out.append("\t" + f'"{key}":'.ljust(width) + f"{call},")
+    out += ["}", ""]
+    return "\n".join(out)
+
+
 def build():
     rows = GT.read_rows()
     ids = {r["key"]: 1 for r in rows}
-    return {"table.go": table_file(rows, GA.values_2022(rows)), "named.go": named_file(ids)}
+    names = named_functions()
+    return {"table.go": table_file(rows, GA.values_2022(rows)), "named.go": named_file(ids),
+            "forms.go": forms_file(names), "random_funcs_test.go": random_funcs_file(names)}
 
 
 def main():
