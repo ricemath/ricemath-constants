@@ -212,4 +212,28 @@ package body Ricemath_Constants is
       return 0.0;
    end Change_In_Sigma;
 
+   --  Half a unit in the last place above the largest single number: from here on, the rounding
+   --  to nearest gives infinity.
+   Single_Overflow : constant Real := Real (Real_32'Last) + 2.0 ** 103;
+
+   function Round_To_F32 (Number : Real) return Real_32 is
+   begin
+      if not (abs Number < Single_Overflow) then
+         Fail ("OutOfRange", "Number", "the result is above the range of single precision");
+      end if;
+      return Real_32 (Number);
+   end Round_To_F32;
+
+   function Value_In_F32 (C : Constant_Id; Year : Integer) return Real_32 is
+     (Round_To_F32 (Value_In (C, Year)));
+
+   function Measured_In_F32 (C : Constant_Id; Year : Integer) return Measured_Number_F32 is
+      M : constant Measured_Number := Measured_In (C, Year);
+   begin
+      return (Number => Round_To_F32 (M.Number), Std_Dev => Round_To_F32 (M.Std_Dev));
+   end Measured_In_F32;
+
+   function Change_In_Sigma_F32 (C : Constant_Id; From_Year : Integer; To_Year : Integer) return Real_32 is
+     (Round_To_F32 (Change_In_Sigma (C, From_Year, To_Year)));
+
 end Ricemath_Constants;

@@ -3,6 +3,7 @@
 --  Its message starts with the kind (NotFound, Ambiguous or OutOfRange) and the argument name.
 --  The names of the common constants are in the child package Ricemath_Constants.Named.
 
+with Interfaces;
 with Ricemath_Constants_Table;
 
 package Ricemath_Constants is
@@ -18,7 +19,19 @@ package Ricemath_Constants is
       Std_Dev : Real;
    end record;
 
+   --  The single-precision form: a 32-bit IEEE number.
+   subtype Real_32 is Interfaces.IEEE_Float_32;
+
+   type Measured_Number_F32 is record
+      Number  : Real_32;
+      Std_Dev : Real_32;
+   end record;
+
    Constants_Error : exception;
+
+   --  One rounding of a double to single precision (to nearest, ties to even).
+   --  Raises Constants_Error (OutOfRange, argument Number) when the result is above the single range.
+   function Round_To_F32 (Number : Real) return Real_32;
 
    function Value (C : Constant_Id) return Real;
    function Uncertainty (C : Constant_Id) return Real;
@@ -50,5 +63,11 @@ package Ricemath_Constants is
    function Is_Exact_In (C : Constant_Id; Year : Integer) return Boolean;
    --  (value in To_Year - value in From_Year) / uncertainty in From_Year; no unit.
    function Change_In_Sigma (C : Constant_Id; From_Year : Integer; To_Year : Integer) return Real;
+
+   --  The single-precision forms: the double result is rounded one time to single precision.
+   --  They raise Constants_Error (OutOfRange, argument Number) when a result is above the single range.
+   function Value_In_F32 (C : Constant_Id; Year : Integer) return Real_32;
+   function Measured_In_F32 (C : Constant_Id; Year : Integer) return Measured_Number_F32;
+   function Change_In_Sigma_F32 (C : Constant_Id; From_Year : Integer; To_Year : Integer) return Real_32;
 
 end Ricemath_Constants;

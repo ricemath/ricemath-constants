@@ -86,7 +86,7 @@ fn generator_output_is_stable() {
         .map(|e| e.expect("entry").file_name())
         .collect();
     names.sort();
-    assert_eq!(names.len(), 4);
+    assert_eq!(names.len(), 5);
     for n in names {
         let first = fs::read(a.join(&n)).expect("a");
         assert_eq!(
@@ -96,7 +96,12 @@ fn generator_output_is_stable() {
         );
         assert_eq!(
             first,
-            fs::read(root().join("ada/src").join(&n)).expect("committed"),
+            fs::read(if n.to_string_lossy().starts_with("random_") {
+                root().join("ada/tests/src").join(&n)
+            } else {
+                root().join("ada/src").join(&n)
+            })
+            .expect("committed"),
             "{n:?} differs from the committed file"
         );
     }
@@ -148,14 +153,14 @@ fn each_rust_function_has_an_ada_function() {
     assert!(n >= 18, "found only {n} functions");
     let named =
         fs::read_to_string(root().join("ada/src/ricemath_constants-named.ads")).expect("named");
-    assert_eq!(named.matches("function ").count(), 40);
+    assert_eq!(named.matches("function ").count(), 60);
 }
 
 #[test]
 fn size_limits_hold() {
     // The new files: those of ada/, tools/gen_ada.py and this test.
     let new_files = ada_files().len() + 2;
-    assert!(new_files <= 22, "{new_files} new files");
+    assert!(new_files <= 26, "{new_files} new files");
     // The hand-written functions are those of the package specification.
     let spec = fs::read_to_string(root().join("ada/src/ricemath_constants.ads")).expect("spec");
     let functions = spec
