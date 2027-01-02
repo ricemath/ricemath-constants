@@ -1,0 +1,1 @@
+- Kotlin: the `F32` forms of the C library (`ConstantsF32.planckF32()`, `ConstantsF32.valueInF32(c, year)` and the others), written by tools/gen_kotlin.py, and a random-input test (`RandomInput.kt`) with the gate part 45-random-kotlin.sh.

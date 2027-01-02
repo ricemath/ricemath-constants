@@ -1,6 +1,7 @@
 import com.ricemath.constants.ConstantsException
 import com.ricemath.constants.ErrorKind
 import com.ricemath.constants.kotlin.Constants
+import com.ricemath.constants.kotlin.ConstantsF32
 import com.ricemath.constants.kotlin.Measured
 import java.io.File
 import kotlin.math.abs
@@ -40,7 +41,7 @@ private fun coverage(root: File) {
         .filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
     val skipped = File(root, "kotlin/not-in-this-package.tsv").readLines()
         .filter { it.isNotBlank() && !it.startsWith("#") }.associate { it.substringBefore('\t') to it.substringAfter('\t', "") }
-    val missing = names.filter { n -> !source.contains("Codata.${camel(n)}(") && n !in skipped }
+    val missing = names.filter { n -> !source.contains("Codata.${camel(n)}(") && !source.contains("CodataF32.${camel(n)}(") && n !in skipped }
     check(missing.isEmpty(), "no Kotlin call and no line in not-in-this-package.tsv for: $missing")
     for ((n, reason) in skipped) check(reason.isNotBlank(), "no reason for $n")
     println("coverage: ${names.size - skipped.size} functions wrapped, ${skipped.size} listed with a reason")
@@ -127,6 +128,26 @@ private fun replay() {
     println("replay: $checks checks. No float replay: the library has only double forms.")
 }
 
+private fun f32(root: File) {
+    val f = ConstantsF32
+    val c = Constants.fromKey("speed_of_light")
+    check(f.speedOfLightF32() == 299792458.0f, "speedOfLightF32")
+    check(f.speedOfLightF32() == Constants.speedOfLight().toFloat(), "speedOfLightF32 is the plain value rounded")
+    val m = f.measuredInF32(Constants.fromKey("planck"), 2014)
+    val p = Constants.measuredIn(Constants.fromKey("planck"), 2014)
+    check(m.value == p.value.toFloat() && m.stdDev == p.stdDev.toFloat(), "measuredInF32")
+    check(f.valueInF32(c, 2014) == Constants.valueIn(c, 2014).toFloat(), "valueInF32")
+    check(f.changeInSigmaF32(Constants.fromKey("planck"), 2010, 2014) == Constants.changeInSigma(Constants.fromKey("planck"), 2010, 2014).toFloat(), "changeInSigmaF32")
+    check(thrown { f.valueInF32(0, 2000) }?.argument() == "year", "valueInF32 year without adjustment")
+    check(thrown { f.valueInF32(0, 65536) }?.argument() == "year", "valueInF32 year 65536")
+    check(thrown { f.valueInF32(-1, 2014) } != null, "valueInF32 bad constant")
+    // Every F32 function of the header is in the class.
+    for (n in headerNames(root).filter { it.endsWith("_f32") }) {
+        check(ConstantsF32::class.java.methods.any { it.name == camel(n) }, "ConstantsF32 lacks ${camel(n)}")
+    }
+    println("f32: ok")
+}
+
 private fun errors() {
     val e = thrown { Constants.valueIn(0, 2018) }
     check(e != null && e.kind() == ErrorKind.INVALID_INPUT && e.argument() == "year", "valueIn 2018")
@@ -150,7 +171,8 @@ private fun page(root: File) {
     for (h in listOf("## Install", "## Example", "## Errors", "## Functions", "## Release notes")) check(text.contains("\n$h"), "page lacks $h")
     val names = headerNames(root).map { camel(it) }
     val skipped = File(root, "kotlin/not-in-this-package.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore('\t') }
-    for (n in names) check(text.contains("`$n(") || n in skipped.map { camel(it) }, "page lacks $n")
+    check(text.contains("\n## Number types"), "page lacks ## Number types")
+    for (n in names) check(text.contains("`$n(") || n.endsWith("F32") || n in skipped.map { camel(it) }, "page lacks $n")
     for (bad in listOf("Maven Central", "Packagist", "NuGet")) check(!text.contains(bad), "page names $bad")
     println("page: ok")
 }
@@ -161,6 +183,8 @@ fun main(args: Array<String>) {
         "coverage" -> coverage(root)
         "replay" -> replay()
         "errors" -> errors()
+        "f32" -> f32(root)
+        "random" -> randomInput()
         "page" -> page(root)
         else -> throw IllegalArgumentException("test name: coverage, replay, errors or page")
     }

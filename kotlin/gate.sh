@@ -18,10 +18,10 @@ LIB="$PWD/target/release/libricemath_constants_capi.so"
 nice -n 10 cargo run -q --offline --locked -j 2 -p ricemath-constants-wasm --example rust_results > "$OUT/rust_results.tsv"
 javac --release 22 -d "$OUT/java" $(find java/src/main/java -name '*.java')
 kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/classes" $(find kotlin/src/main/kotlin -name '*.kt')
-kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/classes" -d "$OUT/tests" kotlin/src/test/kotlin/TestMain.kt
+kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/classes" -d "$OUT/tests" $(find kotlin/src/test/kotlin -name '*.kt')
 CP="$OUT/java:$OUT/classes:$OUT/tests:$STDLIB"
 run() { RUST_RESULTS="$OUT/rust_results.tsv" java --enable-native-access=ALL-UNNAMED -Dricemath.constants.lib="$LIB" -cp "$CP" "$@"; }
-for t in coverage replay errors page; do
+for t in coverage replay errors f32 page; do
     echo "== Kotlin test: $t"
     run TestMainKt "$t"
 done
