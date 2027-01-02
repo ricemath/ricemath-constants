@@ -1,0 +1,1 @@
+- Ada: single-precision forms (`_F32`) of the named constants, `Value_In_F32`, `Measured_In_F32` and `Change_In_Sigma_F32`, and a gate test that checks them on new random inputs.

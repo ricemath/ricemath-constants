@@ -192,6 +192,25 @@ These loops make one native call per row.
 - `value_in_batch`: Java has no buffer binding for this call; use a loop over `Codata.valueIn`.
 - `change_in_sigma_batch`: Java has no buffer binding for this call; use a loop over `Codata.changeInSigma`.
 
+## Number types
+
+`Codata` gives `double`. The class `CodataF32` gives the same values as `float` (single precision): each
+method has the name of the plain method and the ending `F32`, and the C library rounds the result one time.
+
+```java
+float c = CodataF32.speedOfLightF32();             // 2.99792458E8
+MeasurementF32 h = CodataF32.measuredInF32(2, 2014); // value and standard uncertainty as float
+```
+
+Java has no form with integers of 64 bits or exact ratios, because its library calls carry `double` and `int` only
+and the C forms for them need a structure that the library would have to allocate. The `_u` forms are the methods
+that end in `U` (for example `planckU()`). The batch calls have no Java form: use a loop over the plain method.
+
+The random-input test (`RandomInput`) reads the table that `tools/random_check.py --table FILE` writes from a new
+seed on each test run, and calls each function of the table that this package has, plain functions and forms.
+It compares the bits with the result of the Rust library and each form with the plain method. To repeat a failure,
+run the tool again with `RICEMATH_RANDOM_SEED=<seed>` (the failure line names the seed).
+
 ## Release notes
 
 - 0.1.0: first release. CODATA 2022 values, the 2014 and 2010 adjustments, search by key, symbol or name.
@@ -199,12 +218,6 @@ These loops make one native call per row.
 ## Link
 
 https://github.com/ricemath/ricemath-constants/tree/main/java
-
-## C number forms
-
-The forms of this language come with its own task.
-
-`speed_of_light_f32`, `planck_f32`, `reduced_planck_f32`, `elementary_charge_f32`, `boltzmann_f32`, `avogadro_f32`, `gas_constant_f32`, `gravitation_f32`, `electron_mass_f32`, `proton_mass_f32`, `neutron_mass_f32`, `atomic_mass_constant_f32`, `fine_structure_f32`, `vacuum_permittivity_f32`, `vacuum_permeability_f32`, `stefan_boltzmann_f32`, `rydberg_f32`, `bohr_radius_f32`, `bohr_magneton_f32`, `faraday_f32`, `value_in_f32`, `measured_in_f32`, `change_in_sigma_f32` are not exposed by this package.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

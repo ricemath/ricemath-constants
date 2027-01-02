@@ -1,6 +1,8 @@
 package com.ricemath.constants.tests;
 
 import com.ricemath.constants.Codata;
+import com.ricemath.constants.CodataF32;
+import com.ricemath.constants.MeasurementF32;
 import com.ricemath.constants.ConstantsException;
 import com.ricemath.constants.ErrorKind;
 import com.ricemath.constants.Measurement;
@@ -72,29 +74,6 @@ public final class Main {
         NOT_BOUND.put("relative_uncertainty_batch", "Java has no buffer binding for this call; use a loop over `Codata.relativeUncertainty`.");
         NOT_BOUND.put("uncertainty_batch", "Java has no buffer binding for this call; use a loop over `Codata.uncertainty`.");
         NOT_BOUND.put("value_batch", "Java has no buffer binding for this call; use a loop over `Codata.value`.");
-        NOT_BOUND.put("speed_of_light_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("planck_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("reduced_planck_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("elementary_charge_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("boltzmann_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("avogadro_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("gas_constant_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("gravitation_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("electron_mass_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("proton_mass_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("neutron_mass_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("atomic_mass_constant_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("fine_structure_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("vacuum_permittivity_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("vacuum_permeability_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("stefan_boltzmann_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("rydberg_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("bohr_radius_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("bohr_magneton_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("faraday_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("value_in_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("measured_in_f32", "The forms of this language come with its own task.");
-        NOT_BOUND.put("change_in_sigma_f32", "The forms of this language come with its own task.");
     }
 
     private static void coverage(Path root) throws IOException {
@@ -104,6 +83,10 @@ public final class Main {
         for (Method m : Codata.class.getMethods()) {
             methods.add(m.getName());
         }
+        for (Method m : CodataF32.class.getMethods()) {
+            methods.add(m.getName());
+        }
+        check(readme.contains("## Number types"), "README has no Number types section");
         Matcher m = Pattern.compile("^int32_t rm_constants_(\\w+)\\(", Pattern.MULTILINE).matcher(header);
         int n = 0;
         while (m.find()) {
@@ -111,7 +94,8 @@ public final class Main {
             n++;
             boolean listed = NOT_BOUND.containsKey(name);
             check(methods.contains(camel(name)) || listed, "no Java method for rm_constants_" + name);
-            check(readme.contains("`" + camel(name) + "(") || listed, "README lacks " + camel(name));
+            check(readme.contains("`" + camel(name) + "(") || listed || name.endsWith("_f32"),
+                "README lacks " + camel(name));
         }
         check(n >= 50, "header has functions");
         for (Map.Entry<String, String> entry : NOT_BOUND.entrySet()) {
@@ -121,6 +105,48 @@ public final class Main {
             check(readme.contains(name), "README lacks the reason for " + name);
             check(readme.contains(entry.getValue()), "README lacks the stated reason for " + name);
         }
+    }
+
+    /** The first constant that is not exact in 2010 and 2014 (a change in sigma needs an uncertainty). */
+    private static int measuredConstant() {
+        for (int c = 0; ; c++) {
+            try {
+                if (!Codata.isExactIn(c, 2010) && !Codata.isExactIn(c, 2014)) {
+                    return c;
+                }
+            } catch (ConstantsException e) {
+                continue; // the constant is not in both adjustments
+            }
+        }
+    }
+
+    /** Each single-precision form is the plain result rounded one time (the example: constant 1, years 2010 and 2014). */
+    private static void singleForms() throws ReflectiveOperationException {
+        int forms = 0;
+        for (Method m : CodataF32.class.getMethods()) {
+            String name = m.getName();
+            if (!name.endsWith("F32") || m.getDeclaringClass() != CodataF32.class) {
+                continue;
+            }
+            String plainName = name.substring(0, name.length() - 3);
+            Object[] args = new Object[m.getParameterCount()];
+            for (int i = 0; i < args.length; i++) {
+                args[i] = i == 0 ? measuredConstant() : (i == 1 ? 2010 : 2014);
+            }
+            Object form = m.invoke(null, args);
+            Object plain = Codata.class.getMethod(plainName, m.getParameterTypes()).invoke(null, args);
+            forms++;
+            if (form instanceof Float f) {
+                check(f == (float) (double) (Double) plain, name + " is the plain result rounded one time");
+            } else if (form instanceof MeasurementF32 u) {
+                Measurement d = (Measurement) plain;
+                check(u.value() == (float) d.value() && u.stdDev() == (float) d.stdDev(), name + " rounds the pair");
+            } else {
+                check(false, name + " has an unknown result type");
+            }
+        }
+        check(forms == 23, "the header has 23 single-precision forms, java has " + forms);
+        rejected(() -> CodataF32.valueInF32(1, 70000), "year", "a year above 65535");
     }
 
     private static ConstantsException throwing(Runnable r) {
@@ -331,9 +357,10 @@ public final class Main {
             System.exit(failures == 0 ? 0 : 1);
             return;
         }
-        String[] names = {"coverage", "fixtures", "errors", "threads", "replay"};
+        String[] names = {"coverage", "single", "fixtures", "errors", "threads", "replay"};
         Step[] steps = {
             () -> coverage(root),
+            Main::singleForms,
             () -> fixtures(root),
             Main::errors,
             Main::threads,
