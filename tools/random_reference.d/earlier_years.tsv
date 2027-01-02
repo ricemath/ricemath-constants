@@ -1,0 +1,11 @@
+function	program	callable	args	rel	abs	source
+value	tools/oracle/earlier_years.py	current_value	key:c	1e-15	0	tests/earlier_years.rs:21 relative error below 1e-15 at the newest adjustment
+uncertainty	tools/oracle/earlier_years.py	current_uncertainty	key:c	1e-15	0	tests/earlier_years.rs:25 relative error below 1e-15
+is_exact	tools/oracle/earlier_years.py	current_exact	key:c	0	0	tests/earlier_years.rs:29 exact when the uncertainty is 0
+value_in	tools/oracle/earlier_years.py	value_of	key:c,year	1e-15	0	tests/earlier_years.rs:21 relative error below 1e-15
+is_exact_in	tools/oracle/earlier_years.py	exact_of	key:c,year	0	0	tests/earlier_years.rs:29 exact when the uncertainty is 0
+change_in_sigma	tools/oracle/earlier_years.py	sigma_of	key:c,from_year,to_year	1e-12	sigma_limit	tests/earlier_years.rs:50 tolerance 3e-16 |v0|/u0 + 1e-12 |want|
+relative_uncertainty	none					no stored-table test and so no limit; it is the quotient of two stored values
+codata_year	none					the newest year of the library; a fixed number with no closed form
+measured	tools/oracle/earlier_years.py	current_measured	key:c	1e-15	0	tests/earlier_years.rs:21-25 value and uncertainty, relative error below 1e-15
+measured_in	tools/oracle/earlier_years.py	measured_of	key:c,year	1e-15	0	tests/earlier_years.rs:21-25 value and uncertainty, relative error below 1e-15

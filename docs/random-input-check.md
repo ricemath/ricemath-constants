@@ -110,3 +110,25 @@ result. Plain functions and forms are separate rows. A successful run ends with
 header coverage, generated domains, and gate dependency failures. `--self-test` uses an
 identity stand-in, including a deliberately wrong float form and bounded rejection cases.
 The tests take less than one minute and use no Python test framework.
+
+## Independent references
+
+`python3 -I tools/random_check.py --reference` draws new inputs as in the other modes and calls
+the C library. It then calculates the result again with mpmath 1.3.0 at 50 digits and compares
+within the limit of the stored-table test in `tests/`. The references are in
+`tools/random_reference.d/PROGRAM.tsv`, one file for each program of `tools/oracle/`, with the columns
+`function`, `program`, `callable`, `args`, `rel`, `abs`, `source`. The tool imports the program as a
+module (each program writes its table only under `if __name__ == "__main__":`). In `args`, an input
+name passes that input, `key:NAME` passes the row key of the constant index, and `@function`
+passes the function name. `abs` is a number or the name of a callable of the program that gives the
+absolute limit for the same arguments. A line with `none` in `program` gives the reason in `source`.
+A callable that returns `None` has no value for that case; the run prints how many such cases there were.
+
+A missing mpmath prints `MISSING TOOL: mpmath (version 1.3.0)` and exits 1. Each run prints
+`reference: A functions, none: B, no line: C, open findings: D`. The gate runs `--reference --complete`,
+which fails for a drawn function with no line. A failed case prints the seed, function, inputs,
+Rust result, reference result, difference and limit. `--self-test` proves that a wrong reference
+exits 1. Counts at the last change: reference 28, none 2 (`relative_uncertainty`, `codata_year`),
+no line 0, open findings 0. Forms (`_f32`, `_u`) are checked against their plain function and
+so take the line of the plain function. A real fault goes into `tools/random_inputs.d/findings.tsv`
+after the reference is proved right; limits are never made larger.
