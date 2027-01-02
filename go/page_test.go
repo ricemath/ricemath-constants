@@ -33,7 +33,7 @@ func TestPageSections(t *testing.T) {
 func TestPageListsFunctions(t *testing.T) {
 	page := readPage(t)
 	for name := range goFunctions(t) {
-		if name[0] < 'A' || name[0] > 'Z' || strings.HasPrefix(name, "Test") || name == "Example" {
+		if name[0] < 'A' || name[0] > 'Z' || strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Example") {
 			continue
 		}
 		if !regexp.MustCompile("`" + name + "[`(]").MatchString(page) {
