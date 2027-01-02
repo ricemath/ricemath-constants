@@ -176,11 +176,25 @@ form: the `Float` and uncertain forms share one line only where they exist.
 
 - 0.1.0: first release. CODATA 2022 values, the 2014 and 2010 adjustments, search by key, symbol or name.
 
-## C number forms
+## Number types
 
-The forms of this language come with its own task.
+`Constants` gives `Double`. The object `ConstantsF32` gives the same values as `Float` (single precision): each
+function has the name of the plain function and the ending `F32`, and the C library rounds the result one time.
 
-`speed_of_light_f32`, `planck_f32`, `reduced_planck_f32`, `elementary_charge_f32`, `boltzmann_f32`, `avogadro_f32`, `gas_constant_f32`, `gravitation_f32`, `electron_mass_f32`, `proton_mass_f32`, `neutron_mass_f32`, `atomic_mass_constant_f32`, `fine_structure_f32`, `vacuum_permittivity_f32`, `vacuum_permeability_f32`, `stefan_boltzmann_f32`, `rydberg_f32`, `bohr_radius_f32`, `bohr_magneton_f32`, `faraday_f32`, `value_in_f32`, `measured_in_f32`, `change_in_sigma_f32` are not exposed by this package.
+```kotlin
+val c: Float = ConstantsF32.speedOfLightF32()                        // 2.9979245E8
+val h: MeasuredF32 = ConstantsF32.measuredInF32(Constants.fromKey("planck"), 2018)
+```
+
+The first call prints `2.9979245E8`. The second gives a value and a standard uncertainty, both `Float`.
+Kotlin has no form with integers of 64 bits or exact ratios: its calls carry `Double` and `Int` only, and the
+C forms for them need a structure that the library would have to allocate. The `_u` forms are the functions
+that end in `U` (for example `planckU()`). The batch calls have no Kotlin function: use a loop.
+
+The random-input test (`RandomInput.kt`) reads the table that `tools/random_check.py --table FILE` writes from
+a new seed on each gate run, and calls each function of the table that this package has, plain functions and
+forms. It compares the bits with the Rust result and each form with the plain function. To repeat a failure,
+run the tool again with `RICEMATH_RANDOM_SEED=<seed>` (the failure line names the seed).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
