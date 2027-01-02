@@ -5,6 +5,11 @@ need() {
 }
 need python3
 need cobc
+if ! echo '#include <gmp.h>' | cc -E -x c - >/dev/null 2>&1; then
+    for d in /usr/include/"$(cc -dumpmachine 2>/dev/null)" /usr/include/x86_64-linux-gnu /usr/include/aarch64-linux-gnu; do
+        if [ -f "$d/gmp.h" ]; then C_INCLUDE_PATH="$d${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"; export C_INCLUDE_PATH; break; fi
+    done
+fi
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' 0 HUP INT TERM
 LIB=target/debug/libricemath_constants_capi.a

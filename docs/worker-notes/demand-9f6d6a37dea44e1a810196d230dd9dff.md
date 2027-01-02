@@ -1,2 +1,3 @@
 Plan: gate fails as cobc needs gmp.h (missing). Find where cobol step compiles, make it skip/need-check gracefully like other tools.
 - 2027-01-02T00:26:23Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: CHANGELOG.d/constants-number-forms-go.md, CHANGELOG.d/swift-number-forms.md, csharp/README.md, csharp/src/Codata.cs, csharp/src/Forms.cs, csharp/tests/NumberForms.cs, csharp/tests/Program.cs, docs/language-coverage.md, docs/worker-notes/demand-9f6d6a37dea44e1a810196d230dd9dff.md, go/README.md, go/export_test.go, go/forms.go.
+Added gmp.h include-path fallback to gate.sh COBOL step and 45-random-cobol.sh; done.
