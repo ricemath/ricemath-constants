@@ -6,10 +6,13 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Constants;       use Ricemath_Constants;
 with Ricemath_Constants.Named;
+with Random_Names;
 with Ricemath_Constants_Table;
 use all type Ricemath_Constants_Table.Constant_Id;
 
 procedure Test_Library is
+
+   use type Real_32;
 
    Test_Failure : exception;
 
@@ -63,6 +66,12 @@ procedure Test_Library is
       Ada.Text_IO.Put_Line (Real'Image (S));
    end Exact_Divide;
 
+   procedure Too_Large is
+      Ignored : constant Real_32 := Round_To_F32 (1.0E300);
+   begin
+      Ada.Text_IO.Put_Line (Real_32'Image (Ignored));
+   end Too_Large;
+
    All_Ids : constant Constant_Array := List;
    Found   : Constant_Array (1 .. 40);
    N       : Natural;
@@ -94,5 +103,20 @@ begin
    Expect_Error ("NotFound", "Text", "bad text", Bad_Text'Access);
    Expect_Error ("NotFound", "Key_Text", "bad key", Bad_Key'Access);
    Expect_Error ("OutOfRange", "From_Year", "exact divisor", Exact_Divide'Access);
+   --  The single-precision forms: the plain result rounded one time; a number above the range is an error.
+   for K in 1 .. Random_Names.Count loop
+      declare
+         Plain_Result : constant Real := Random_Names.Plain (K).all;
+      begin
+         Check (Random_Names.Single (K).all = Real_32 (Plain_Result), "f32 form of named constant" & Integer'Image (K));
+         Check (Random_Names.Uncertain (K).all.Number = Plain_Result, "uncertain form of named constant" & Integer'Image (K));
+      end;
+   end loop;
+   Check (Value_In_F32 (C_Planck, 2014) = Real_32 (Value_In (C_Planck, 2014)), "value_in_f32");
+   Check (Measured_In_F32 (C_Planck, 2014).Std_Dev = Real_32 (Measured_In (C_Planck, 2014).Std_Dev), "measured_in_f32");
+   Check (Change_In_Sigma_F32 (C_Planck, 2010, 2014) = Real_32 (Change_In_Sigma (C_Planck, 2010, 2014)),
+          "change_in_sigma_f32");
+   Check (Round_To_F32 (0.1) = 0.1, "one rounding of 0.1");
+   Expect_Error ("OutOfRange", "Number", "above the single range", Too_Large'Access);
    Ada.Text_IO.Put_Line ("test_library:" & Natural'Image (Checks) & " checks passed");
 end Test_Library;

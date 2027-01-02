@@ -162,6 +162,63 @@ The Ada library has every other public function of the Rust library.
 
 No function is absent at present.
 
+## Number types
+
+`Real` is `Long_Float`. The single-precision form of a function has the ending `_F32` and gives
+`Real_32` (`Interfaces.IEEE_Float_32`). The library calculates in double precision and rounds the
+result one time to single precision. A result above the single-precision range raises
+`Constants_Error` with the kind `OutOfRange` and the argument `Number`. `Round_To_F32 (Number)` does
+the same rounding for your own number. `Measured_In_F32` gives a `Measured_Number_F32`, a record of two
+`Real_32` fields. Add `use type Ricemath_Constants.Real_32;` to compare or calculate with them.
+
+```ada
+with Ada.Exceptions;
+with Ada.Text_IO;
+with Ricemath_Constants;
+with Ricemath_Constants.Named;
+
+procedure Forms is
+   use Ada.Text_IO;
+   use Ricemath_Constants;
+begin
+   Put_Line ("double: " & Real'Image (Named.Planck));
+   Put_Line ("single: " & Real_32'Image (Named.Planck_F32));
+   Put_Line ("single, earlier adjustment: " & Real_32'Image (Value_In_F32 (Find ("h"), 2014)));
+   declare
+      Big : constant Real_32 := Round_To_F32 (1.0E300);
+   begin
+      Put_Line (Real_32'Image (Big));
+   end;
+exception
+   when E : Constants_Error =>
+      Put_Line ("error: " & Ada.Exceptions.Exception_Message (E));
+end Forms;
+```
+
+The program prints:
+
+```text
+double:  6.62607015000000E-34
+single:  6.62607E-34
+single, earlier adjustment:  6.62607E-34
+error: OutOfRange Number: the result is above the range of single precision
+```
+
+- Forms with `_F32`: the named constants, `Value_In_F32`, `Measured_In_F32` and `Change_In_Sigma_F32`.
+- The measured form of a named constant is `_U`, as before.
+- No ratio or integer form: no function of this library has a real-number input.
+- No form for `Unit`, `Name`, `Key`, `Find`, `From_Key`, `Search`, `List`, `Years`, `Is_Exact` and
+  `Is_Exact_In`: they give text, a list or a Boolean, not a real number.
+- No form for the batch functions: this binding gives scalar results and no caller-owned output buffers.
+
+### Random-input test
+
+The test program `random_check` reads a table of new random cases with the results of the Rust library,
+and calls each plain function and each form that this package has, by name.
+It compares each result with the Rust result and each `_F32` and `_U` form with the plain function.
+A failed case prints the seed, the function, the inputs and both results; set `RICEMATH_RANDOM_SEED` to that
+seed when you make the table again to repeat it.
+
 ## Release notes
 
 ### 0.1.0
