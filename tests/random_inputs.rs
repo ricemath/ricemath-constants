@@ -282,3 +282,75 @@ fn every_unsupported_header_export_has_a_reason() {
         .expect("range generator check runs");
     assert!(generated.status.success());
 }
+
+#[test]
+fn reference_mode_is_repeatable_complete_and_needs_mpmath() {
+    if !checkout() {
+        return;
+    }
+    let first = check(&["--reference", "--complete"], Some("12345"));
+    let second = check(&["--reference", "--complete"], Some("12345"));
+    let text = String::from_utf8_lossy(&first.stdout).into_owned();
+    assert!(first.status.success(), "{text}");
+    assert_eq!(first.stdout, second.stdout);
+    assert!(text.contains("reference: "), "{text}");
+    assert!(text.contains("no line: 0"), "{text}");
+    let other = check(&["--reference"], Some("12346"));
+    assert_ne!(first.stdout, other.stdout);
+    // A hidden mpmath gives the missing-tool line and exit 1, never a skip.
+    let hidden = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy, sys; sys.modules['mpmath'] = None; \
+             sys.argv = ['random_check.py', '--reference']; \
+             runpy.run_path('tools/random_check.py', run_name='__main__')",
+        ])
+        .current_dir(root())
+        .output()
+        .expect("python3 runs");
+    assert_eq!(hidden.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&hidden.stdout).contains("MISSING TOOL: mpmath (version 1.3.0)")
+    );
+}
+
+#[test]
+fn programs_import_without_writing_and_keep_their_tables() {
+    if !checkout() {
+        return;
+    }
+    for name in ["codata_relations", "earlier_years", "named_constants"] {
+        let path = format!("tools/oracle/{name}.py");
+        let table = root().join(format!("tests/data/{name}.tsv"));
+        let before = std::fs::read(&table).expect("stored table");
+        let import = Command::new("python3")
+            .args([
+                "-I",
+                "-c",
+                &format!(
+                    "import importlib.util as u; s = u.spec_from_file_location('m', '{path}'); \
+                 m = u.module_from_spec(s); s.loader.exec_module(m)"
+                ),
+            ])
+            .current_dir(root())
+            .output()
+            .expect("python3 runs");
+        assert!(
+            import.status.success(),
+            "{}",
+            String::from_utf8_lossy(&import.stderr)
+        );
+        assert_eq!(before, std::fs::read(&table).expect("stored table"));
+        let run = Command::new("python3")
+            .args(["-I", &path, "--check"])
+            .current_dir(root())
+            .output()
+            .expect("python3 runs");
+        assert!(
+            run.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+    }
+}
