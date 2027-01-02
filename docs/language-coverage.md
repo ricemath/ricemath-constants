@@ -24,7 +24,6 @@ can see what to use instead. A language that is not in the table has all the fun
 | excel | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | excel-xll | `*_batch` | Use scalar calls for table rows; this binding exposes scalar results rather than caller-owned batch output buffers. |
 | r | `*_f32` | The forms of this language come with its own task. |
-| fortran | `*_f32` | The forms of this language come with its own task. |
 | cobol | `*_f32` | The forms of this language come with its own task. |
 | perl | `*_f32` | The forms of this language come with its own task. |
 | matlab | `*_f32` | The forms of this language come with its own task. |

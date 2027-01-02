@@ -103,6 +103,35 @@ The 20 named constants each have two routines: `rm_<name>(out)` gives the value 
 `stefan_boltzmann` (W m-2 K-4), `rydberg` (m-1), `bohr_radius` (m), `bohr_magneton` (J T-1) and
 `faraday` (C mol-1).
 
+## Number types
+
+The routines above use `real(dp)` (double precision). The module `ricemath_constants_f32` also has
+a single-precision form of 23 routines: `rm_<name>_f32` for each of the 20 named constants, and
+`rm_value_in_f32`, `rm_measured_in_f32` and `rm_change_in_sigma_f32`. They take and give
+`real(sp)` (`real32`). The result is the double result rounded one time to single precision.
+
+```fortran
+use ricemath_constants
+use ricemath_constants_f32
+real(sp) :: c0
+integer :: status
+call rm_speed_of_light_f32(c0, status)
+print '(es15.8)', c0
+```
+
+This prints `2.99792448E+08`.
+
+This language has no `_ratio` or `_i64` form: Fortran has no exact ratio type, and the integers of
+these routines are only indexes and years. The `_u` routines (value and standard uncertainty) stay in
+double precision. The batch routines, the text routines and the list routines have no single-precision
+form, because they write arrays or text.
+
+The random-input test is `fortran/test/random_table.f90`. Each test run can draw new inputs with
+`tools/random_check.py --table FILE` and the test compares each routine of the table with the result
+of the Rust library (the same bits) and each `_f32` form with the plain routine. It passes at once when
+`RICEMATH_RANDOM_TABLE` is not set. To repeat a failure, set `RICEMATH_RANDOM_SEED` to the seed that
+it prints, and make the table again.
+
 ## Release notes
 
 0.1.0: first release of the Fortran module.
