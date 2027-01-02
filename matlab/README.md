@@ -21,6 +21,7 @@ The library has the adjustments of 2010, 2014 and 2022. Arrays work element by e
 3. Add the folder `matlab/` to the path: `addpath('matlab')`.
 
 You need a C compiler and `mex` (MATLAB) or `mkoctfile` (Octave).
+For Octave, `build.m` runs `CFLAGS="-fno-lto" LDFLAGS="-fno-lto" mkoctfile`: the `mkoctfile` of some machines adds `-flto=auto`, and the link step then stops at times with `lto1: internal compiler error`. Use the same prefix if you call `mkoctfile` by hand.
 
 ## Example
 

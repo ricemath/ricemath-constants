@@ -22,7 +22,9 @@ function build(library, outdir)
   source = fullfile(here, 'ricemath_constants_mex.c');
   include = ['-I' fullfile(here, '..', 'capi', 'include')];
   if exist('OCTAVE_VERSION', 'builtin')
-    cmd = sprintf('mkoctfile --mex -o "%s" "%s" "%s" "%s" -lpthread -ldl -lm', ...
+    % The mkoctfile of some machines adds -flto=auto, and the link step then fails
+    % with an internal compiler error. Switch LTO off; this changes no result.
+    cmd = sprintf('CFLAGS="-fno-lto" LDFLAGS="-fno-lto" mkoctfile --mex -o "%s" "%s" "%s" "%s" -lpthread -ldl -lm', ...
                   fullfile(outdir, 'ricemath_constants_mex'), source, include, library);
     [status, text] = system(cmd);
     if status ~= 0
