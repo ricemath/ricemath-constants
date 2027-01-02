@@ -283,6 +283,11 @@ step "COBOL: binding GnuCOBOL 3 or later, fixtures replayed through the C librar
 command -v cobc >/dev/null 2>&1 || { echo "cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
 COBC_MAJOR=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
 test "${COBC_MAJOR:-0}" -ge 3 || { echo "cobc is older than GnuCOBOL 3"; exit 1; }
+if ! echo '#include <gmp.h>' | cc -E -x c - >/dev/null 2>&1; then
+    for d in /usr/include/"$(cc -dumpmachine 2>/dev/null)" /usr/include/x86_64-linux-gnu /usr/include/aarch64-linux-gnu; do
+        if [ -f "$d/gmp.h" ]; then C_INCLUDE_PATH="$d${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"; export C_INCLUDE_PATH; break; fi
+    done
+fi
 COBOL_DIR=$(mktemp -d)
 cobc -x -free -fstatic-call -Wall -I cobol/copy -o "$COBOL_DIR/replay" cobol/tests/replay.cob \
     target/debug/libricemath_constants_capi.a -lpthread -ldl -lm
